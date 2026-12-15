@@ -5,12 +5,13 @@ import type { Activity } from '../../lib/activities'
 import { cx } from '../../lib/cx'
 import { useI18n, type TKey } from '../../lib/i18n'
 import { nextSteps, type NextStep, type StepId } from '../../lib/nextSteps'
-import type { Room } from '../../lib/rooms'
+import type { Profile, Room, Trip } from '../../lib/rooms'
 import type { PackState } from '../../lib/tripDoc'
 import { tripPhase } from '../../lib/tripInfo'
 import { GlassCard } from '../ui'
 import type { Step } from '../wizard/TripWizard'
 import RouteCard from './RouteCard'
+import DestinationVote from './DestinationVote'
 import TodayCard from './TodayCard'
 import TripInfo from './TripInfo'
 import type { Section } from './TripNav'
@@ -25,6 +26,11 @@ interface Props {
   pack: PackState
   /** Cuántos han marcado sus días en «¿Cuándo podéis?». */
   datesMarked: number
+  /** Votación de destino (si el grupo aún no ha decidido). */
+  me: Profile
+  destVotes: Map<string, string[]>
+  onVoteDest: (destId: string) => void
+  onTrip: (patch: Partial<Trip>) => void
   /** Abre el asistente en un paso (destino, alojamiento…). */
   onEdit: (s: Step) => void
   /** Cambia de sección del viaje. */
@@ -35,7 +41,7 @@ interface Props {
  * Resumen del viaje: cuánto falta, qué queda por hacer (cada paso lleva a su sitio)
  * y tarjetas con lo práctico, el alojamiento, la casa 3D y la ruta.
  */
-export default function Summary({ room, activities, pack, datesMarked, onEdit, go }: Props) {
+export default function Summary({ room, activities, pack, datesMarked, me, destVotes, onVoteDest, onTrip, onEdit, go }: Props) {
   const { t, lang } = useI18n()
   const { invite } = useInvite(room)
   const { trip } = room
@@ -49,6 +55,7 @@ export default function Summary({ room, activities, pack, datesMarked, onEdit, g
     dest: () => onEdit('destination'), invite, stay: () => onEdit('stay'), plans: () => go('plan'), pack: () => go('pack'),
   }
   const detail = (s: NextStep) => {
+    if (s.id === 'dest' && !s.done && trip.candidates?.length) return `${trip.candidates.length} ${t('destInVote')}`
     if (!s.done) return t(STEP_TODO[s.id])
     if (s.id === 'dest') return `${trip.destination?.flag} ${trip.destination?.city}`
     if (s.id === 'invite') return `${s.count} ${t('inGroup')}`
@@ -77,6 +84,10 @@ export default function Summary({ room, activities, pack, datesMarked, onEdit, g
             </div>
           </div>
 
+          {!trip.destination && (trip.candidates?.length ?? 0) > 0 && (
+            <DestinationVote room={room} me={me} votes={destVotes} onVote={onVoteDest}
+              onDecide={(destination) => onTrip({ destination, candidates: undefined })} />
+          )}
           {/* Modo «Hoy viajamos»: durante el viaje lo primero es el día de hoy; antes, se puede ver cómo será. */}
           {when.phase === 'during' && <TodayCard trip={trip} activities={activities} day={when.day - 1} go={go} />}
           {when.phase === 'before' && hasPlans && (preview

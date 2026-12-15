@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, Settings2, Share2 } from 'lucide-react'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
-import { displayName, type Room } from '../../lib/rooms'
+import { displayName, tripPlace, type Room } from '../../lib/rooms'
 import { useTripDates } from '../../lib/useTripDates'
 import { Avatar } from '../ui'
 import { useInvite } from './useInvite'
@@ -17,7 +17,7 @@ export default function TripHero({ room, photo, onSettings }: { room: Room; phot
   const dates = useTripDates()
   const { invite, copied } = useInvite(room)
   const dest = room.trip.destination
-  const name = displayName(room.name, room.code, dest?.city)
+  const name = displayName(room.name, room.code, tripPlace(room.trip))
 
   return (
     <header className={cx('relative overflow-hidden rounded-3xl', photo ? 'dark bg-[#0d1024]!' : 'bg-surface shadow-sm')}>

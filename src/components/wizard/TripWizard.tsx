@@ -33,7 +33,7 @@ export default function TripWizard({ room, initial = 'kind', onTrip, onMode, onD
   const { t } = useI18n()
   const [step, setStep] = useState<Step>(initial)
   const i = STEPS.indexOf(step)
-  const canNext = step !== 'destination' || !!room.trip.destination
+  const canNext = step !== 'destination' || !!room.trip.destination || (room.trip.candidates?.length ?? 0) >= 2
 
   const next = () => {
     if (i < STEPS.length - 1) {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Bot, ChevronDown, Cpu, Search, Sparkles } from 'lucide-react'
+import { Bot, ChevronDown, Cpu, Search, Sparkles, Vote, X } from 'lucide-react'
 import { describePlace, suggestDestinations, type IdeasResult, type Suggestion } from '../../ai'
 import { toSuggestion } from '../../ai/local'
 import { airportByIata } from '../../data/airports'
@@ -21,6 +21,8 @@ type View = 'list' | 'ai'
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 /** Por debajo de esta distancia el destino es "tu propia ciudad": se oculta salvo que se busque. */
 const HOME_RADIUS_KM = 60
+/** Opciones máximas en la votación de destino. */
+const MAX_CANDIDATES = 4
 
 /** Paso 2: elegir destino de la lista (buscador + filtros) o pedir ideas a la IA. */
 export default function DestinationStep({ room, onTrip }: Props) {
@@ -35,6 +37,13 @@ export default function DestinationStep({ room, onTrip }: Props) {
 
   const cost = { mode: room.mode, days: tripDays(trip), airport: trip.airport }
   const select = (dest: Suggestion) => onTrip({ destination: dest })
+  // Votación de destino: hasta 4 opciones para que decida el grupo.
+  const candidates = trip.candidates ?? []
+  const inVote = (d: Suggestion) => candidates.some((c) => c.id === d.id)
+  const toggleVote = (d: Suggestion) => onTrip({
+    candidates: inVote(d) ? candidates.filter((c) => c.id !== d.id) : [...candidates, d].slice(-MAX_CANDIDATES),
+  })
+  const voteProps = (d: Suggestion) => ({ inVote: inVote(d), onVote: () => toggleVote(d) })
 
   // Lista filtrada; los intereses del grupo suben arriba los destinos que encajan.
   const list = useMemo(() => {
@@ -80,6 +89,19 @@ export default function DestinationStep({ room, onTrip }: Props) {
 
   return (
     <div className="space-y-4">
+      <p className="text-sm text-ink-3">{t('voteHint')}</p>
+      {candidates.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-amber-400/15 p-3 text-sm text-ink">
+          <Vote className="h-4 w-4 text-amber-600" />
+          <span className="font-medium">{t('destVote')}:</span>
+          {candidates.map((c) => (
+            <button key={c.id} type="button" onClick={() => toggleVote(c)} className="flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 shadow-sm">
+              {c.flag} {c.city} <X className="h-3 w-3 text-ink-3" />
+            </button>
+          ))}
+          {candidates.length < 2 && <span className="text-ink-3">{t('voteNeedTwo')}</span>}
+        </div>
+      )}
       <Segmented value={view} onChange={setView} options={[
         { value: 'list', label: t('destList') },
         { value: 'ai', label: <span className="inline-flex items-center gap-1"><Sparkles className="h-3.5 w-3.5" />{t('destAi')}</span> },
@@ -119,7 +141,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
                   {open && (
                     <div className="grid grid-cols-1 gap-3 border-t border-ink/10 p-3 sm:grid-cols-2 lg:grid-cols-3">
                       {items.map((d) => (
-                        <DestinationCard key={d.id} dest={d} cost={cost} selected={trip.destination?.id === d.id} onSelect={() => select(d)} />
+                        <DestinationCard key={d.id} dest={d} cost={cost} selected={trip.destination?.id === d.id} onSelect={() => select(d)} {...voteProps(d)} />
                       ))}
                     </div>
                   )}
@@ -152,7 +174,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
           )}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(trip.ideas ?? []).map((d) => (
-              <DestinationCard key={d.id} dest={d} cost={cost} detailed selected={trip.destination?.id === d.id} onSelect={() => select(d)} />
+              <DestinationCard key={d.id} dest={d} cost={cost} detailed selected={trip.destination?.id === d.id} onSelect={() => select(d)} {...voteProps(d)} />
             ))}
           </div>
           {!trip.ideas?.length && !loading && <p className="py-8 text-center text-sm text-ink-3">{t('ideasEmpty')}</p>}

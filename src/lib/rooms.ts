@@ -65,6 +65,8 @@ export interface Trip {
   kind?: TripKind
   /** Destino elegido (de la lista, de las ideas o escrito a mano); en una ruta, la primera parada. */
   destination?: Suggestion
+  /** Opciones de destino que el grupo vota antes de decidir (2-4). */
+  candidates?: Suggestion[]
   /** Paradas siguientes (viajes en ruta). */
   stops?: Stop[]
   /** Tipo de alojamiento elegido ('custom' = uno que ha encontrado el grupo). */
@@ -184,7 +186,7 @@ export function forgetTrip(code: string) {
 
 /** Resumen de un viaje para la lista del dispositivo. */
 export const recentDetails = (room: Room): Omit<RecentTrip, 'code' | 'name'> => ({
-  city: room.trip.destination?.city,
+  city: tripPlace(room.trip),
   flag: room.trip.destination?.flag,
   destId: room.trip.destination?.id,
   cover: room.trip.cover,
@@ -194,6 +196,10 @@ export const recentDetails = (room: Room): Omit<RecentTrip, 'code' | 'name'> => 
 })
 
 /** Nombre que se enseña: el que puso el grupo o, si no puso ninguno, el destino. */
+/** Lugar del viaje para títulos: el destino o, mientras se vota, las opciones («Lisboa / Oporto»). */
+export const tripPlace = (t: Pick<Trip, 'destination' | 'candidates'>) =>
+  t.destination?.city ?? (t.candidates?.length ? t.candidates.map((c) => c.city).join(' / ') : undefined)
+
 export const displayName = (name: string, code: string, city?: string) => (name && name !== code ? name : city ?? code)
 
 export const shareLink = (code: string) => `${location.origin}${location.pathname}#/sala/${code}`

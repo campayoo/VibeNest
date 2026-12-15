@@ -1,4 +1,4 @@
-import { Check, MapPin } from 'lucide-react'
+import { Check, MapPin, Vote } from 'lucide-react'
 import type { Suggestion } from '../../ai'
 import { estimate, euros, type EstimateInput } from '../../lib/budget'
 import { cx } from '../../lib/cx'
@@ -14,15 +14,18 @@ interface Props {
   onSelect: () => void
   /** Muestra el «por qué» y los planes (ideas de la IA). */
   detailed?: boolean
+  /** Votación de destino: si está entre las opciones y cómo añadirlo o quitarlo. */
+  inVote?: boolean
+  onVote?: () => void
 }
 
 /** Tarjeta de destino seleccionable: bandera, ciudad, país, coste por persona y, opcionalmente, planes. */
-export default function DestinationCard({ dest, cost, selected, onSelect, detailed }: Props) {
+export default function DestinationCard({ dest, cost, selected, onSelect, detailed, inVote, onVote }: Props) {
   const { t, lang } = useI18n()
   const price = estimate(dest, { ...cost, people: 1 }).perPerson
   const photo = usePlacePhoto(dest.city, undefined, dest.id)
   return (
-    <GlassCard className={cx('overflow-hidden transition hover:bg-ink/12', selected && 'ring-2 ring-nest-400')}>
+    <GlassCard className={cx('relative overflow-hidden transition hover:bg-ink/12', selected && 'ring-2 ring-nest-400', inVote && 'ring-2 ring-amber-400')}>
       <button type="button" onClick={onSelect} aria-pressed={selected} className="flex h-full w-full flex-col text-left">
         <div className="relative h-28 w-full overflow-hidden bg-gradient-to-br from-nest-600/40 to-alt-500/20">
           {photo && <img src={photo} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} className="h-full w-full object-cover transition duration-500 hover:scale-105" />}
@@ -61,6 +64,13 @@ export default function DestinationCard({ dest, cost, selected, onSelect, detail
         )}
         </div>
       </button>
+      {onVote && (
+        <button type="button" onClick={onVote} aria-pressed={inVote}
+          className={cx('absolute top-2 right-2 flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur',
+            inVote ? 'bg-amber-400 text-slate-950' : 'bg-white/85 text-slate-800 hover:bg-white')}>
+          <Vote className="h-3.5 w-3.5" /> {inVote ? t('inVote') : t('addToVote')}
+        </button>
+      )}
     </GlassCard>
   )
 }

@@ -82,6 +82,15 @@ export function useTripDoc(code: string, me: Profile) {
     return { activities: acts.sort((a, b) => a.created - b.created), votes: v, expenses: exps.sort((a, b) => b.created - a.created) }
   }, [snap])
 
+  // Votación de destino: destino → quién lo ha votado (un voto por persona).
+  const destVotes = useMemo(() => {
+    const map = new Map<string, string[]>()
+    for (const i of snap.items.values()) {
+      if (i.kind === 'dvote' && !i.deleted) map.set(i.data as string, [...(map.get(i.data as string) ?? []), i.id.slice(6)])
+    }
+    return map
+  }, [snap])
+
   // Fechas comunes: los días que puede cada miembro.
   const availability = useMemo(() => {
     const map = new Map<string, Set<string>>()
@@ -122,6 +131,8 @@ export function useTripDoc(code: string, me: Profile) {
       removeExpense: (id: string) => sync.remove('exp', `exp:${id}`),
       /** Guarda la decoración de la habitación (vacía = volver a la automática). */
       setDecor: (d: RoomDecor) => sync.put('decor', DECOR, d),
+      /** Mi voto en la votación de destino. */
+      voteDestination: (destId: string) => sync.put('dvote', `dvote:${me.id}`, destId),
       /** Guarda los días que puedo viajar. */
       setAvailability: (days: string[]) => sync.put('avail', `avail:${me.id}`, [...days].sort()),
       /** Se añade (o actualiza) como miembro del grupo. */
@@ -129,5 +140,5 @@ export function useTripDoc(code: string, me: Profile) {
     }
   }, [sync, me])
 
-  return { room, packs, activities, votes, expenses, availability, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
+  return { room, packs, activities, votes, expenses, availability, destVotes, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
 }

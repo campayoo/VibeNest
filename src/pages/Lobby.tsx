@@ -37,8 +37,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const [me, setMe] = useState(initialMe)
   const [editingProfile, setEditingProfile] = useState(false)
   const {
-    room, packs, activities, votes, expenses, availability, decor, ready, status, isMember,
-    setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, setAvailability, setDecor, join,
+    room, packs, activities, votes, expenses, availability, destVotes, decor, ready, status, isMember,
+    setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, setAvailability, voteDestination, setDecor, join,
   } = useTripDoc(code, me)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('summary')
@@ -59,7 +59,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
 
   // Viaje sin destino: abrir el asistente una sola vez (así no se cierra solo al elegir destino a mitad).
   const [autoOpened, setAutoOpened] = useState(false)
-  if (room && !room.trip.destination && !autoOpened) {
+  if (room && !room.trip.destination && !room.trip.candidates?.length && !autoOpened) {
     setAutoOpened(true)
     setEditing('kind')
   }
@@ -133,7 +133,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
               <TripNav value={section} onChange={go} />
               <div className="space-y-5">
                 {section === 'summary' && (
-                  <Summary room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} datesMarked={availability.size} onEdit={setEditing} go={go} />
+                  <Summary room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} datesMarked={availability.size}
+                    me={me} destVotes={destVotes} onVoteDest={voteDestination} onTrip={updateTrip} onEdit={setEditing} go={go} />
                 )}
                 {section === 'plan' && (
                   <PlanBoard trip={trip} me={me} members={room.members} activities={activities} votes={votes}
