@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { Check, Copy, LogOut } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
+import CatalogPanel from '../components/CatalogPanel'
 import ScenePanel from '../components/ScenePanel'
 import TripModePicker from '../components/TripModePicker'
 import { Avatar, Button, GlassCard } from '../components/ui'
 import { useI18n } from '../lib/i18n'
+import { addItem } from '../lib/layout'
 import { saveRoom, shareLink, type Room, type TripMode } from '../lib/rooms'
 import { navigate } from '../lib/useHashRoute'
+import type { FurnitureType } from '../three/furniture/specs'
 
 /** Sala del grupo ("campamento base"): código, enlace, miembros y modo de viaje. */
 export default function Lobby({ initial }: { initial: Room }) {
@@ -14,11 +17,14 @@ export default function Lobby({ initial }: { initial: Room }) {
   const [room, setRoom] = useState(initial)
   const [copied, setCopied] = useState(false)
 
-  const setMode = (mode: TripMode) => {
-    const next = { ...room, mode }
+  /** Aplica un cambio a la sala y lo persiste. */
+  const update = (patch: Partial<Room>) => {
+    const next = { ...room, ...patch }
     saveRoom(next)
     setRoom(next)
   }
+  const setMode = (mode: TripMode) => update({ mode })
+  const add = (type: FurnitureType) => update({ layout: addItem(room.layout, type) })
 
   const copy = async () => {
     await navigator.clipboard.writeText(shareLink(room))
@@ -62,8 +68,9 @@ export default function Lobby({ initial }: { initial: Room }) {
           <p className="px-1 text-xs text-slate-500">{t('localNote')}</p>
         </aside>
         <section className="space-y-3">
-          <ScenePanel interactive className="aspect-[4/3] w-full" />
-          <p className="text-center text-sm text-slate-400">{t('lobbyNext')}</p>
+          <ScenePanel interactive layout={room.layout} className="aspect-[4/3] w-full" />
+          <p className="text-center text-xs text-slate-400">{t('lobbyNext')}</p>
+          <CatalogPanel count={room.layout.length} onAdd={add} />
         </section>
       </main>
     </>

@@ -1,13 +1,19 @@
-import DemoRoom from '../three/DemoRoom'
+import { useMemo } from 'react'
+import { defaultLayout, ROOM_D, ROOM_W, type Item } from '../lib/layout'
+import Furniture from '../three/Furniture'
 import RoomShell from '../three/RoomShell'
 import Stage from '../three/Stage'
 
-/** Escena 3D de la habitación (cargada en un chunk aparte por ScenePanel). */
-export default function RoomPreview({ interactive = false }: { interactive?: boolean }) {
+/**
+ * Escena 3D de la habitación (cargada en un chunk aparte por ScenePanel).
+ * Sin `layout` muestra la distribución de ejemplo girando (landing).
+ */
+export default function RoomPreview({ layout, interactive = false }: { layout?: Item[]; interactive?: boolean }) {
+  const demo = useMemo(() => defaultLayout(), [])
   return (
-    <Stage fit={6.4} autoRotate={!interactive}>
-      <RoomShell showGrid={interactive} />
-      <DemoRoom />
+    <Stage fit={Math.max(ROOM_W, ROOM_D) + 0.4} autoRotate={!interactive}>
+      <RoomShell width={ROOM_W} depth={ROOM_D} showGrid={interactive} />
+      <Furniture layout={layout ?? demo} />
     </Stage>
   )
 }

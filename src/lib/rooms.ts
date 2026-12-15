@@ -1,3 +1,5 @@
+import { defaultLayout, type Item } from './layout'
+
 export type TripMode = 'low' | 'mid' | 'high'
 
 export interface Profile {
@@ -12,6 +14,8 @@ export interface Room {
   mode: TripMode
   createdAt: number
   members: Profile[]
+  /** Muebles colocados en la habitación 3D. */
+  layout: Item[]
 }
 
 const PROFILE_KEY = 'vn.profile'
@@ -68,7 +72,9 @@ export function joinRoom(code: string, me: Profile, hint?: { name?: string; mode
     mode: hint?.mode ?? 'mid',
     createdAt: Date.now(),
     members: [],
+    layout: defaultLayout(),
   }
+  room.layout ??= defaultLayout() // salas creadas antes del Sprint 4
   if (!room.members.some((m) => m.id === me.id)) room.members.push(me)
   else room.members = room.members.map((m) => (m.id === me.id ? me : m))
   saveRoom(room)

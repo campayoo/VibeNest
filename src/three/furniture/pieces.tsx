@@ -89,3 +89,97 @@ export function FloorLamp({ color = '#f3e9d8' }: PieceProps) {
     </group>
   )
 }
+
+/** Litera de madera con dos colchones, barandilla y escalera. */
+export function BunkBed({ color = '#7c9bb5' }: PieceProps) {
+  const posts: Array<[number, number]> = [[-0.47, -0.97], [0.47, -0.97], [-0.47, 0.97], [0.47, 0.97]]
+  return (
+    <group>
+      {posts.map(([x, z]) => (
+        <Block key={`${x}${z}`} size={[0.07, 1.75, 0.07]} position={[x, 0.875, z]} kind="wood" color="#b88a5e" />
+      ))}
+      {[0.3, 1.25].map((y) => (
+        <group key={y}>
+          <Block size={[1, 0.08, 2]} position={[0, y, 0]} kind="wood" color="#b88a5e" />
+          <Soft size={[0.9, 0.16, 1.9]} position={[0, y + 0.12, 0]} kind="fabric" color="#f5f2ec" radius={0.06} />
+          <Soft size={[0.92, 0.06, 1.2]} position={[0, y + 0.22, 0.32]} kind="fabric" color={color} radius={0.03} />
+          <Soft size={[0.5, 0.1, 0.3]} position={[0, y + 0.25, -0.72]} kind="fabric" color="#ffffff" radius={0.05} />
+        </group>
+      ))}
+      <Block size={[0.04, 0.18, 1.3]} position={[0.47, 1.5, -0.3]} kind="wood" color="#b88a5e" />
+      {/* Escalera */}
+      {[0.55, 0.85, 1.15].map((y) => (
+        <Block key={y} size={[0.04, 0.04, 0.4]} position={[0.5, y, 0.72]} kind="wood" color="#b88a5e" />
+      ))}
+    </group>
+  )
+}
+
+/** Sofá de tres plazas tapizado. */
+export function Sofa({ color = '#6b7c93' }: PieceProps) {
+  return (
+    <group>
+      <Soft size={[2, 0.4, 0.9]} position={[0, 0.28, 0]} kind="fabric" color={color} radius={0.08} />
+      <Soft size={[2, 0.5, 0.22]} position={[0, 0.65, -0.34]} kind="fabric" color={color} radius={0.1} />
+      {[-0.92, 0.92].map((x) => (
+        <Soft key={x} size={[0.2, 0.55, 0.9]} position={[x, 0.42, 0]} kind="fabric" color={color} radius={0.08} />
+      ))}
+      {[-0.42, 0.42].map((x) => (
+        <Soft key={x} size={[0.8, 0.14, 0.62]} position={[x, 0.54, 0.08]} kind="fabric" color={color} radius={0.06} />
+      ))}
+      <Legs w={1.9} d={0.8} h={0.08} r={0.03} kind="wood" color="#3b2a1e" />
+    </group>
+  )
+}
+
+/** Pizarra blanca con caballete: abrirá el itinerario del viaje. */
+export function Whiteboard({ color = '#f8fafc' }: PieceProps) {
+  return (
+    <group>
+      <Block size={[1.2, 0.8, 0.04]} position={[0, 1.25, 0]} kind="ceramic" color={color} />
+      <Block size={[1.26, 0.86, 0.03]} position={[0, 1.25, -0.02]} kind="metal" color="#9aa0a6" />
+      {[[-0.25, 1.38, '#f97316'], [0.2, 1.15, '#8b5cf6'], [-0.1, 1.05, '#10b981']].map(([x, y, c]) => (
+        <Block key={c as string} size={[0.3, 0.03, 0.005]} position={[x as number, y as number, 0.025]} kind="plastic" color={c as string} />
+      ))}
+      <Block size={[1.1, 0.03, 0.08]} position={[0, 0.83, 0.04]} kind="metal" color="#9aa0a6" />
+      {[-0.5, 0.5].map((x) => (
+        <Block key={x} size={[0.04, 1.65, 0.04]} position={[x, 0.82, -0.05]} rotation={[0.08, 0, 0]} kind="metal" color="#2b2b30" />
+      ))}
+    </group>
+  )
+}
+
+/** Hucha cerdito sobre un taburete: abrirá el presupuesto del grupo. */
+export function PiggyBank({ color = '#f9a8d4' }: PieceProps) {
+  return (
+    <group>
+      <Cyl r={0.2} h={0.45} position={[0, 0.225, 0]} kind="wood" color="#c49a6c" />
+      <group position={[0, 0.62, 0]}>
+        <mesh scale={[1.25, 1, 1]} castShadow>
+          <sphereGeometry args={[0.16, 24, 16]} />
+          <meshStandardMaterial color={color} roughness={0.3} />
+        </mesh>
+        <mesh position={[0.2, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.055, 0.06, 0.05, 16]} />
+          <meshStandardMaterial color={color} roughness={0.3} />
+        </mesh>
+        {[[-0.08, -0.07], [0.08, -0.07], [-0.08, 0.07], [0.08, 0.07]].map(([x, z]) => (
+          <Cyl key={`${x}${z}`} r={0.03} h={0.08} position={[x, -0.15, z]} kind="ceramic" color={color} segments={10} />
+        ))}
+        <Block size={[0.08, 0.01, 0.015]} position={[0, 0.16, 0]} kind="plastic" color="#1d1d1f" />
+        <Cyl r={0.012} h={0.02} position={[-0.02, 0, 0]} kind="metal" color="#facc15" />
+      </group>
+    </group>
+  )
+}
+
+/** Silla de escritorio. */
+export function Chair({ color = '#334155' }: PieceProps) {
+  return (
+    <group>
+      <Soft size={[0.46, 0.07, 0.46]} position={[0, 0.46, 0]} kind="fabric" color={color} radius={0.03} />
+      <Soft size={[0.44, 0.45, 0.06]} position={[0, 0.74, -0.21]} kind="fabric" color={color} radius={0.03} />
+      <Legs w={0.44} d={0.44} h={0.43} r={0.018} inset={0.04} color="#2b2b30" />
+    </group>
+  )
+}
