@@ -166,3 +166,31 @@ input::-webkit-date-and-time-value {
   .board-cork, .board-note, .board-stamp { animation: none; }
   .board-thread { animation: none; stroke-dashoffset: 0; }
 }
+
+/* ——— Álbum de papel ——— */
+.album-page {
+  border-radius: 6px 18px 18px 6px;
+  background: #fbf7ef;
+  box-shadow: inset 14px 0 18px -14px rgba(60, 40, 20, 0.35), 0 12px 30px rgba(31, 26, 23, 0.18);
+}
+.album-mount {
+  position: relative;
+  padding: 10px 10px 8px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+/* Esquineras: triángulos oscuros en las cuatro esquinas de la foto. */
+.album-mount::before,
+.album-mount::after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg, #3b2f2a 50%, transparent 50%);
+  top: 2px;
+  left: 2px;
+}
+.album-mount::after {
+  inset: auto 2px 2px auto;
+  transform: rotate(180deg);
+}

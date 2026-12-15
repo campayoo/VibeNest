@@ -7,6 +7,7 @@ import { getSync, useTripSync } from '../sync/useTrip'
 import type { Activity } from './activities'
 import type { RoomDecor } from './decor'
 import type { Expense } from './expenses'
+import type { Photo } from './album'
 import { defaultTrip, rememberTrip, type Profile, type Room, type Trip, type TripMode } from './rooms'
 
 const META = 'meta'
@@ -69,17 +70,22 @@ export function useTripDoc(code: string, me: Profile) {
   }, [snap])
 
   // Pizarra (actividades y votos: actividad → quién la ha votado) y gastos compartidos.
-  const { activities, votes, expenses } = useMemo(() => {
+  const { activities, votes, expenses, photos } = useMemo(() => {
     const acts: Activity[] = []
     const exps: Expense[] = []
+    const pics: Photo[] = []
     const v = new Map<string, string[]>()
     for (const i of snap.items.values()) {
       if (i.deleted) continue
       if (i.kind === 'act') acts.push(i.data as Activity)
       else if (i.kind === 'exp') exps.push(i.data as Expense)
+      else if (i.kind === 'photo') pics.push(i.data as Photo)
       else if (i.kind === 'vote') for (const a of i.data as string[]) v.set(a, [...(v.get(a) ?? []), i.id.slice(5)])
     }
-    return { activities: acts.sort((a, b) => a.created - b.created), votes: v, expenses: exps.sort((a, b) => b.created - a.created) }
+    return {
+      activities: acts.sort((a, b) => a.created - b.created), votes: v,
+      expenses: exps.sort((a, b) => b.created - a.created), photos: pics.sort((a, b) => a.created - b.created),
+    }
   }, [snap])
 
   // Votación de destino: destino → quién lo ha votado (un voto por persona).
@@ -129,6 +135,9 @@ export function useTripDoc(code: string, me: Profile) {
       /** Gastos compartidos: cada uno es su propio elemento sincronizado. */
       putExpense: (e: Expense) => sync.put('exp', `exp:${e.id}`, e),
       removeExpense: (id: string) => sync.remove('exp', `exp:${id}`),
+      /** Álbum: añade o actualiza una foto (pie, colgada en el tablero) y la quita del viaje. */
+      putPhoto: (p: Photo) => sync.put('photo', `photo:${p.id}`, p),
+      removePhoto: (id: string) => sync.remove('photo', `photo:${id}`),
       /** Guarda la decoración de la habitación (vacía = volver a la automática). */
       setDecor: (d: RoomDecor) => sync.put('decor', DECOR, d),
       /** Mi voto en la votación de destino. */
@@ -140,5 +149,5 @@ export function useTripDoc(code: string, me: Profile) {
     }
   }, [sync, me])
 
-  return { room, packs, activities, votes, expenses, availability, destVotes, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
+  return { room, packs, activities, votes, expenses, photos, availability, destVotes, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
 }

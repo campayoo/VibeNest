@@ -11,6 +11,7 @@ import { estimateTrip } from '../lib/budget'
 import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
 import Summary from '../components/trip/Summary'
+import AlbumSection from '../components/album/AlbumSection'
 import StorySheet from '../components/board/StorySheet'
 import TripBoard, { type BoardTarget } from '../components/board/TripBoard'
 import HouseHero, { type HouseAction } from '../components/trip/HouseHero'
@@ -39,8 +40,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const [me, setMe] = useState(initialMe)
   const [editingProfile, setEditingProfile] = useState(false)
   const {
-    room, packs, activities, votes, expenses, availability, destVotes, decor, ready, status, isMember,
-    setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, setAvailability, voteDestination, setDecor, join,
+    room, packs, activities, votes, expenses, photos, availability, destVotes, decor, ready, status, isMember,
+    setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, putPhoto, removePhoto, setAvailability, voteDestination, setDecor, join,
   } = useTripDoc(code, me)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('summary')
@@ -116,6 +117,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   /** Objetos y botones de la casa de inicio. */
   const onHouse = (a: Exclude<HouseAction, 'invite'>) => {
     if (a === 'board') return setBoardOpen(true)
+    if (a === 'album') return go('album')
     if (a === 'route') return showRoute()
     if (a === 'sleep' || a === 'decorate') {
       setHomeFocus(a === 'sleep' ? 'beds' : 'decorate')
@@ -140,7 +142,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
 
         {wrapped && <StorySheet room={room} activities={activities} expenses={expenses} kind="wrapped" onClose={() => setWrapped(false)} />}
         {boardOpen && (
-          <TripBoard room={room} activities={activities} expenses={expenses} pack={packs.get(me.id) ?? EMPTY_PACK} onClose={() => setBoardOpen(false)}
+          <TripBoard room={room} activities={activities} expenses={expenses} photos={photos} pack={packs.get(me.id) ?? EMPTY_PACK} onClose={() => setBoardOpen(false)}
             onOpen={(target: BoardTarget) => {
               setBoardOpen(false)
               if (target === 'stay' || target === 'dest') return setEditing(target === 'dest' ? 'destination' : 'stay')
@@ -154,6 +156,11 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
         ) : section === 'settings' ? (
           <TripSettings room={room} me={me} onBack={() => go('summary')} onTrip={updateTrip}
             onRename={(name) => setMeta({ name })} onEdit={setEditing} onEditProfile={() => setEditingProfile(true)} />
+        ) : section === 'album' ? (
+          <>
+            <BackHeader title={t('al_title')} backLabel={t('nav_summary')} onBack={() => go('summary')} />
+            <AlbumSection code={code} me={me} members={room.members} photos={photos} onPut={putPhoto} onRemove={removePhoto} />
+          </>
         ) : section === 'dates' ? (
           <DatesPanel trip={trip} me={me} members={room.members} availability={availability} onMine={setAvailability}
             onUse={(d) => { setTrip(d); go('summary') }} onBack={() => go('summary')} />

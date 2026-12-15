@@ -4,6 +4,7 @@ import { Share2, X } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import { bySlot, tripCalendar, type Activity } from '../../lib/activities'
 import type { Expense } from '../../lib/expenses'
+import { mediaUrl, type Photo } from '../../lib/album'
 import { euros, estimateTrip } from '../../lib/budget'
 import { cx } from '../../lib/cx'
 import { useI18n, type TKey } from '../../lib/i18n'
@@ -19,7 +20,7 @@ import { useInvite } from '../trip/useInvite'
 import StorySheet from './StorySheet'
 
 /** A dónde lleva cada nota del tablero al tocarla. */
-export type BoardTarget = 'plan' | 'money' | 'pack' | 'dates' | 'stay' | 'route' | 'dest'
+export type BoardTarget = 'plan' | 'money' | 'pack' | 'dates' | 'stay' | 'route' | 'dest' | 'album'
 
 const STEP_TEXT: Record<StepId, TKey> = { dest: 'ns_dest', invite: 'ns_invite', stay: 'ns_stay', plans: 'ns_plans', pack: 'ns_pack' }
 const WEEKDAY = { es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] }
@@ -28,6 +29,8 @@ interface Props {
   room: Room
   activities: Activity[]
   expenses: Expense[]
+  /** Fotos del álbum: las colgadas salen como polaroids. */
+  photos: Photo[]
   pack: PackState
   /** Abre la parte del viaje de una nota (el equipo invita directamente). */
   onOpen: (t: BoardTarget) => void
@@ -43,7 +46,7 @@ interface Thread { id: string; d: string; delay: number }
  * Entra con una animación (acercamiento al corcho, notas que caen y se clavan, hilos que se tensan)
  * y cada nota abre su parte del viaje.
  */
-export default function TripBoard({ room, activities, expenses, pack, onOpen, onClose }: Props) {
+export default function TripBoard({ room, activities, expenses, photos, pack, onOpen, onClose }: Props) {
   const { t, lang } = useI18n()
   const dates = useTripDates()
   const { invite } = useInvite(room)
@@ -92,7 +95,7 @@ export default function TripBoard({ room, activities, expenses, pack, onOpen, on
       ro.disconnect()
       board.removeEventListener('animationend', measure)
     }
-  }, [activities.length, members.length])
+  }, [activities.length, members.length, photos.length])
 
   /** Nota clavada: `n` marca su turno al caer (el objetivo primero). */
   const note = (n: number, target: BoardTarget | 'invite', rot: number, className: string, children: ReactNode, thread = true) => (
@@ -174,6 +177,13 @@ export default function TripBoard({ room, activities, expenses, pack, onOpen, on
                   : <span className="mt-1 block text-sm text-stone-600 italic">{t('tb_free')}</span>}
               </>
             )))}
+
+            {photos.filter((p) => p.pinned && p.type === 'image').slice(0, 6).map((p, i) => note(12 + i, 'album', i % 2 ? 3 : -3, 'bg-white p-2 pb-1 shadow-lg', (
+              <>
+                <img src={mediaUrl(p.path)} alt={p.caption ?? ''} className="block aspect-square w-full object-cover" />
+                <span className="block truncate py-1 text-center font-display text-sm text-stone-800 italic">{p.caption ?? ''}</span>
+              </>
+            ), false))}
 
             {/* Lo que falta: hoja con lo hecho tachado en rojo. */}
             <div className="col-span-2">

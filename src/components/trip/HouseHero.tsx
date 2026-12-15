@@ -12,9 +12,9 @@ import { Avatar } from '../ui'
 import { useInvite } from './useInvite'
 
 /** Lo que se puede hacer desde la casa, también como botones (en el móvil los objetos son pequeños). */
-export type HouseAction = RoomAction | 'invite' | 'decorate' | 'board'
+export type HouseAction = RoomAction | 'invite' | 'decorate' | 'board' | 'album'
 const DOCK: Array<[HouseAction, string, TKey]> = [
-  ['board', '📌', 'tb_open'], ['plan', '📋', 'dock_plan'], ['money', '🐷', 'dock_money'], ['pack', '🧳', 'dock_pack'], ['sleep', '🛏️', 'dock_sleep'],
+  ['board', '📌', 'tb_open'], ['album', '📸', 'dock_album'], ['plan', '📋', 'dock_plan'], ['money', '🐷', 'dock_money'], ['pack', '🧳', 'dock_pack'], ['sleep', '🛏️', 'dock_sleep'],
   ['route', '🗺️', 'dock_route'], ['invite', '🚪', 'dock_invite'],
 ]
 
