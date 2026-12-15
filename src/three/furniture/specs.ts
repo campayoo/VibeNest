@@ -3,7 +3,7 @@
  * Los usa la lógica de colocación sin tener que cargar three.js.
  */
 export type FurnitureType =
-  | 'bed' | 'bunk' | 'desk' | 'chair' | 'sofa' | 'plant' | 'lamp' | 'rug' | 'suitcase' | 'whiteboard' | 'piggy'
+  | 'bed' | 'bunk' | 'desk' | 'chair' | 'sofa' | 'plant' | 'lamp' | 'rug' | 'suitcase' | 'whiteboard' | 'piggy' | 'wallmap'
 
 export interface FurnitureSpec {
   /** Huella en planta [ancho x, fondo z] en metros. */
@@ -25,6 +25,15 @@ export const SPECS: Record<FurnitureType, FurnitureSpec> = {
   suitcase: { size: [0.5, 0.5], color: '#2f8f83' },
   whiteboard: { size: [1.2, 0.5], color: '#f8fafc' },
   piggy: { size: [0.5, 0.5], color: '#f9a8d4' },
+  // Cuelga de la pared por encima de los muebles: no ocupa suelo.
+  wallmap: { size: [1.6, 0.1], color: '#8b5e3c', flat: true },
 }
 
 export const FURNITURE_TYPES = Object.keys(SPECS) as FurnitureType[]
+
+/** Lo que abre cada objeto al tocarlo en la habitación. */
+export type RoomAction = 'pack' | 'money' | 'plan' | 'route' | 'sleep'
+
+export const ACTION_OF: Partial<Record<FurnitureType, RoomAction>> = {
+  suitcase: 'pack', piggy: 'money', whiteboard: 'plan', wallmap: 'route', bed: 'sleep', bunk: 'sleep',
+}

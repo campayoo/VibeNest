@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, Check, CloudOff, LogOut, Pencil, Plane, UserPlus } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
@@ -6,14 +6,19 @@ import BudgetPanel from '../components/trip/BudgetPanel'
 import DestinationPanel from '../components/trip/DestinationPanel'
 import RouteCard from '../components/trip/RouteCard'
 import TripWizard, { type Step } from '../components/wizard/TripWizard'
-import { Avatar, Button, GlassCard, InlineEdit, Segmented } from '../components/ui'
+import BedsPanel from '../components/trip/BedsPanel'
+import PackingPanel from '../components/trip/PackingPanel'
+import TripNav, { type Section } from '../components/trip/TripNav'
+import { Avatar, Button, GlassCard, InlineEdit } from '../components/ui'
+import type { RoomAction } from '../three/furniture/specs'
 import { stayTitle } from '../data/stays'
 import { useI18n } from '../lib/i18n'
 import { rememberTrip, shareLink, tripDays, type Profile } from '../lib/rooms'
 import { useTripDoc } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
 
-type Tab = 'overview' | 'room'
+
+const ROOM_TARGET: Record<Exclude<RoomAction, 'sleep'>, Section> = { pack: 'pack', money: 'money', plan: 'plan', route: 'trip' }
 
 /**
  * Página de un viaje sincronizado.
@@ -21,9 +26,10 @@ type Tab = 'overview' | 'room'
  */
 export default function Lobby({ code, me }: { code: string; me: Profile }) {
   const { t, lang } = useI18n()
-  const { room, ready, status, isMember, setMeta, setTrip, join } = useTripDoc(code, me)
+  const { room, packs, ready, status, isMember, setMeta, setTrip, setPack, join } = useTripDoc(code, me)
   const [editing, setEditing] = useState<Step | null>(null)
-  const [tab, setTab] = useState<Tab>('overview')
+  const [section, setSection] = useState<Section>('trip')
+  const bedsRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
 
   // Al abrir el viaje: entrar al grupo si aún no estamos y recordarlo en este dispositivo.
@@ -73,6 +79,17 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
   const dateFmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' })
   const updateTrip = (p: Parameters<typeof setTrip>[0]) => setTrip(p, true)
 
+  /** Cambia de sección y vuelve arriba (en móvil la barra inferior está siempre a mano). */
+  const go = (s: Section) => {
+    setSection(s)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  /** Tocar un objeto de la habitación abre su parte del viaje; las camas se ven debajo de la casa. */
+  const onRoomAction = (action: RoomAction) => {
+    if (action === 'sleep') return bedsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    go(ROOM_TARGET[action])
+  }
+
   const invite = async () => {
     await navigator.clipboard.writeText(shareLink(code))
     setCopied(true)
@@ -82,7 +99,7 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
   return (
     <>
       {header}
-      <main className="relative z-10 mx-auto max-w-6xl space-y-5 px-4 pb-16 sm:px-6">
+      <main className="relative z-10 mx-auto max-w-6xl space-y-5 px-4 pb-28 sm:px-6 lg:pb-16">
         <GlassCard className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <p className="text-xs tracking-wide text-slate-400 uppercase">
@@ -115,42 +132,45 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
           <TripWizard key={wizardStep} room={room} initial={wizardStep} onTrip={updateTrip}
             onMode={(mode) => setMeta({ mode })} onDone={() => setEditing(null)} />
         ) : (
-          <>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <Segmented value={tab} onChange={setTab} className="sm:w-72"
-                options={[{ value: 'overview', label: t('tabSummary') }, { value: 'room', label: t('tabRoom') }]} />
-              <div className="flex gap-2 overflow-x-auto">
-                {([['basics', 'editBasics'], ['destination', 'changeDest'], ['stay', 'changeStay']] as const).map(([s, k]) => (
-                  <Button key={s} variant="ghost" onClick={() => setEditing(s)} className="shrink-0 py-1.5 text-sm">
-                    <Pencil className="h-3.5 w-3.5" /> {t(k)}
-                  </Button>
-                ))}
-              </div>
+          <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6">
+            <TripNav value={section} onChange={go} />
+            <div className="space-y-5">
+              {section === 'trip' && (
+                <>
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {([['basics', 'editBasics'], ['destination', 'changeDest'], ['stay', 'changeStay']] as const).map(([s, k]) => (
+                      <Button key={s} variant="ghost" onClick={() => setEditing(s)} className="shrink-0 py-1.5 text-sm">
+                        <Pencil className="h-3.5 w-3.5" /> {t(k)}
+                      </Button>
+                    ))}
+                  </div>
+                  <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+                    <RouteCard trip={trip} mode={room.mode} className="aspect-square w-full lg:aspect-auto lg:h-[26rem]" />
+                    <div className="space-y-4">
+                      <p className="text-sm text-slate-300">
+                        {t('tripMode')}: <span className="font-medium text-white">{t(room.mode)}</span>
+                        {trip.stay && (
+                          <> · {t('stayLabel')}: <span className="font-medium text-white">{stayTitle(trip.stay, trip.customStay, lang)}</span></>
+                        )}
+                      </p>
+                      <DestinationPanel trip={trip} onTrip={updateTrip} show="details" />
+                    </div>
+                  </div>
+                </>
+              )}
+              {section === 'plan' && <DestinationPanel trip={trip} onTrip={updateTrip} show="plans" />}
+              {section === 'money' && <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />}
+              {section === 'pack' && <PackingPanel trip={trip} me={me} members={room.members} packs={packs} onPack={setPack} />}
+              {section === 'home' && (
+                <>
+                  <ScenePanel interactive mode={room.mode} travelers={trip.travelers} onAction={onRoomAction}
+                    className="aspect-square w-full sm:aspect-[16/9]" />
+                  <p className="text-center text-xs text-slate-400">{t('roomNote')}</p>
+                  <div ref={bedsRef}><BedsPanel members={room.members} travelers={trip.travelers} mode={room.mode} /></div>
+                </>
+              )}
             </div>
-
-            {tab === 'overview' ? (
-              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-                <div className="space-y-5">
-                  <RouteCard trip={trip} mode={room.mode} className="aspect-square w-full lg:aspect-auto lg:h-[26rem]" />
-                  <DestinationPanel trip={trip} onTrip={updateTrip} />
-                </div>
-                <div className="space-y-4">
-                  <p className="text-sm text-slate-300">
-                    {t('tripMode')}: <span className="font-medium text-white">{t(room.mode)}</span>
-                    {trip.stay && (
-                      <> · {t('stayLabel')}: <span className="font-medium text-white">{stayTitle(trip.stay, trip.customStay, lang)}</span></>
-                    )}
-                  </p>
-                  <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <ScenePanel interactive mode={room.mode} travelers={trip.travelers} className="aspect-[4/3] w-full sm:aspect-[16/9]" />
-                <p className="text-center text-xs text-slate-400">{t('roomNote')}</p>
-              </div>
-            )}
-          </>
+          </div>
         )}
       </main>
     </>

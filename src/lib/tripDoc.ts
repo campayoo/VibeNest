@@ -15,6 +15,16 @@ export interface TripMeta {
   trip: Trip
 }
 
+/** Maleta de cada miembro: lo marcado, lo añadido a mano, lo quitado y los objetos compartidos que se ha pedido llevar. */
+export interface PackState {
+  checked: string[]
+  custom: Array<{ id: string; label: string }>
+  removed: string[]
+  claims: string[]
+}
+export const EMPTY_PACK: PackState = { checked: [], custom: [], removed: [], claims: [] }
+const packId = (memberId: string) => `pack:${memberId}`
+
 /** Crea un viaje nuevo (se ve al instante y se sube por detrás). */
 export function createTrip(code: string, name: string, mode: TripMode, me: Profile) {
   const sync = getSync(code)
@@ -37,6 +47,15 @@ export function useTripDoc(code: string, me: Profile) {
     return { code, ...m, trip: { ...defaultTrip(), ...m.trip }, members }
   }, [snap, code])
 
+  // Maletas de todos (para ver quién lleva cada cosa compartida).
+  const packs = useMemo(() => {
+    const map = new Map<string, PackState>()
+    for (const i of snap.items.values()) {
+      if (i.kind === 'pack' && !i.deleted) map.set(i.id.slice(5), { ...EMPTY_PACK, ...(i.data as PackState) })
+    }
+    return map
+  }, [snap])
+
   const isMember = !!room?.members.some((m) => m.id === me.id && m.name === me.name && m.color === me.color)
 
   const actions = useMemo(() => {
@@ -49,10 +68,12 @@ export function useTripDoc(code: string, me: Profile) {
         const meta = currentMeta()
         sync.put('meta', META, { ...meta, trip: { ...meta.trip, ...patch } }, { debounce })
       },
+      /** Guarda mi maleta. */
+      setPack: (pack: PackState) => sync.put('pack', packId(me.id), pack),
       /** Se añade (o actualiza) como miembro del grupo. */
       join: () => sync.put('member', me.id, me),
     }
   }, [sync, me])
 
-  return { room, ready: snap.ready, status: snap.status, isMember, ...actions }
+  return { room, packs, ready: snap.ready, status: snap.status, isMember, ...actions }
 }

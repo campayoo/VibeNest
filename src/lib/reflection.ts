@@ -8,9 +8,9 @@ import type { Trip, TripMode } from './rooms'
 
 /** Muebles fijos de cada estilo de alojamiento. */
 const BASE: Record<TripMode, Array<[FurnitureType, number, number, number?]>> = {
-  low: [['whiteboard', -0.4, -2.7], ['piggy', 2.7, -0.7], ['lamp', -2.7, 2.7]],
-  mid: [['rug', 0.5, 0.8], ['whiteboard', -0.4, -2.7], ['piggy', 2.7, -0.7], ['desk', 1.6, -2.6], ['plant', 2.7, 2.7], ['lamp', -2.7, 2.7]],
-  high: [['rug', 0.5, 0.8], ['sofa', 0.6, 2.4, 2], ['whiteboard', -0.4, -2.7], ['piggy', 2.7, -0.7], ['desk', 1.6, -2.6], ['plant', 2.7, 2.7], ['plant', -2.7, 2.7], ['lamp', 2.7, 1.6]],
+  low: [['wallmap', -3, 0, 3], ['whiteboard', -0.4, -2.7], ['piggy', 2.7, -0.7], ['lamp', -2.7, 2.7]],
+  mid: [['wallmap', -3, 0, 3], ['rug', 0.5, 0.8], ['whiteboard', -0.4, -2.7], ['piggy', 2.7, -0.7], ['desk', 1.6, -2.6], ['plant', 2.7, 2.7], ['lamp', -2.7, 2.7]],
+  high: [['wallmap', -3, 0, 3], ['rug', 0.5, 0.8], ['sofa', 0.6, 2.4, 2], ['whiteboard', -0.4, -2.7], ['piggy', 2.7, -0.7], ['desk', 1.6, -2.6], ['plant', 2.7, 2.7], ['plant', -2.7, 2.7], ['lamp', 2.7, 1.6]],
 }
 
 /** Máximo de camas/maletas que caben con holgura en la sala de 6×6 m. */

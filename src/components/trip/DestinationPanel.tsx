@@ -10,7 +10,7 @@ import { Button, GlassCard, InlineEdit } from '../ui'
  * Destino personalizable: nombre, país, bandera y gasto diario se editan en el sitio,
  * y los planes se pueden quitar o añadir. Los cambios se sincronizan con el grupo.
  */
-export default function DestinationPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: Partial<Trip>) => void }) {
+export default function DestinationPanel({ trip, onTrip, show }: { trip: Trip; onTrip: (p: Partial<Trip>) => void; show: 'details' | 'plans' }) {
   const { t, lang } = useI18n()
   const [plan, setPlan] = useState('')
   const dest = trip.destination
@@ -26,6 +26,7 @@ export default function DestinationPanel({ trip, onTrip }: { trip: Trip; onTrip:
 
   return (
     <GlassCard className="space-y-4 p-5">
+      {show === 'details' ? (
       <div>
         <p className="mb-2 text-xs font-medium tracking-wide text-slate-400 uppercase">{t('destDetails')}</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
@@ -42,8 +43,8 @@ export default function DestinationPanel({ trip, onTrip }: { trip: Trip; onTrip:
           </dd>
         </dl>
       </div>
-
-      <div className="border-t border-white/10 pt-4">
+      ) : (
+      <div>
         <p className="mb-2 text-xs font-medium tracking-wide text-slate-400 uppercase">{t('plans')}</p>
         <ul className="space-y-1.5">
           {dest.ideas.map((idea, i) => (
@@ -63,6 +64,7 @@ export default function DestinationPanel({ trip, onTrip }: { trip: Trip; onTrip:
           </Button>
         </form>
       </div>
+      )}
     </GlassCard>
   )
 }

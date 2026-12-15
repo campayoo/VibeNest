@@ -2,6 +2,8 @@
  * Muebles procedurales (medidas en metros, origen en el suelo y centrados).
  * Cada pieza acepta un `color` principal para personalizarla desde el estudio.
  */
+import { useMemo } from 'react'
+import { landTexture } from '../globe/landTexture'
 import { Block, Cyl, Legs, Soft } from './parts'
 
 export interface PieceProps {
@@ -180,6 +182,20 @@ export function Chair({ color = '#334155' }: PieceProps) {
       <Soft size={[0.46, 0.07, 0.46]} position={[0, 0.46, 0]} kind="fabric" color={color} radius={0.03} />
       <Soft size={[0.44, 0.45, 0.06]} position={[0, 0.74, -0.21]} kind="fabric" color={color} radius={0.03} />
       <Legs w={0.44} d={0.44} h={0.43} r={0.018} inset={0.04} color="#2b2b30" />
+    </group>
+  )
+}
+
+/** Mapamundi enmarcado colgado en la pared (misma trama de puntos que el globo): abre la ruta. */
+export function WallMap({ color = '#8b5e3c' }: PieceProps) {
+  const map = useMemo(() => landTexture(), [])
+  return (
+    <group position={[0, 1.95, 0]}>
+      <Block size={[1.6, 0.86, 0.04]} position={[0, 0, -0.01]} kind="wood" color={color} />
+      <mesh position={[0, 0, 0.012]}>
+        <planeGeometry args={[1.5, 0.76]} />
+        <meshStandardMaterial map={map} roughness={0.7} />
+      </mesh>
     </group>
   )
 }
