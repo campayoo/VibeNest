@@ -74,9 +74,12 @@
 }
 
 html,
-body,
-#root {
+body {
   height: 100%;
+}
+/* min-height (no height): así el relleno inferior de abajo va después del contenido y no detrás de la barra. */
+#root {
+  min-height: 100%;
 }
 
 /* Alto de la barra inferior común del móvil (BottomBar): las páginas lo reservan y las barras fijas se apoyan encima. */

@@ -1,5 +1,6 @@
 import { lazy, useEffect, useMemo, useState } from 'react'
 import { CalendarDays, Flag, Globe2, Moon, Pencil, Plane, Sun } from 'lucide-react'
+import AppFooter from '../components/AppFooter'
 import AppHeader from '../components/AppHeader'
 import Panel3D from '../components/Panel3D'
 import ProfileEditor from '../components/trip/ProfileEditor'
@@ -116,6 +117,7 @@ export default function Profile() {
           </section>
         </div>
       </main>
+      <AppFooter />
     </>
   )
 }

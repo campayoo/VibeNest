@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CalendarHeart, Compass, Home as HomeIcon, Lock, Pin, Users } from 'lucide-react'
 import AccessPanel from '../components/AccessPanel'
+import AppFooter from '../components/AppFooter'
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
 import { GlassCard } from '../components/ui'
@@ -102,6 +103,7 @@ export default function Landing({ invite }: { invite?: string | null }) {
           </span>
         </a>
       </main>
+      <AppFooter />
     </>
   )
 }
