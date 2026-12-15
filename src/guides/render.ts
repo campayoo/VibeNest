@@ -13,6 +13,8 @@ import { DEST_PHOTOS } from '../data/photos'
 import { stayNightly, STAYS, type StayType } from '../data/stays'
 import { CAT_EMOJI, organizeTrip, suggestionsFor, tripCalendar } from '../lib/activities'
 import { baseFlight, estimate } from '../lib/budget'
+import { dict } from '../lib/i18n'
+import { pennants, ROOM_STYLES, styleFor } from '../lib/roomStyle'
 import { defaultTrip, type Trip, type TripMode } from '../lib/rooms'
 import { guidePath } from './slugs'
 
@@ -87,6 +89,13 @@ ul.list{list-style:none;padding:0;margin:0}ul.list li{display:flex;gap:12px;alig
 .cta{position:fixed;left:0;right:0;bottom:0;padding:12px 20px 20px;background:rgba(250,246,240,.95);border-top:1px solid #ebe3d9;backdrop-filter:blur(8px)}
 .cta div{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}.cta .btn{flex:1}
 footer{max-width:760px;margin:40px auto 0;padding:0 20px;font-size:13px;color:#6b5f57}
+.house{margin:28px 0 8px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(31,26,23,.06),0 8px 24px rgba(31,26,23,.05)}
+.house .flags{display:flex;height:14px}.house .flags i{flex:1;clip-path:polygon(0 0,100% 0,50% 100%)}
+.house .in{padding:6px 18px 18px}.house h2{margin:.3em 0 .2em}
+.room{position:relative;height:min(82vw,400px);margin:0 -18px;background:radial-gradient(circle at 50% 45%,#fff 0,#f3ebe0 70%);display:grid;place-items:center;font-size:64px;cursor:grab}
+.room>div{position:absolute;inset:0}.room canvas{touch-action:pan-y!important}
+.room .wait{font-size:14px;color:#6b5f57;text-align:center}.room .wait b{display:block;font-size:56px;margin-bottom:6px}
+.caption{min-height:44px;margin:10px 0 14px;padding:10px 14px;border-radius:14px;background:#faf6f0;font-size:14px;font-weight:600}
 input.search{width:100%;min-height:50px;border-radius:16px;border:1px solid #ebe3d9;padding:0 16px;font:inherit;background:#fff}
 `
 
@@ -124,6 +133,7 @@ ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <header class="top"><a class="logo" href="${base}guias/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f0603c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l7 2 2 7z"/><path d="M10 13l11-9"/></svg>VibeNest</a><a class="btn ghost" href="${base}">Mis viajes</a></header>
 <main>${body}</main>
 <footer><p>Precios orientativos para ${DAYS} días y ${PEOPLE} personas saliendo de Madrid (vuelo, alojamiento, comida y planes). Fotos: Wikimedia Commons. <a href="${base}guias/">Todas las guías</a></p></footer>
+<!--embed-->
 </body>
 </html>`
 }
@@ -145,6 +155,30 @@ const destRow = (base: string, d: Destination, rank?: number) => {
 }
 
 /* ——— Guía de un destino ——— */
+
+/** Marcador que scripts/build-guides.mjs cambia por el script que monta la casa 3D. */
+export const EMBED_MARK = '<!--embed-->'
+
+/**
+ * La casa del destino: lo que hace distinta a VibeNest. El hueco lleva bandera y texto de reserva
+ * (lo que ve Google y quien no tenga WebGL); src/guides/embed.ts monta la habitación 3D encima.
+ */
+function houseSection(d: Destination, plannerUrl: string): string {
+  const style = styleFor(d)
+  const name = dict.es[`style_${style}`].toLowerCase()
+  const flags = (pennants(d.flag) ?? ['#f0603c', '#ffffff', '#0ea5a3']).concat('#ffffff')
+  const strip = Array.from({ length: 16 }, (_, i) => `<i style="background:${flags[i % flags.length]}"></i>`).join('')
+  return `<section class="house" aria-labelledby="casa">
+<div class="flags" aria-hidden="true">${strip}</div>
+<div class="in">
+<p class="label" style="margin:10px 0 0">Vuestra casa en ${esc(d.city)}</p>
+<h2 id="casa">Una casa ${esc(name)} ${ROOM_STYLES[style].icon}</h2>
+<p class="muted" style="margin:0 0 10px">En VibeNest cada destino tiene su propia casa, y cada objeto es una parte del viaje. Tocad uno para ver qué abre.</p>
+<div class="room" data-room data-city="${esc(d.city)}" data-flag="${d.flag}" data-tags="${d.tags.join(',')}" data-people="${PEOPLE}"><p class="wait"><b>${d.flag}</b>Preparando la casa…</p></div>
+<p class="caption" data-room-caption aria-live="polite">👆 Toca la maleta, la hucha, la pizarra o las camas</p>
+<a class="btn" style="width:100%" href="${plannerUrl}">Montar el viaje y decorar la casa</a>
+</div></section>`
+}
 
 function guidePage(base: string, site: string, d: Destination): Page {
   const path = guidePath(d)
@@ -178,6 +212,7 @@ ${crumbs(base, [[d.country.es]])}
 <h1>${esc(d.city)} en grupo: qué hacer y cuánto cuesta</h1>
 <div class="hero" ${photo ? `style="background-image:url('${esc(photo)}')"` : ''} role="img" aria-label="${esc(d.city)}"><span class="flag">${d.flag}</span></div>
 <p class="muted">${esc(d.city)} (${esc(d.country.es)}) es un destino de ${d.tags.map((t) => TAG[t].name.toLowerCase()).join(', ')}. Aquí tienes lo que cuesta de verdad una escapada de ${DAYS} días con amigos desde Madrid, los mejores planes y un plan de fin de semana listo para usar.</p>
+${houseSection(d, plannerUrl)}
 <div class="grid">
 <div class="card"><div class="label">Gasto al día</div><div class="big">≈ ${eur(d.daily)}</div></div>
 <div class="card"><div class="label">Vuelo desde Madrid</div><div class="big">≈ ${eur(flight)} i/v</div></div>

@@ -9,5 +9,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     chunkSizeWarningLimit: 1500,
+    // Segunda entrada: el script que monta la casa 3D en las guías estáticas. El manifiesto
+    // le dice a scripts/build-guides.mjs con qué nombre (con hash) ha salido.
+    manifest: true,
+    rolldownOptions: { input: { main: 'index.html', embed: 'src/guides/embed.ts' } },
   },
 })

@@ -32,10 +32,12 @@ export interface RoomPreviewProps {
   place?: Pick<Destination, 'city' | 'flag' | 'tags'>
   /** Estilo de la habitación (sin él, el del país del destino). */
   style?: RoomStyleId
+  /** Muestra la pastilla «toca los objetos» (las guías estáticas ponen la suya). */
+  hint?: boolean
 }
 
 /** Habitación 3D generada a partir del viaje (cargada en un chunk aparte por ScenePanel). */
-export default function RoomPreview({ mode = 'mid', travelers = 4, interactive = false, onAction, board, layout: decorated, shell, edit, place, style }: RoomPreviewProps) {
+export default function RoomPreview({ mode = 'mid', travelers = 4, interactive = false, onAction, board, layout: decorated, shell, edit, place, style, hint = true }: RoomPreviewProps) {
   const { t } = useI18n()
   const roomStyle = style ?? styleFor(place)
   const generated = useMemo(() => (decorated ? [] : reflectTrip({ travelers, destination: place }, mode, roomStyle)), [decorated, travelers, place, mode, roomStyle])
@@ -50,7 +52,7 @@ export default function RoomPreview({ mode = 'mid', travelers = 4, interactive =
           <Furniture layout={layout} onAction={onAction} onHover={onAction ? setHover : undefined} edit={edit} />
         </RoomDataContext.Provider>
       </Stage>
-      {onAction && !edit && (
+      {hint && onAction && !edit && (
         <p className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
           <span className="flex items-center gap-1.5 rounded-full bg-slate-950/70 px-3 py-1 text-xs text-white ring-1 ring-white/15 backdrop-blur">
             <Hand className="h-3.5 w-3.5 text-nest-300" />
