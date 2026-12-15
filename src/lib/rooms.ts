@@ -127,7 +127,9 @@ export function newCode(): string {
 
 export function loadProfile(): Profile | null {
   try {
-    return JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null')
+    const p = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null')
+    // Un perfil a medias (versión antigua o editado a mano) cuenta como «sin perfil»: se vuelve a pedir el nombre.
+    return p && typeof p.id === 'string' && typeof p.name === 'string' && p.name && typeof p.color === 'string' ? p : null
   } catch {
     return null
   }
@@ -149,7 +151,7 @@ export const PROFILE_EVENT = 'vn-profile'
 
 /** Guarda el perfil completo (apodo, color, emoji), desde la página de perfil o desde un viaje. */
 export function updateProfile(p: Profile): Profile {
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(p))
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)) } catch { /* sin almacenamiento: vale para esta visita */ }
   window.dispatchEvent(new Event(PROFILE_EVENT))
   return p
 }

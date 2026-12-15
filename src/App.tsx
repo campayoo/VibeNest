@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import Backdrop from './components/Backdrop'
+import Crashed from './components/Crashed'
+import ErrorBoundary from './components/ErrorBoundary'
 import { I18nProvider } from './lib/I18nProvider'
 import { loadProfile, loadRecent, parseHash } from './lib/rooms'
 import { useHashRoute } from './lib/useHashRoute'
@@ -32,7 +34,9 @@ export default function App() {
   return (
     <I18nProvider>
       <Backdrop>
-        <Router />
+        <ErrorBoundary fallback={(retry) => <Crashed retry={retry} />}>
+          <Router />
+        </ErrorBoundary>
       </Backdrop>
     </I18nProvider>
   )

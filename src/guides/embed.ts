@@ -6,7 +6,8 @@
 const slot = document.querySelector<HTMLElement>('[data-room]')
 
 if (slot) {
-  const start = () => void import('./embedRoom').then((m) => m.mountRoom(slot))
+  // Si no se puede descargar (sin red), el hueco se queda con su texto estático: la guía sigue completa.
+  const start = () => void import('./embedRoom').then((m) => m.mountRoom(slot)).catch(() => {})
   if (!('IntersectionObserver' in window)) start()
   else {
     const io = new IntersectionObserver((entries) => {

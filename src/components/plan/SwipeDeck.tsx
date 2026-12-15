@@ -22,7 +22,14 @@ type Card = { key: string; act?: Activity; draft: ActDraft }
 
 /** Cartas descartadas por mí en este viaje (solo en este dispositivo: un «no» no se comparte). */
 const skippedKey = (code: string, me: string) => `vn.swiped.${code}.${me}`
-const loadSkipped = (code: string, me: string) => new Set<string>(JSON.parse(localStorage.getItem(skippedKey(code, me)) ?? '[]'))
+function loadSkipped(code: string, me: string): Set<string> {
+  try {
+    const v = JSON.parse(localStorage.getItem(skippedKey(code, me)) ?? '[]')
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
 
 interface Props {
   code: string

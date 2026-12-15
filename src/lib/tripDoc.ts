@@ -46,25 +46,42 @@ export function createTrip(code: string, name: string, mode: TripMode, me: Profi
   rememberTrip(code, name || code)
 }
 
+/*
+ * Validación de lo que llega de la red. Cualquiera con el código puede escribir en el viaje, así que un
+ * elemento mal formado (versión antigua, cliente roto o malicioso) se ignora en vez de romper la pantalla.
+ */
+type Rec = Record<string, unknown>
+const isRecord = (d: unknown): boolean => typeof d === 'object' && d !== null && !Array.isArray(d)
+function has(d: unknown, str: string[], num: string[] = []): boolean {
+  if (!isRecord(d)) return false
+  const r = d as Rec
+  return str.every((k) => typeof r[k] === 'string') && num.every((k) => typeof r[k] === 'number' && Number.isFinite(r[k]))
+}
+const strings = (d: unknown): d is string[] => Array.isArray(d) && d.every((x) => typeof x === 'string')
+const isProfile = (d: unknown) => has(d, ['id', 'name', 'color'])
+const isActivity = (d: unknown) => has(d, ['id', 'title'], ['created'])
+const isExpense = (d: unknown) => has(d, ['id', 'label', 'paidBy'], ['amount', 'created']) && strings((d as Rec).split)
+const isPhoto = (d: unknown) => has(d, ['id', 'path', 'by'], ['created'])
+
 /** Hook principal del panel del viaje. */
 export function useTripDoc(code: string, me: Profile) {
   const { sync, snap } = useTripSync(code)
 
   const room = useMemo<Room | null>(() => {
     const meta = snap.items.get(META)
-    if (!meta || meta.deleted) return null
+    if (!meta || meta.deleted || !isRecord(meta.data)) return null
     const members = [...snap.items.values()]
-      .filter((i) => i.kind === 'member' && !i.deleted)
+      .filter((i) => i.kind === 'member' && !i.deleted && isProfile(i.data))
       .map((i) => i.data as Profile)
     const m = meta.data as TripMeta
-    return { code, ...m, trip: { ...defaultTrip(), ...m.trip }, members }
+    return { code, ...m, name: typeof m.name === 'string' ? m.name : code, trip: { ...defaultTrip(), ...(isRecord(m.trip) ? m.trip : {}) }, members }
   }, [snap, code])
 
   // Maletas de todos (para ver quién lleva cada cosa compartida).
   const packs = useMemo(() => {
     const map = new Map<string, PackState>()
     for (const i of snap.items.values()) {
-      if (i.kind === 'pack' && !i.deleted) map.set(i.id.slice(5), { ...EMPTY_PACK, ...(i.data as PackState) })
+      if (i.kind === 'pack' && !i.deleted && isRecord(i.data)) map.set(i.id.slice(5), { ...EMPTY_PACK, ...(i.data as PackState) })
     }
     return map
   }, [snap])
@@ -77,10 +94,10 @@ export function useTripDoc(code: string, me: Profile) {
     const v = new Map<string, string[]>()
     for (const i of snap.items.values()) {
       if (i.deleted) continue
-      if (i.kind === 'act') acts.push(i.data as Activity)
-      else if (i.kind === 'exp') exps.push(i.data as Expense)
-      else if (i.kind === 'photo') pics.push(i.data as Photo)
-      else if (i.kind === 'vote') for (const a of i.data as string[]) v.set(a, [...(v.get(a) ?? []), i.id.slice(5)])
+      if (i.kind === 'act') { if (isActivity(i.data)) acts.push(i.data as Activity) }
+      else if (i.kind === 'exp') { if (isExpense(i.data)) exps.push(i.data as Expense) }
+      else if (i.kind === 'photo') { if (isPhoto(i.data)) pics.push(i.data as Photo) }
+      else if (i.kind === 'vote' && strings(i.data)) for (const a of i.data as string[]) v.set(a, [...(v.get(a) ?? []), i.id.slice(5)])
     }
     return {
       activities: acts.sort((a, b) => a.created - b.created), votes: v,
@@ -92,7 +109,7 @@ export function useTripDoc(code: string, me: Profile) {
   const destVotes = useMemo(() => {
     const map = new Map<string, string[]>()
     for (const i of snap.items.values()) {
-      if (i.kind === 'dvote' && !i.deleted) map.set(i.data as string, [...(map.get(i.data as string) ?? []), i.id.slice(6)])
+      if (i.kind === 'dvote' && !i.deleted && typeof i.data === 'string') map.set(i.data as string, [...(map.get(i.data as string) ?? []), i.id.slice(6)])
     }
     return map
   }, [snap])
@@ -100,14 +117,14 @@ export function useTripDoc(code: string, me: Profile) {
   // Fechas comunes: los días que puede cada miembro.
   const availability = useMemo(() => {
     const map = new Map<string, Set<string>>()
-    for (const i of snap.items.values()) if (i.kind === 'avail' && !i.deleted) map.set(i.id.slice(6), new Set(i.data as string[]))
+    for (const i of snap.items.values()) if (i.kind === 'avail' && !i.deleted && strings(i.data)) map.set(i.id.slice(6), new Set(i.data as string[]))
     return map
   }, [snap])
 
   // Decoración de la habitación (compartida por el grupo).
   const decor = useMemo(() => {
     const d = snap.items.get(DECOR)
-    return d && !d.deleted ? (d.data as RoomDecor) : undefined
+    return d && !d.deleted && isRecord(d.data) ? (d.data as RoomDecor) : undefined
   }, [snap])
 
   const isMember = !!room?.members.some((m) => m.id === me.id && m.name === me.name && m.color === me.color && m.emoji === me.emoji)

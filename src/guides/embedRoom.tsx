@@ -4,6 +4,7 @@
  * Al tocar un objeto se explica qué parte del viaje abre en la app.
  */
 import { createRoot } from 'react-dom/client'
+import ErrorBoundary from '../components/ErrorBoundary'
 import RoomPreview from '../components/RoomPreview'
 import type { Interest } from '../data/destinations'
 import { dict, I18nContext, type I18nCtx } from '../lib/i18n'
@@ -32,7 +33,10 @@ export function mountRoom(slot: HTMLElement) {
   slot.classList.add('live')
   createRoot(slot).render(
     <I18nContext.Provider value={ES}>
-      <RoomPreview place={place} travelers={Number(people)} onAction={show} hint={false} />
+      {/* Sin WebGL: la bandera grande en lugar de la casa, sin errores a la vista. */}
+      <ErrorBoundary fallback={() => <div className="wait"><b>{flag}</b>{ES.t('no3d')}</div>}>
+        <RoomPreview place={place} travelers={Number(people)} onAction={show} hint={false} />
+      </ErrorBoundary>
     </I18nContext.Provider>,
   )
 }
