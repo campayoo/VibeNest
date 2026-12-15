@@ -7,7 +7,16 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const src = readFileSync(new URL('../src/data/destinations.ts', import.meta.url), 'utf8')
-const rows = [...src.matchAll(/^ {2}\['([a-z-]+)', '([^']+)'/gm)].map(([, id, city]) => ({ id, title: city.split(/ y | e | and |\(|\/|,/)[0].trim() }))
+/** Artículos con mejor foto que el nombre del destino (la del país sería su bandera o un mapa). */
+const TITLE_FOR = {
+  reykjavik: 'Reikiavik', petra: 'Petra', costarica: 'Volcán Arenal', athens: 'Acrópolis de Atenas', cappadocia: 'Göreme',
+  phuket: 'Islas Phi Phi', sanfrancisco: 'Puente Golden Gate', albania: 'Ksamil', azores: 'Sete Cidades', cologne: 'Catedral de Colonia',
+  lapland: 'Rovaniemi', tromso: 'Tromsø', madeira: 'Funchal', asturias: 'Lagos de Covadonga', puglia: 'Polignano a Mare',
+}
+const rows = [...src.matchAll(/^ {2}\['([a-z-]+)', '([^']+)'/gm)]
+  .map(([, id, city]) => ({ id, title: TITLE_FOR[id] ?? city.split(/ y | e | and |\(|\/|,/)[0].trim() }))
+/** Banderas, mapas y escudos no sirven como foto de portada. */
+const isPhoto = (url) => !/flag_of|location_map|_map|locator|coat_of_arms|escudo|\.svg/i.test(url)
 const UA = { 'User-Agent': 'VibeNest/1.0 (https://github.com/campayoo/VibeNest)' }
 
 /** Devuelve { título pedido → url } para un idioma. */
@@ -21,7 +30,7 @@ async function batch(lang, titles) {
     const back = {}
     for (const { from, to } of [...(data.query.normalized ?? []), ...(data.query.redirects ?? [])]) back[to] = back[from] ?? from
     for (const page of Object.values(data.query.pages)) {
-      if (page.thumbnail) found[back[page.title] ?? page.title] = page.thumbnail.source
+      if (page.thumbnail && isPhoto(page.thumbnail.source)) found[back[page.title] ?? page.title] = page.thumbnail.source
     }
   }
   return found

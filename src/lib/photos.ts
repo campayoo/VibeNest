@@ -36,7 +36,9 @@ async function lookup(lang: 'es' | 'en', title: string): Promise<string | null> 
   if (!res.ok) throw new Transient()
   const data = (await res.json()) as { query?: { pages?: Record<string, { thumbnail?: { source: string } }> } }
   const page = Object.values(data.query?.pages ?? {})[0]
-  return page?.thumbnail?.source ?? null
+  const src = page?.thumbnail?.source
+  // Banderas, mapas y escudos no sirven como foto.
+  return src && !/flag_of|location_map|_map|locator|coat_of_arms|escudo|\.svg/i.test(src) ? src : null
 }
 
 /** URL de la foto de un lugar (o null si no hay), con caché local y peticiones deduplicadas. */
