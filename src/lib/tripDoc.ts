@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 import { getSync, useTripSync } from '../sync/useTrip'
 import type { Activity } from './activities'
 import type { RoomDecor } from './decor'
+import type { Expense } from './expenses'
 import { defaultTrip, rememberTrip, type Profile, type Room, type Trip, type TripMode } from './rooms'
 
 const META = 'meta'
@@ -63,16 +64,18 @@ export function useTripDoc(code: string, me: Profile) {
     return map
   }, [snap])
 
-  // Pizarra: actividades y votos (actividad → quién la ha votado).
-  const { activities, votes } = useMemo(() => {
+  // Pizarra (actividades y votos: actividad → quién la ha votado) y gastos compartidos.
+  const { activities, votes, expenses } = useMemo(() => {
     const acts: Activity[] = []
+    const exps: Expense[] = []
     const v = new Map<string, string[]>()
     for (const i of snap.items.values()) {
       if (i.deleted) continue
       if (i.kind === 'act') acts.push(i.data as Activity)
+      else if (i.kind === 'exp') exps.push(i.data as Expense)
       else if (i.kind === 'vote') for (const a of i.data as string[]) v.set(a, [...(v.get(a) ?? []), i.id.slice(5)])
     }
-    return { activities: acts.sort((a, b) => a.created - b.created), votes: v }
+    return { activities: acts.sort((a, b) => a.created - b.created), votes: v, expenses: exps.sort((a, b) => b.created - a.created) }
   }, [snap])
 
   // Decoración de la habitación (compartida por el grupo).
@@ -103,6 +106,9 @@ export function useTripDoc(code: string, me: Profile) {
         const mine = (sync.getSnapshot().items.get(voteId(me.id))?.data as string[] | undefined) ?? []
         sync.put('vote', voteId(me.id), mine.includes(activity) ? mine.filter((x) => x !== activity) : [...mine, activity])
       },
+      /** Gastos compartidos: cada uno es su propio elemento sincronizado. */
+      putExpense: (e: Expense) => sync.put('exp', `exp:${e.id}`, e),
+      removeExpense: (id: string) => sync.remove('exp', `exp:${id}`),
       /** Guarda la decoración de la habitación (vacía = volver a la automática). */
       setDecor: (d: RoomDecor) => sync.put('decor', DECOR, d),
       /** Se añade (o actualiza) como miembro del grupo. */
@@ -110,5 +116,5 @@ export function useTripDoc(code: string, me: Profile) {
     }
   }, [sync, me])
 
-  return { room, packs, activities, votes, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
+  return { room, packs, activities, votes, expenses, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
 }

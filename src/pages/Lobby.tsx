@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, Check, CloudOff, Pencil, Plane, UserPlus } from 'lucide-react'
+import { CalendarDays, Check, CloudOff, MessageCircle, Pencil, Plane, UserPlus } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
 import BudgetPanel from '../components/trip/BudgetPanel'
 import DestinationPanel from '../components/trip/DestinationPanel'
@@ -8,6 +8,8 @@ import TripWizard, { type Step } from '../components/wizard/TripWizard'
 import LookPanel from '../components/trip/LookPanel'
 import HomeSection from '../components/home/HomeSection'
 import PlanBoard from '../components/plan/PlanBoard'
+import ExpensesPanel from '../components/money/ExpensesPanel'
+import TripInfo from '../components/trip/TripInfo'
 import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
 import StopsPanel from '../components/trip/StopsPanel'
@@ -35,7 +37,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const { t, lang } = useI18n()
   const [me, setMe] = useState(initialMe)
   const [editingProfile, setEditingProfile] = useState(false)
-  const { room, packs, activities, votes, decor, ready, status, isMember, setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, setDecor, join } = useTripDoc(code, me)
+  const { room, packs, activities, votes, expenses, decor, ready, status, isMember, setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, setDecor, join } = useTripDoc(code, me)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('trip')
   const [copied, setCopied] = useState(false)
@@ -107,8 +109,14 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     .sort((a, b) => (a.day ?? 999) - (b.day ?? 999) || (votes.get(b.id)?.length ?? 0) - (votes.get(a.id)?.length ?? 0))
     .map((a) => a.title)
 
+  const link = shareLink(code)
+  const inviteText = `${t('inviteText')} ${dest ? `${dest.flag} ${dest.city}` : room.name}`
+  /** En el móvil abre el menú de compartir del sistema; en el ordenador copia el enlace. */
   const invite = async () => {
-    await navigator.clipboard.writeText(shareLink(code))
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      return navigator.share({ title: room.name, text: inviteText, url: link }).catch(() => {})
+    }
+    await navigator.clipboard.writeText(link)
     setCopied(true)
     setTimeout(() => setCopied(false), 1800)
   }
@@ -149,6 +157,10 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
               {copied ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
               {copied ? t('copied') : t('copyLink')}
             </Button>
+            <a href={`https://wa.me/?text=${encodeURIComponent(`${inviteText}: ${link}`)}`} target="_blank" rel="noreferrer"
+              className="grid h-10 w-10 place-items-center rounded-xl bg-[#25d366] text-white transition hover:brightness-110" title="WhatsApp" aria-label="WhatsApp">
+              <MessageCircle className="h-5 w-5" />
+            </a>
           </div>
           </div>
         </GlassCard>
@@ -173,6 +185,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                       </Button>
                     ))}
                   </div>
+                  <TripInfo trip={trip} />
                   <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
                     <RouteCard trip={trip} mode={room.mode} className="aspect-square w-full lg:aspect-auto lg:h-[26rem]" />
                     <div className="space-y-4">
@@ -193,7 +206,12 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                 <PlanBoard trip={trip} me={me} members={room.members} activities={activities} votes={votes}
                   onPut={putActivity} onRemove={removeActivity} onVote={toggleVote} />
               )}
-              {section === 'money' && <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />}
+              {section === 'money' && (
+                <>
+                  <ExpensesPanel me={me} members={room.members} expenses={expenses} onPut={putExpense} onRemove={removeExpense} />
+                  <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />
+                </>
+              )}
               {section === 'pack' && <PackingPanel trip={trip} me={me} members={room.members} packs={packs} onPack={setPack} />}
               {section === 'home' && (
                 <HomeSection trip={trip} mode={room.mode} members={room.members} decor={decor} onDecor={setDecor}
