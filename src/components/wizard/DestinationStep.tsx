@@ -1,0 +1,117 @@
+import { useMemo, useState } from 'react'
+import { Bot, Cpu, Search, Sparkles } from 'lucide-react'
+import { describePlace, suggestDestinations, type IdeasResult, type Suggestion } from '../../ai'
+import { toSuggestion } from '../../ai/local'
+import { DESTINATIONS, REGIONS, type Region } from '../../data/destinations'
+import { useI18n } from '../../lib/i18n'
+import { tripDays, type Room, type Trip } from '../../lib/rooms'
+import DestinationCard from '../trip/DestinationCard'
+import { Button, Chip, Segmented, TextField } from '../ui'
+
+interface Props {
+  room: Room
+  onTrip: (patch: Partial<Trip>) => void
+}
+
+type View = 'list' | 'ai'
+const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** Paso 2: elegir destino de la lista (buscador + filtros) o pedir ideas a la IA. */
+export default function DestinationStep({ room, onTrip }: Props) {
+  const { t, lang } = useI18n()
+  const { trip } = room
+  const [view, setView] = useState<View>('list')
+  const [query, setQuery] = useState('')
+  const [region, setRegion] = useState<Region | 'all'>('all')
+  const [wish, setWish] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [source, setSource] = useState<IdeasResult['source'] | null>(null)
+
+  const cost = { mode: room.mode, days: tripDays(trip), airport: trip.airport }
+  const select = (dest: Suggestion) => onTrip({ destination: dest })
+
+  // Lista filtrada; los intereses del grupo suben arriba los destinos que encajan.
+  const list = useMemo(() => {
+    const q = normalize(query.trim())
+    return DESTINATIONS.filter((d) => region === 'all' || d.region === region)
+      .filter((d) => !q || normalize(`${d.city} ${d.country.es} ${d.country.en}`).includes(q))
+      .map((d) => ({ d, score: d.tags.filter((x) => trip.interests.includes(x)).length }))
+      .sort((a, b) => b.score - a.score)
+      .map(({ d }) => toSuggestion(d, lang))
+  }, [query, region, trip.interests, lang])
+
+  const generate = async () => {
+    setLoading(true)
+    const res = await suggestDestinations({ ...trip, lang, mode: room.mode, wish: wish.trim() || undefined })
+    setSource(res.source)
+    onTrip({ ideas: res.suggestions })
+    setLoading(false)
+  }
+
+  /** Destino que no está en la lista: la IA completa país, coordenadas, coste y planes. */
+  const custom = async () => {
+    const city = query.trim()
+    if (!city) return
+    setLoading(true)
+    select(await describePlace(city, lang))
+    setLoading(false)
+  }
+
+  return (
+    <div className="space-y-4">
+      <Segmented value={view} onChange={setView} options={[
+        { value: 'list', label: t('destList') },
+        { value: 'ai', label: <span className="inline-flex items-center gap-1"><Sparkles className="h-3.5 w-3.5" />{t('destAi')}</span> },
+      ]} />
+
+      {view === 'list' ? (
+        <>
+          <label className="relative block">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('searchPh')} type="search"
+              className="w-full rounded-xl border border-white/10 bg-slate-950/50 py-2.5 pr-3 pl-9 text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none" />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {(['all', ...REGIONS] as const).map((r) => (
+              <Chip key={r} active={region === r} onClick={() => setRegion(r)}>{t(`r_${r}`)}</Chip>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((d) => (
+              <DestinationCard key={d.id} dest={d} cost={cost} selected={trip.destination?.id === d.id} onSelect={() => select(d)} />
+            ))}
+          </div>
+          {query.trim() && (
+            <Button variant="ghost" onClick={() => void custom()} disabled={loading} className="w-full">
+              {loading ? <Sparkles className="h-4 w-4 animate-spin" /> : null}
+              {t('otherDest')} «{query.trim()}»
+            </Button>
+          )}
+        </>
+      ) : (
+        <>
+          <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); void generate() }}>
+            <TextField className="flex-1" label={t('wish')} placeholder={t('wishPh')} value={wish} maxLength={240}
+              onChange={(e) => setWish(e.target.value)} />
+            <Button type="submit" disabled={loading} className="sm:w-48">
+              <Sparkles className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+              {loading ? t('generating') : t('generate')}
+            </Button>
+          </form>
+          {source && (
+            <p className="flex items-center gap-2 text-xs text-slate-400">
+              {source === 'ai' ? <Bot className="h-4 w-4 text-nest-300" /> : <Cpu className="h-4 w-4" />}
+              {source === 'ai' ? t('byAi') : t('byLocal')}
+            </p>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(trip.ideas ?? []).map((d) => (
+              <DestinationCard key={d.id} dest={d} cost={cost} detailed selected={trip.destination?.id === d.id} onSelect={() => select(d)} />
+            ))}
+          </div>
+          {!trip.ideas?.length && !loading && <p className="py-8 text-center text-sm text-slate-400">{t('ideasEmpty')}</p>}
+        </>
+      )}
+    </div>
+  )
+}

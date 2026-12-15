@@ -1,9 +1,8 @@
-import { CATEGORY_SHARE, estimate, euros, type Category } from '../../lib/budget'
+import { CATEGORIES, estimate, euros, type Category } from '../../lib/budget'
 import { useI18n } from '../../lib/i18n'
 import { tripDays, type Trip, type TripMode } from '../../lib/rooms'
 import { GlassCard } from '../ui'
 
-const CATEGORIES: Category[] = ['travel', ...(Object.keys(CATEGORY_SHARE) as Category[])]
 const COLORS: Record<Category, string> = {
   travel: 'bg-sky-400', lodging: 'bg-nest-400', food: 'bg-amber-400', local: 'bg-slate-400', leisure: 'bg-emerald-400',
 }
@@ -15,7 +14,7 @@ export default function BudgetPanel({ trip, mode }: { trip: Trip; mode: TripMode
   if (!dest) return <p className="py-16 text-center text-sm text-slate-400">{t('pickFirst')}</p>
 
   const days = tripDays(trip)
-  const est = estimate(dest, mode, days, trip.travelers)
+  const est = estimate(dest, { mode, days, people: trip.travelers, airport: trip.airport, stay: trip.stay })
   const kpis: Array<[string, string]> = [
     [t('days'), String(days)],
     [t('people'), String(trip.travelers)],

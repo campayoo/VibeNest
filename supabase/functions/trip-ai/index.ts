@@ -26,14 +26,16 @@ const DESTINATIONS_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['city', 'country', 'flag', 'why', 'daily', 'travel', 'tags', 'ideas'],
+        required: ['city', 'country', 'flag', 'why', 'daily', 'lat', 'lon', 'iata', 'tags', 'ideas'],
         properties: {
           city: { type: 'string' },
           country: { type: 'string' },
           flag: { type: 'string', description: 'Emoji de la bandera del país' },
           why: { type: 'string', description: 'Una frase: por qué encaja con este grupo' },
           daily: { type: 'integer', description: 'Gasto diario por persona en destino en euros, estilo equilibrado' },
-          travel: { type: 'integer', description: 'Transporte ida y vuelta por persona desde el origen en euros, estilo equilibrado' },
+          lat: { type: 'number', description: 'Latitud del destino' },
+          lon: { type: 'number', description: 'Longitud del destino' },
+          iata: { type: 'string', description: 'Código IATA del aeropuerto principal' },
           tags: { type: 'array', items: { type: 'string', enum: INTERESTS } },
           ideas: { type: 'array', items: { type: 'string' }, description: '3 o 4 planes concretos y con nombre propio' },
         },
@@ -45,9 +47,14 @@ const DESTINATIONS_SCHEMA = {
 const SYSTEM = `Eres el planificador de viajes de VibeNest, una app para que grupos de jóvenes y estudiantes organicen viajes.
 Propón exactamente 6 destinos (ciudad o zona + país) variados entre sí que encajen con el origen, las fechas (clima y temporada),
 el número de viajeros, sus intereses, su deseo libre, el estilo (low = Low-Cost, mid = equilibrado, high = High-Cost) y el presupuesto máximo por persona si lo dan.
-Las cifras daily y travel son siempre para el estilo equilibrado (la app las escala); sé realista con precios de ${new Date().getFullYear()}.
+La cifra daily es siempre para el estilo equilibrado (la app la escala y calcula el vuelo por distancia); sé realista con precios de ${new Date().getFullYear()}.
 Los planes deben ser concretos (lugares, barrios, experiencias con nombre), útiles para un grupo y coherentes con el estilo.
 Escribe todo el texto en el idioma indicado en "lang" (es = español, en = inglés).`
+
+const PLACE_SYSTEM = `Eres el planificador de viajes de VibeNest. El grupo ha escrito un destino concreto en "city".
+Devuelve exactamente 1 destino con ese lugar (corrige mayúsculas y tildes), su país, bandera, coordenadas, aeropuerto principal,
+gasto diario por persona en estilo equilibrado (realista, ${new Date().getFullYear()}), etiquetas y 3-4 planes concretos para un grupo joven.
+En "why" resume en una frase qué ofrece. Escribe en el idioma de "lang".`
 
 const cors = (origin: string | null) => ({
   'Access-Control-Allow-Origin': origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
@@ -87,7 +94,9 @@ Deno.serve(async (req) => {
   } catch {
     return json({ error: 'bad_json' }, 400, headers)
   }
-  if (payload.task !== 'destinations' || !payload.input) return json({ error: 'unknown_task' }, 400, headers)
+  if (!['destinations', 'place'].includes(String(payload.task)) || !payload.input) {
+    return json({ error: 'unknown_task' }, 400, headers)
+  }
   if (!anthropic) return json({ error: 'missing_api_key' }, 503, headers)
 
   const ip = (req.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim()
@@ -105,7 +114,9 @@ Deno.serve(async (req) => {
     interests: (Array.isArray(i.interests) ? i.interests : []).filter((x) => INTERESTS.includes(String(x))),
     budget: Number(i.budget) || null,
     wish: String(i.wish ?? '').slice(0, 240),
+    city: String(i.city ?? '').slice(0, 80),
   }
+  const isPlace = payload.task === 'place'
 
   try {
     const response = await anthropic.beta.messages.create({
@@ -114,8 +125,8 @@ Deno.serve(async (req) => {
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'low', format: { type: 'json_schema', schema: DESTINATIONS_SCHEMA } },
-      system: SYSTEM,
-      messages: [{ role: 'user', content: JSON.stringify(input) }],
+      system: isPlace ? PLACE_SYSTEM : SYSTEM,
+      messages: [{ role: 'user', content: JSON.stringify(isPlace ? { lang: input.lang, city: input.city } : input) }],
     })
     if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') {
       return json({ error: response.stop_reason }, 502, headers)

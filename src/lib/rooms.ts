@@ -1,5 +1,7 @@
-import type { Interest } from '../data/destinations'
 import type { Suggestion } from '../ai/types'
+import { DEFAULT_AIRPORT } from '../data/airports'
+import type { Interest } from '../data/destinations'
+import type { StayType } from '../data/stays'
 
 export type TripMode = 'low' | 'mid' | 'high'
 
@@ -21,7 +23,8 @@ export interface Room {
 
 /** Datos del viaje que alimentan a la IA, al presupuesto y a la habitación. */
 export interface Trip {
-  origin: string
+  /** Aeropuerto de salida (IATA). */
+  airport: string
   /** Fechas ISO (yyyy-mm-dd). */
   start: string
   end: string
@@ -29,8 +32,10 @@ export interface Trip {
   interests: Interest[]
   /** Presupuesto máximo por persona (€), opcional. */
   budget?: number
-  /** Destino elegido entre las ideas. */
+  /** Destino elegido (de la lista, de las ideas o escrito a mano). */
   destination?: Suggestion
+  /** Tipo de alojamiento elegido. */
+  stay?: StayType
   /** Últimas ideas generadas (para no perderlas al recargar). */
   ideas?: Suggestion[]
 }
@@ -39,7 +44,7 @@ export interface Trip {
 export function defaultTrip(): Trip {
   const day = 86_400_000
   const iso = (d: number) => new Date(Date.now() + d * day).toISOString().slice(0, 10)
-  return { origin: 'Madrid', start: iso(30), end: iso(34), travelers: 4, interests: ['culture', 'food'] }
+  return { airport: DEFAULT_AIRPORT, start: iso(30), end: iso(34), travelers: 4, interests: [] }
 }
 
 /** Número de días del viaje (mínimo 1). */
