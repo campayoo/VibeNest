@@ -79,6 +79,19 @@ body,
   height: 100%;
 }
 
+/* Alto de la barra inferior común del móvil (BottomBar): las páginas lo reservan y las barras fijas se apoyan encima. */
+:root {
+  --navh: calc(3.9rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  :root {
+    --navh: 0px;
+  }
+}
+#root {
+  padding-bottom: var(--navh);
+}
+
 body {
   margin: 0;
   background: var(--page);

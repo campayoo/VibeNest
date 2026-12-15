@@ -67,7 +67,7 @@ export default function TripWizard({ room, initial = 'kind', onTrip, onMode, onD
       {step === 'destination' && <DestinationStep room={room} onTrip={onTrip} />}
       {step === 'stay' && <StayStep room={room} onTrip={onTrip} />}
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex gap-3 border-t border-ink/10 bg-page/90 p-4 backdrop-blur-lg sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="fixed inset-x-0 bottom-(--navh) z-20 flex gap-3 border-t border-ink/10 bg-page/90 p-4 backdrop-blur-lg sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
         {i > 0 && (
           <Button variant="ghost" onClick={() => setStep(STEPS[i - 1])} className="flex-1 sm:flex-none">
             <ArrowLeft className="h-4 w-4" /> {t('prev')}

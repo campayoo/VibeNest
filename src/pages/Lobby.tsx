@@ -16,7 +16,7 @@ import SwipeDeck from '../components/plan/SwipeDeck'
 import StorySheet from '../components/board/StorySheet'
 import TripBoard, { type BoardTarget } from '../components/board/TripBoard'
 import HouseHero, { type HouseAction } from '../components/trip/HouseHero'
-import TripNav, { type Section } from '../components/trip/TripNav'
+import TripNav, { TripSideNav, type Section } from '../components/trip/TripNav'
 import TripSettings from '../components/trip/TripSettings'
 import DatesPanel from '../components/trip/DatesPanel'
 import { BackHeader, Button, Segmented } from '../components/ui'
@@ -80,7 +80,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   useApplyTheme(resolveTheme(room?.trip.theme, room?.trip.destination?.flag))
 
   const header = (
-    <AppHeader>
+    <AppHeader tripNav>
       {status === 'offline' && <CloudOff className="h-4 w-4 text-amber-600 dark:text-amber-300" aria-label={t('syncOffline')} />}
     </AppHeader>
   )
@@ -138,7 +138,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   return (
     <>
       {header}
-      <main className="relative z-10 mx-auto max-w-6xl space-y-5 px-4 pb-28 sm:px-6 lg:pb-16">
+      <main className="relative z-10 mx-auto max-w-6xl space-y-5 px-4 pb-16 sm:px-6">
         {editingProfile && (
           <ProfileEditor me={me} onClose={() => setEditingProfile(false)}
             onSave={(p) => { setMe(updateProfile(p)); void pushProfile(p); setEditingProfile(false) }} />
@@ -179,7 +179,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                 onAction={(a) => a !== 'invite' && onHouse(a)} />
             )}
             <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6">
-              <TripNav value={section} onChange={go} />
+              <TripSideNav value={section} onChange={go} />
               <div className="space-y-5">
                 {section === 'summary' && (
                   <Summary room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} datesMarked={availability.size}
@@ -216,6 +216,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
           </>
         )}
       </main>
+      {/* La barra del viaje está en todas sus pantallas (también álbum, ajustes, fechas y decorar). */}
+      <TripNav value={section} onChange={(s) => { setEditing(null); go(s) }} />
     </>
   )
 }

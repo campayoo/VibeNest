@@ -78,7 +78,7 @@ export default function Home({ me }: { me: Profile }) {
       </main>
 
       {/* Acciones fijas abajo en el móvil (al alcance del pulgar); en el ordenador quedan centradas igual. */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-page/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
+      <div className="fixed inset-x-0 bottom-(--navh) z-20 border-t border-line bg-page/95 backdrop-blur-lg lg:pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto max-w-3xl space-y-3 p-4 sm:px-6">
           {joining && (
             <form onSubmit={join} className="flex items-end gap-2">

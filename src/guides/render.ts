@@ -65,8 +65,20 @@ function monthRanges(months: number[]): string {
 
 /* ——— Plantilla común ——— */
 
+/** Iconos de la barra inferior (trazos de lucide, los mismos que en la app). */
+const ICON = {
+  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+  luggage: '<path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+}
+
+/** La misma barra inferior del móvil que en la app (Guías · Viajes · Perfil), con Guías marcada. */
+const tabs = (base: string) => `<nav class="tabs" aria-label="VibeNest">${([
+  ['guias/', 'Guías', ICON.compass, true], ['', 'Viajes', ICON.luggage, false], ['#/perfil', 'Perfil', ICON.user, false],
+] as const).map(([h, label, svg, on]) => `<a href="${base}${h}"${on ? ' aria-current="page"' : ''}><i><svg viewBox="0 0 24 24">${svg}</svg></i>${label}</a>`).join('')}</nav>`
+
 const CSS = `
-*{box-sizing:border-box}body{margin:0;background:#faf6f0;color:#1f1a17;font:16px/1.55 Inter,system-ui,sans-serif}
+*{box-sizing:border-box}:root{--navh:calc(62px + env(safe-area-inset-bottom))}body{padding-bottom:var(--navh);margin:0;background:#faf6f0;color:#1f1a17;font:16px/1.55 Inter,system-ui,sans-serif}
 a{color:inherit}main{max-width:760px;margin:0 auto;padding:0 20px 120px}
 .top{max-width:760px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;gap:8px;align-items:center;font-weight:700;text-decoration:none}
@@ -86,8 +98,14 @@ ul.list{list-style:none;padding:0;margin:0}ul.list li{display:flex;gap:12px;alig
 .row{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:10px;margin:10px 0;text-decoration:none}
 .thumb{width:72px;height:72px;border-radius:14px;flex-shrink:0;background:#e9dccb center/cover;display:grid;place-items:center;font-size:30px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border-radius:999px;padding:7px 13px;background:#fff;border:1px solid #ebe3d9;font-size:14px;text-decoration:none;white-space:nowrap}
-.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 20px 20px;background:rgba(250,246,240,.95);border-top:1px solid #ebe3d9;backdrop-filter:blur(8px)}
+.cta{position:fixed;left:0;right:0;bottom:var(--navh);padding:12px 20px 20px;background:rgba(250,246,240,.95);border-top:1px solid #ebe3d9;backdrop-filter:blur(8px)}
 .cta div{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}.cta .btn{flex:1}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(255,255,255,.96);border-top:1px solid #ebe3d9;padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(12px)}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:11px;color:#6b5f57;text-decoration:none}
+.tabs i{display:grid;place-items:center;width:48px;height:32px;border-radius:99px}.tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current]{color:#1f1a17}.tabs a[aria-current] i{background:rgba(240,96,60,.2);color:#c2410c}
+.top nav{display:none;gap:8px}
+@media(min-width:1024px){:root{--navh:0px}.tabs{display:none}.top nav{display:flex}}
 footer{max-width:760px;margin:40px auto 0;padding:0 20px;font-size:13px;color:#6b5f57}
 .house{margin:28px 0 8px;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(31,26,23,.06),0 8px 24px rgba(31,26,23,.05)}
 .house .flags{display:flex;height:14px}.house .flags i{flex:1;clip-path:polygon(0 0,100% 0,50% 100%)}
@@ -130,9 +148,10 @@ ${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter
 ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('')}
 </head>
 <body>
-<header class="top"><a class="logo" href="${base}guias/"><img src="${base}favicon.svg" width="28" height="28" alt="">VibeNest</a><a class="btn ghost" href="${base}">Mis viajes</a></header>
+<header class="top"><a class="logo" href="${base}guias/"><img src="${base}favicon.svg" width="28" height="28" alt="">VibeNest</a><nav><a class="btn ghost" href="${base}">Mis viajes</a><a class="btn ghost" href="${base}#/perfil">Perfil</a></nav></header>
 <main>${body}</main>
 <footer><p>Precios orientativos para ${DAYS} días y ${PEOPLE} personas saliendo de Madrid (vuelo, alojamiento, comida y planes). Fotos: Wikimedia Commons. <a href="${base}guias/">Todas las guías</a></p></footer>
+${tabs(base)}
 <!--embed-->
 </body>
 </html>`

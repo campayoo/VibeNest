@@ -112,7 +112,7 @@ export function defaultTrip(): Trip {
 export const tripDays = (t: Pick<Trip, 'start' | 'end'>) =>
   Math.max(1, Math.round((Date.parse(t.end) - Date.parse(t.start)) / 86_400_000) + 1)
 
-const PROFILE_KEY = 'vn.profile'
+export const PROFILE_KEY = 'vn.profile'
 const RECENT_KEY = 'vn.recent'
 export const PROFILE_COLORS = ['#a78bfa', '#34d399', '#f472b6', '#fbbf24', '#60a5fa', '#fb923c', '#f87171', '#2dd4bf']
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -139,14 +139,18 @@ export function saveProfile(name: string): Profile {
     id: prev?.id ?? crypto.randomUUID(),
     name: name.trim(),
     color: prev?.color ?? PROFILE_COLORS[Math.floor(Math.random() * PROFILE_COLORS.length)],
+    emoji: prev?.emoji,
   }
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(p))
-  return p
+  return updateProfile(p)
 }
 
-/** Guarda el perfil completo (apodo, color, emoji) editado desde el viaje. */
+/** Evento con el que se enteran la cabecera y la página de perfil de que el perfil ha cambiado. */
+export const PROFILE_EVENT = 'vn-profile'
+
+/** Guarda el perfil completo (apodo, color, emoji), desde la página de perfil o desde un viaje. */
 export function updateProfile(p: Profile): Profile {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(p))
+  window.dispatchEvent(new Event(PROFILE_EVENT))
   return p
 }
 

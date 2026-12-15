@@ -112,7 +112,7 @@ export default function Planner({ destId }: { destId: string }) {
         <p className="text-sm text-ink-3">{t('plannerGroup')}</p>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-page/95 p-4 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-(--navh) z-20 border-t border-line bg-page/95 p-4 backdrop-blur">
         <div className="mx-auto flex max-w-xl flex-col gap-2">
           <Button className="bg-[#128c4a]! py-3" disabled={!name.trim()} onClick={() => create(true)}>
             <MessageCircle className="h-5 w-5" /> {t('plannerWhatsapp')}
