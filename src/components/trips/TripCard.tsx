@@ -16,7 +16,7 @@ export default function TripCard({ trip, big = false }: { trip: RecentTrip; big?
   const { t } = useI18n()
   const dates = useTripDates()
   const photo = usePlacePhoto(trip.city, trip.cover, trip.destId)
-  const name = displayName(trip.name, trip.code, trip.city)
+  const name = displayName(trip.name, trip.code, trip.city, t('newTrip'))
   const when = trip.start && trip.end ? tripPhase(trip.start, trip.end) : null
   const badge = !when ? null
     : when.phase === 'before' ? (when.left === 1 ? t('tomorrow') : `${t('countdown')} ${when.left} ${t('days')}`)

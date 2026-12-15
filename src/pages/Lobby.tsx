@@ -46,7 +46,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     room, packs, activities, votes, expenses, photos, availability, destVotes, decor, ready, status, isMember,
     setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, putPhoto, removePhoto, setAvailability, voteDestination, setDecor, join,
   } = useTripDoc(code, me)
-  useTitle(room ? displayName(room.name, room.code, tripPlace(room.trip)) : null)
+  useTitle(room ? displayName(room.name, room.code, tripPlace(room.trip), t('newTrip')) : null)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('summary')
   const [moneyTab, setMoneyTab] = useState<'expenses' | 'budget'>('expenses')
@@ -95,7 +95,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
         <main className="relative z-10 mx-auto grid max-w-md place-items-center gap-4 px-6 py-24 text-center text-ink-2">
           {ready ? (
             <>
-              <p>{t('notFound')}</p>
+              <p><span className="mb-1 block font-display text-xl font-semibold text-ink">{t('deadInvite')}</span>{t('deadInviteText')}</p>
               <Button onClick={() => navigate('#/')}>{t('goHome')}</Button>
             </>
           ) : (

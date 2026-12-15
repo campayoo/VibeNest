@@ -18,7 +18,7 @@ export default function TripStrip({ room, title }: { room: Room; title: string }
     <div className="flex items-end gap-3">
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-ink-3">
-          {dest ? `${dest.flag} ` : ''}{displayName(room.name, room.code, tripPlace(room.trip))} · {dates(room.trip)}
+          {dest ? `${dest.flag} ` : ''}{displayName(room.name, room.code, tripPlace(room.trip), t('newTrip'))} · {dates(room.trip)}
         </p>
         <h1 className="text-3xl font-semibold text-ink">{title}</h1>
       </div>

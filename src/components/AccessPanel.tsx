@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useState, type FormEvent } from 'react'
 import { DoorOpen, Plus } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
 import { openByCode } from '../lib/join'
@@ -22,6 +22,14 @@ export default function AccessPanel({ invite }: { invite?: string | null }) {
   const [code, setCode] = useState(invite ?? '')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  /** La invitación no lleva a ningún viaje: se ofrece empezar uno (y escribir otro código). */
+  const [dead, setDead] = useState(false)
+  const onMissing = useCallback(() => {
+    setDead(true)
+    setJoining(false)
+    setCode('')
+  }, [])
+  const invited = !!invite && !dead
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -42,12 +50,12 @@ export default function AccessPanel({ invite }: { invite?: string | null }) {
   return (
     <GlassCard className="p-5 sm:p-6">
       <form onSubmit={onSubmit} className="space-y-3">
-        {invite && <InvitePreview code={invite} />}
+        {invite && <InvitePreview code={invite} onMissing={onMissing} />}
         {!me && (
           <TextField label={t('yourName')} placeholder={t('namePh')} value={name} maxLength={24}
             onChange={(e) => { setName(e.target.value); setError('') }} autoComplete="nickname" />
         )}
-        {joining && !invite && (
+        {joining && !invited && (
           <TextField label={t('code')} placeholder={t('codePh')} value={code} maxLength={11}
             onChange={(e) => { setCode(e.target.value.toUpperCase()); setError('') }} inputClassName="font-mono tracking-wider" />
         )}
@@ -56,7 +64,7 @@ export default function AccessPanel({ invite }: { invite?: string | null }) {
           {joining ? <DoorOpen className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
           {joining ? t('join') : t('startTrip')}
         </Button>
-        {!invite && (
+        {!invited && (
           <button type="button" onClick={() => { setJoining(!joining); setError('') }} className="w-full py-1 text-sm font-medium text-accent hover:underline">
             {joining ? t('startTripInstead') : t('haveCode')}
           </button>

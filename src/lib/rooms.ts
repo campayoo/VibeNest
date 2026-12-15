@@ -206,7 +206,12 @@ export const recentDetails = (room: Room): Omit<RecentTrip, 'code' | 'name'> => 
 export const tripPlace = (t: Pick<Trip, 'destination' | 'candidates'>) =>
   t.destination?.city ?? (t.candidates?.length ? t.candidates.map((c) => c.city).join(' / ') : undefined)
 
-export const displayName = (name: string, code: string, city?: string) => (name && name !== code ? name : city ?? code)
+/**
+ * Nombre que se enseña de un viaje: el que le puso el grupo; si no, el destino; si aún no hay destino,
+ * `untitled` («Nuevo viaje») y, en último caso, el código.
+ */
+export const displayName = (name: string, code: string, city?: string, untitled?: string) =>
+  name && name !== code ? name : city ?? untitled ?? code
 
 export const shareLink = (code: string) => `${location.origin}${location.pathname}#/sala/${code}`
 

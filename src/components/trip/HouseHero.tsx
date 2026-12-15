@@ -43,7 +43,7 @@ export default function HouseHero({ room, decor, board, onAction, onSettings }: 
   const { trip } = room
   const { style, layout, shell } = useRoomScene(trip, room.mode, decor)
   const dest = trip.destination
-  const name = displayName(room.name, room.code, tripPlace(trip))
+  const name = displayName(room.name, room.code, tripPlace(trip), t('newTrip'))
   const act = (a: HouseAction) => (a === 'invite' ? void invite() : onAction(a))
 
   return (
