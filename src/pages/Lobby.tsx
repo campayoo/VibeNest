@@ -112,7 +112,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
       {header}
       <main className="relative z-10 mx-auto max-w-6xl space-y-5 px-4 pb-28 sm:px-6 lg:pb-16">
         <GlassCard className="relative overflow-hidden">
-          {photo && <img src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+          {photo && <img src={photo} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} className="absolute inset-0 h-full w-full object-cover" />}
           <div className={cx('absolute inset-0', photo && 'bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-slate-950/10 lg:bg-gradient-to-r')} />
           <div className={cx('relative flex flex-col gap-4 p-5 lg:flex-row lg:items-end lg:justify-between', photo && 'min-h-56 justify-end')}>
           <div className="min-w-0">

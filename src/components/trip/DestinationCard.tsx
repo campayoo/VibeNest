@@ -25,7 +25,7 @@ export default function DestinationCard({ dest, cost, selected, onSelect, detail
     <GlassCard className={cx('overflow-hidden transition hover:bg-white/12', selected && 'ring-2 ring-nest-400')}>
       <button type="button" onClick={onSelect} aria-pressed={selected} className="flex h-full w-full flex-col text-left">
         <div className="relative h-28 w-full overflow-hidden bg-gradient-to-br from-nest-600/40 to-alt-500/20">
-          {photo && <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 hover:scale-105" />}
+          {photo && <img src={photo} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} className="h-full w-full object-cover transition duration-500 hover:scale-105" />}
           <span className="absolute bottom-2 left-3 text-2xl drop-shadow">{dest.flag}</span>
         </div>
         <div className="flex flex-1 flex-col p-4">
