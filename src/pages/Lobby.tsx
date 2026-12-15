@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, Check, CloudOff, LogOut, Pencil, Plane, UserPlus } from 'lucide-react'
+import { CalendarDays, Check, CloudOff, Pencil, Plane, UserPlus } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
 import BudgetPanel from '../components/trip/BudgetPanel'
@@ -22,6 +22,7 @@ import { rememberTrip, shareLink, tripDays, updateProfile, type Profile } from '
 import { resolveTheme, useApplyTheme } from '../lib/theme'
 import { useTripDoc } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
+import { pushProfile, pushTrip, useSession } from '../sync/auth'
 
 
 const ROOM_TARGET: Record<Exclude<RoomAction, 'sleep'>, Section> = { pack: 'pack', money: 'money', plan: 'plan', route: 'trip' }
@@ -46,6 +47,12 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     if (!isMember) join()
     rememberTrip(code, room.name)
   }, [room, isMember, join, code])
+  // En la cuenta solo cuando cambia el nombre (no en cada cambio del viaje).
+  const tripName = room?.name
+  const session = useSession()
+  useEffect(() => {
+    if (tripName !== undefined) void pushTrip(code, tripName)
+  }, [code, tripName, session])
 
   // Viaje sin destino: abrir el asistente una sola vez (así no se cierra solo al elegir destino a mitad).
   const [autoOpened, setAutoOpened] = useState(false)
@@ -61,9 +68,6 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const header = (
     <AppHeader>
       {status === 'offline' && <CloudOff className="h-4 w-4 text-amber-300" aria-label={t('syncOffline')} />}
-      <Button variant="ghost" onClick={() => navigate('#/')} className="py-2">
-        <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">{t('back')}</span>
-      </Button>
     </AppHeader>
   )
 
@@ -148,7 +152,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
         </GlassCard>
         {editingProfile && (
           <ProfileEditor me={me} onClose={() => setEditingProfile(false)}
-            onSave={(p) => { setMe(updateProfile(p)); setEditingProfile(false) }} />
+            onSave={(p) => { setMe(updateProfile(p)); void pushProfile(p); setEditingProfile(false) }} />
         )}
 
         {wizardStep ? (

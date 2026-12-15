@@ -5,7 +5,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Line, OrbitControls } from '@react-three/drei'
-import { AdditiveBlending, BackSide, type Mesh, Quaternion, Vector3 } from 'three'
+import { AdditiveBlending, BackSide, type Mesh, Quaternion, type Texture, Vector3 } from 'three'
 import type { LatLon } from '../../lib/geo'
 import { flightArc, toVec3 } from './geo3d'
 import { landTexture } from './landTexture'
@@ -25,13 +25,14 @@ const atmosphere = {
   fragmentShader: `varying vec3 vN; void main(){ float i = pow(0.62 - dot(vN, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(0.55,0.45,1.0,1.0) * i; }`,
 }
 
-function Planet() {
-  const map = useMemo(() => landTexture(), [])
+/** Planeta con halo. Por defecto usa la textura de tierra compartida; «Mi mundo» pasa su variante con países resaltados. */
+export function Planet({ map }: { map?: Texture }) {
+  const land = useMemo(() => map ?? landTexture(), [map])
   return (
     <>
       <mesh>
         <sphereGeometry args={[1, 72, 48]} />
-        <meshStandardMaterial map={map} roughness={0.85} metalness={0.05} emissive="#1e1b4b" emissiveIntensity={0.35} />
+        <meshStandardMaterial map={land} roughness={0.85} metalness={0.05} emissive="#1e1b4b" emissiveIntensity={0.35} />
       </mesh>
       <mesh scale={1.18}>
         <sphereGeometry args={[1, 48, 32]} />
