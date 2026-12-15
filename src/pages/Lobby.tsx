@@ -3,6 +3,7 @@ import { CalendarDays, Check, CloudOff, LogOut, Pencil, Plane, UserPlus } from '
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
 import BudgetPanel from '../components/trip/BudgetPanel'
+import RouteCard from '../components/trip/RouteCard'
 import TripWizard, { type Step } from '../components/wizard/TripWizard'
 import { Avatar, Button, GlassCard, Segmented } from '../components/ui'
 import { STAYS } from '../data/stays'
@@ -127,15 +128,18 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
             </div>
 
             {tab === 'overview' ? (
-              <>
-                <p className="text-sm text-slate-300">
-                  {t('tripMode')}: <span className="font-medium text-white">{t(room.mode)}</span>
-                  {trip.stay && (
-                    <> · {t('stayLabel')}: <span className="font-medium text-white">{STAYS[trip.stay].title[lang]}</span></>
-                  )}
-                </p>
-                <BudgetPanel trip={trip} mode={room.mode} />
-              </>
+              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+                <RouteCard trip={trip} mode={room.mode} className="aspect-square w-full lg:aspect-auto lg:min-h-[26rem]" />
+                <div className="space-y-4">
+                  <p className="text-sm text-slate-300">
+                    {t('tripMode')}: <span className="font-medium text-white">{t(room.mode)}</span>
+                    {trip.stay && (
+                      <> · {t('stayLabel')}: <span className="font-medium text-white">{STAYS[trip.stay].title[lang]}</span></>
+                    )}
+                  </p>
+                  <BudgetPanel trip={trip} mode={room.mode} />
+                </div>
+              </div>
             ) : (
               <div className="space-y-2">
                 <ScenePanel interactive mode={room.mode} travelers={trip.travelers} className="aspect-[4/3] w-full sm:aspect-[16/9]" />

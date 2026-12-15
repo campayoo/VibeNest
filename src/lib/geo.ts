@@ -24,3 +24,6 @@ export function flightCost(km: number): number {
   if (km < 150) return 25 // mismo aeropuerto o tren/bus cercano
   return Math.round(km <= 3000 ? 30 + km * 0.09 : 250 + km * 0.055)
 }
+
+/** Duración orientativa de un vuelo directo: crucero ~800 km/h + 30 min de despegue y aterrizaje. */
+export const flightHours = (km: number) => km / 800 + 0.5
