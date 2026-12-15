@@ -25,6 +25,8 @@ export default function Planner({ destId }: { destId: string }) {
   const { t, lang } = useI18n()
   const dates = useTripDates()
   const dest = DESTINATIONS.find((d) => d.id === destId)
+  /** Con perfil ya hecho no se vuelve a pedir el nombre. */
+  const [known] = useState(() => !!loadProfile()?.name)
   const [name, setName] = useState(() => loadProfile()?.name ?? '')
   const [when, setWhen] = useState(() => weekendAfter(28))
   const [people, setPeople] = useState(4)
@@ -69,14 +71,17 @@ export default function Planner({ destId }: { destId: string }) {
   return (
     <>
       <AppHeader />
-      <main className="relative z-10 mx-auto max-w-xl space-y-5 px-4 pb-44 sm:px-6">
+      <main className={`relative z-10 mx-auto max-w-xl space-y-5 px-4 sm:px-6 ${known ? 'pb-44' : 'pb-64'}`}>
         <a href={`${import.meta.env.BASE_URL}guias/`} className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
           <ArrowLeft className="h-4 w-4" /> {t('allGuides')}
         </a>
-        <div className="relative h-44 overflow-hidden rounded-3xl bg-inset">
-          {photo && <img src={photo} alt="" className="h-full w-full object-cover" />}
-          <span className="absolute right-4 bottom-3 text-4xl">{dest.flag}</span>
-        </div>
+        {/* Sin foto (aún cargando o sin conexión) no se deja un hueco gris: basta la bandera en el título. */}
+        {photo && (
+          <div className="relative h-44 overflow-hidden rounded-3xl bg-inset">
+            <img src={photo} alt="" className="h-full w-full object-cover" />
+            <span className="absolute right-4 bottom-3 text-4xl">{dest.flag}</span>
+          </div>
+        )}
         <div>
           <p className="text-ink-3">{dest.flag} {dest.city} · {dates(when)} · {people} {t('people')}</p>
           <h1 className="font-display text-3xl font-semibold text-ink">{t('plannerTitle')}</h1>
@@ -108,12 +113,15 @@ export default function Planner({ destId }: { destId: string }) {
             <button type="button" aria-label="+" onClick={() => setPeople(Math.min(20, people + 1))} className="grid h-10 w-10 place-items-center rounded-full bg-surface shadow-sm"><Plus className="h-4 w-4" /></button>
           </div>
         </div>
-        <TextField label={t('plannerName')} value={name} onChange={(e) => setName(e.target.value.slice(0, 24))} placeholder={t('namePh')} autoComplete="nickname" />
         <p className="text-sm text-ink-3">{t('plannerGroup')}</p>
       </main>
 
       <div className="fixed inset-x-0 bottom-(--navh) z-20 border-t border-line bg-page/95 p-4 backdrop-blur">
         <div className="mx-auto flex max-w-xl flex-col gap-2">
+          {/* El nombre va junto a los botones: sin él no se puede crear, así que tiene que verse a la vez. */}
+          {!known && (
+            <TextField label={t('plannerName')} value={name} onChange={(e) => setName(e.target.value.slice(0, 24))} placeholder={t('namePh')} autoComplete="nickname" />
+          )}
           <Button className="bg-[#128c4a]! py-3" disabled={!name.trim()} onClick={() => create(true)}>
             <MessageCircle className="h-5 w-5" /> {t('plannerWhatsapp')}
           </Button>

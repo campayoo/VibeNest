@@ -16,6 +16,7 @@ import SwipeDeck from '../components/plan/SwipeDeck'
 import StorySheet from '../components/board/StorySheet'
 import TripBoard, { type BoardTarget } from '../components/board/TripBoard'
 import HouseHero, { type HouseAction } from '../components/trip/HouseHero'
+import TripStrip from '../components/trip/TripStrip'
 import TripNav, { TripSideNav, type Section } from '../components/trip/TripNav'
 import TripSettings from '../components/trip/TripSettings'
 import DatesPanel from '../components/trip/DatesPanel'
@@ -181,6 +182,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
             <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6">
               <TripSideNav value={section} onChange={go} />
               <div className="space-y-5">
+                {(section === 'plan' || section === 'money' || section === 'pack') && <TripStrip room={room} title={t(`nav_${section}`)} />}
                 {section === 'summary' && (
                   <Summary room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} datesMarked={availability.size}
                     me={me} destVotes={destVotes} onVoteDest={voteDestination} onTrip={updateTrip} onEdit={setEditing} go={go} onWrapped={() => setWrapped(true)} />

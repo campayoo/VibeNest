@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, Hourglass, Lightbulb, Plus, Sparkles, Trophy, Wand2 } from 'lucide-react'
+import { CalendarDays, ChevronRight, Hourglass, Lightbulb, Plus, Sparkles, Trophy, Wand2 } from 'lucide-react'
 import {
   ACT_CATS, autoSchedule, bySlot, CAT_EMOJI, isWeekend, organizeTrip, plannedSpend, tripCalendar, tripSuggestions, type ActCat, type ActDraft,
   type Activity,
@@ -81,14 +81,6 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
 
   return (
     <div className="space-y-5">
-      <button type="button" onClick={onSwipe}
-        className="flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-rose-500 to-orange-400 p-5 text-left text-white shadow-lg transition hover:brightness-105 active:scale-[.99]">
-        <span className="text-4xl" aria-hidden="true">❤️</span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-xl font-semibold">{t('sw_title')}</span>
-          <span className="block text-sm text-white/90">{t('sw_cta')}</span>
-        </span>
-      </button>
       {/* Resumen */}
       <GlassCard className="flex flex-wrap items-center gap-x-6 gap-y-2 p-5">
         <div className="mr-auto">
@@ -101,6 +93,15 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
             <p className="text-xs text-ink-3">{l}</p>
           </div>
         ))}
+        <button type="button" onClick={onSwipe}
+          className="flex w-full items-center gap-3 rounded-2xl bg-accent/10 px-4 py-3 text-left ring-1 ring-accent/25 transition hover:bg-accent/15 active:scale-[.99]">
+          <span className="text-2xl" aria-hidden="true">❤️</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-ink">{t('sw_title')}</span>
+            <span className="block text-sm text-ink-3">{t('sw_cta')}</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-accent" />
+        </button>
       </GlassCard>
 
       {/* Organización automática: aparece mientras no haya nada con día */}
@@ -115,7 +116,43 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
         </GlassCard>
       )}
 
-      {/* Ideas por añadir */}
+      {/* Sin día asignado */}
+      {unscheduled.length > 0 && (
+        <GlassCard className="p-5">
+          <p className="mb-1 flex items-center gap-2 font-semibold text-ink"><Sparkles className="h-4 w-4 text-accent" /> {t('unscheduled')}</p>
+          <p className="mb-3 text-xs text-ink-3">{t('unscheduledHint')}</p>
+          <VoteDeadline value={trip.voteClose} closed={closed} onChange={(voteClose) => onTrip({ voteClose })} />
+          {closed && winners.length > 0 && (
+            <div className="mb-3 rounded-xl bg-accent/10 p-3">
+              <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Trophy className="h-4 w-4 text-accent" /> {t('voteWinners')}</p>
+              <p className="mt-1 text-sm text-ink-2">{winners.map((a) => `${a.title} (${voteCount(a.id)})`).join(' · ')}</p>
+              <Button className="mt-2 w-full py-2 text-sm" onClick={() => { for (const a of autoSchedule(winners, byDay, calendar)) onPut(a) }}>
+                <Wand2 className="h-4 w-4" /> {t('scheduleWinners')}
+              </Button>
+            </div>
+          )}
+          <ul className="space-y-2">{unscheduled.map(row)}</ul>
+          <Button variant="ghost" className="mt-3 w-full" onClick={autoPlan}><Wand2 className="h-4 w-4" /> {t('autoPlan')}</Button>
+        </GlassCard>
+      )}
+
+      {/* Itinerario */}
+      <div className="space-y-3">
+        <p className="flex items-center gap-2 font-semibold text-ink"><CalendarDays className="h-4 w-4 text-accent" /> {t('itinerary')}</p>
+        {listed.map((i) => (
+          <GlassCard key={i} className="p-4">
+            <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
+              <span className="font-semibold text-ink">{t('dayN')} {i + 1}</span>
+              <span className="text-sm text-ink-3 first-letter:uppercase">{fmt.format(calendar[i].date)}</span>
+              {isWeekend(calendar[i].date) && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">{t('weekendTag')}</span>}
+              {cities.length > 1 && calendar[i].city && <span className="text-xs text-accent">· {calendar[i].city}</span>}
+            </p>
+            {byDay[i].length ? <ul className="space-y-2">{byDay[i].map(row)}</ul> : <p className="text-sm text-ink-4 italic">{t('freeDay')}</p>}
+          </GlassCard>
+        ))}
+        {!listed.length && <p className="text-sm text-ink-3">{t('longStayHint')}</p>}
+      </div>
+      {/* Ideas por añadir: después de vuestro plan, que es lo importante */}
       <GlassCard className="p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <p className="mr-auto flex items-center gap-2 font-semibold text-ink"><Lightbulb className="h-4 w-4 text-amber-600 dark:text-amber-300" /> {t('ideasToAdd')}</p>
@@ -155,42 +192,6 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
         <OwnPlanForm cities={cities} days={dayLabels} onAdd={add} />
       </GlassCard>
 
-      {/* Sin día asignado */}
-      {unscheduled.length > 0 && (
-        <GlassCard className="p-5">
-          <p className="mb-1 flex items-center gap-2 font-semibold text-ink"><Sparkles className="h-4 w-4 text-accent" /> {t('unscheduled')}</p>
-          <p className="mb-3 text-xs text-ink-3">{t('unscheduledHint')}</p>
-          <VoteDeadline value={trip.voteClose} closed={closed} onChange={(voteClose) => onTrip({ voteClose })} />
-          {closed && winners.length > 0 && (
-            <div className="mb-3 rounded-xl bg-accent/10 p-3">
-              <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Trophy className="h-4 w-4 text-accent" /> {t('voteWinners')}</p>
-              <p className="mt-1 text-sm text-ink-2">{winners.map((a) => `${a.title} (${voteCount(a.id)})`).join(' · ')}</p>
-              <Button className="mt-2 w-full py-2 text-sm" onClick={() => { for (const a of autoSchedule(winners, byDay, calendar)) onPut(a) }}>
-                <Wand2 className="h-4 w-4" /> {t('scheduleWinners')}
-              </Button>
-            </div>
-          )}
-          <ul className="space-y-2">{unscheduled.map(row)}</ul>
-          <Button variant="ghost" className="mt-3 w-full" onClick={autoPlan}><Wand2 className="h-4 w-4" /> {t('autoPlan')}</Button>
-        </GlassCard>
-      )}
-
-      {/* Itinerario */}
-      <div className="space-y-3">
-        <p className="flex items-center gap-2 font-semibold text-ink"><CalendarDays className="h-4 w-4 text-accent" /> {t('itinerary')}</p>
-        {listed.map((i) => (
-          <GlassCard key={i} className="p-4">
-            <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-semibold text-ink">{t('dayN')} {i + 1}</span>
-              <span className="text-sm text-ink-3 first-letter:uppercase">{fmt.format(calendar[i].date)}</span>
-              {isWeekend(calendar[i].date) && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">{t('weekendTag')}</span>}
-              {cities.length > 1 && calendar[i].city && <span className="text-xs text-accent">· {calendar[i].city}</span>}
-            </p>
-            {byDay[i].length ? <ul className="space-y-2">{byDay[i].map(row)}</ul> : <p className="text-sm text-ink-4 italic">{t('freeDay')}</p>}
-          </GlassCard>
-        ))}
-        {!listed.length && <p className="text-sm text-ink-3">{t('longStayHint')}</p>}
-      </div>
     </div>
   )
 }
