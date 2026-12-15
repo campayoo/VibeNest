@@ -66,6 +66,39 @@ const TEMPLATES: Template[] = [
   ['adventure', 'nature', 'Actividad de aventura (rafting, buggy…)', 'Adventure activity (rafting, buggy…)', 60, 3],
   ['snow', 'snow', 'Día de esquí: forfait + alquiler', 'Ski day: pass + rental', 80, 7],
   ['snow', 'snow', 'Paseo con raquetas de nieve', 'Snowshoe walk', 35, 3],
+  // Para que el viaje sea bonito (no solo «ver cosas»).
+  ['any', 'nature', 'Ver amanecer juntos desde un sitio alto', 'Watch the sunrise together from somewhere high', 0, 1.5],
+  ['any', 'food', 'Pícnic en un parque con productos del mercado', 'Picnic in a park with market produce', 15, 2],
+  ['any', 'food', 'Clase de cocina local', 'Local cooking class', 45, 3],
+  ['any', 'food', 'Cena especial de despedida', 'Special farewell dinner', 40, 2.5],
+  ['any', 'other', 'Reto de fotos: la mejor foto del grupo gana', 'Photo challenge: best group photo wins', 0, 2],
+  ['any', 'other', 'Plan sorpresa: uno del grupo lo organiza en secreto', 'Surprise plan: one of you organises it in secret', 20, 3],
+  ['any', 'other', 'Tarde sin planes: perderse por la ciudad', 'Afternoon with no plans: get lost in town', 0, 3],
+  ['any', 'tour', 'Excursión de un día a un pueblo cercano', 'Day trip to a nearby town', 30, 8],
+  ['any', 'sight', 'Tejado o terraza con vistas para el atardecer', 'Rooftop with a view for sunset', 15, 2],
+  ['any', 'other', 'Mercadillo de segunda mano o vintage', 'Flea or vintage market', 10, 2],
+  ['culture', 'sight', 'Ruta de arte urbano y grafitis', 'Street art and graffiti walk', 0, 2],
+  ['culture', 'night', 'Concierto o música en directo', 'Concert or live music', 25, 2.5],
+  ['culture', 'sight', 'Iglesia, templo o mezquita más bonita', 'The most beautiful church, temple or mosque', 5, 1.5],
+  ['city', 'tour', 'Paseo en barco o ferry urbano', 'Boat or city ferry ride', 15, 1.5],
+  ['city', 'food', 'Brunch en la cafetería de moda', 'Brunch at the trendy café', 20, 1.5],
+  ['city', 'sight', 'Parque grande para descansar', 'Big park to unwind', 0, 2],
+  ['food', 'food', 'Ruta de tapas o street food', 'Tapas or street-food crawl', 25, 2.5],
+  ['food', 'food', 'Probar el dulce típico en la pastelería más antigua', 'Try the local sweet at the oldest bakery', 8, 1],
+  ['food', 'food', 'Cata de vino, cerveza o café local', 'Local wine, beer or coffee tasting', 30, 2],
+  ['party', 'night', 'Bar con terraza para empezar la noche', 'Terrace bar to start the night', 15, 2],
+  ['party', 'night', 'Karaoke en grupo', 'Group karaoke', 15, 2],
+  ['party', 'night', 'Fiesta en barco o en la playa', 'Boat or beach party', 45, 4],
+  ['beach', 'beach', 'Cala escondida (ir temprano)', 'Hidden cove (go early)', 0, 4],
+  ['beach', 'beach', 'Snorkel o excursión en barco', 'Snorkel or boat trip', 40, 4],
+  ['beach', 'beach', 'Chiringuito al atardecer', 'Beach bar at sunset', 15, 2],
+  ['nature', 'nature', 'Lago, cascada o río para bañarse', 'Lake, waterfall or river for a swim', 0, 4],
+  ['nature', 'nature', 'Ver las estrellas lejos de la ciudad', 'Stargazing away from the city', 10, 2],
+  ['adventure', 'nature', 'Parapente, tirolina o escalada', 'Paragliding, zipline or climbing', 70, 3],
+  ['adventure', 'nature', 'Alquilar motos o coche para un día', 'Rent scooters or a car for a day', 35, 8],
+  ['snow', 'snow', 'Après-ski en el refugio', 'Après-ski at the mountain hut', 20, 2],
+  ['snow', 'snow', 'Trineo o motos de nieve', 'Sledging or snowmobiles', 50, 2],
+  ['snow', 'other', 'Spa o baños calientes después de la nieve', 'Spa or hot baths after the snow', 30, 2],
 ]
 
 const round5 = (n: number) => Math.round(n / 5) * 5
@@ -91,8 +124,17 @@ export function tripSuggestions(trip: Trip, taken: Activity[], lang: Lang): ActD
   return itinerary(trip).legs.flatMap((l) => suggestionsFor(l.dest, lang)).filter((d) => !titles.has(d.title.toLowerCase()))
 }
 
+export interface TripDay {
+  date: Date
+  /** Ciudad donde se duerme ese día (en rutas). */
+  city?: string
+}
+
+/** Sábado o domingo (para la noche cuentan viernes y sábado). */
+export const isWeekend = (date: Date, night = false) => (night ? [5, 6] : [0, 6]).includes(date.getDay())
+
 /** Días del viaje con su fecha y la ciudad donde se duerme ese día (en rutas). */
-export function tripCalendar(trip: Trip): Array<{ date: Date; city?: string }> {
+export function tripCalendar(trip: Trip): TripDay[] {
   const legs = itinerary(trip).legs
   const start = new Date(trip.start + 'T12:00:00')
   const cityOf = (d: number) => {
@@ -115,29 +157,91 @@ export const ticketsUrl = (a: Pick<Activity, 'title' | 'city'>, lang: Lang) =>
 /** Gasto previsto en actividades por persona. */
 export const plannedSpend = (acts: Activity[]) => acts.reduce((s, a) => s + (a.price ?? 0), 0)
 
-/** Horas de actividades que caben en un día sin agobiar. */
+/** Horas de actividades que caben en un día sin agobiar (los días de ida y vuelta, menos). */
 const DAY_HOURS = 8
+const TRAVEL_DAY_HOURS = 5
+
+/** Viajes más largos que esto se tratan como estancias: los planes van sobre todo al fin de semana. */
+const SHORT_TRIP_DAYS = 10
+
+/** Número pseudoaleatorio estable en [0, 1) para una actividad y un día: reparto variado pero que no baila al recargar. */
+function jitter(id: string, day: number) {
+  let h = 2166136261 ^ day
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  return ((h >>> 0) % 1000) / 1000
+}
 
 /**
- * Propone día y momento para las actividades sin día (ya ordenadas por preferencia):
- * cada una va al día menos cargado de su ciudad (así se reparten), la noche a la noche y el resto a mañana o tarde.
+ * Propone día y momento para las actividades sin día (ya ordenadas por preferencia).
+ * Cada una va al día con mejor puntuación de su ciudad:
+ * - preferencia por el fin de semana (para la noche, viernes y sábado);
+ * - días sueltos: penaliza pegarse a días que ya tienen planes, para que no quede todo seguido;
+ * - días de ida y vuelta más ligeros, y un toque aleatorio para que no salga siempre igual.
  */
-export function autoSchedule(pending: Activity[], byDay: Activity[][], calendar: Array<{ city?: string }>): Activity[] {
+export function autoSchedule(pending: Activity[], byDay: Activity[][], calendar: TripDay[]): Activity[] {
   const load = byDay.map((d) => d.reduce((h, a) => h + (a.hours ?? 2), 0))
   const slots = byDay.map((d) => new Set(d.map((a) => a.slot)))
+  const last = calendar.length - 1
+  const long = calendar.length > SHORT_TRIP_DAYS
+  const cap = (i: number) => (calendar.length > 2 && (i === 0 || i === last) ? TRAVEL_DAY_HOURS : DAY_HOURS)
   const out: Activity[] = []
   for (const a of pending) {
     const h = a.hours ?? 2
-    const fits = (i: number) => load[i] + h <= DAY_HOURS || load[i] === 0
-    const lightest = (ok: (i: number) => boolean) =>
-      calendar.reduce((best, _, i) => (ok(i) && fits(i) && (best < 0 || load[i] < load[best]) ? i : best), -1)
-    let day = lightest((i) => !a.city || calendar[i].city === a.city)
-    if (day < 0) day = lightest(() => true)
+    const night = a.cat === 'night'
+    const score = (i: number) =>
+      load[i] / 2 +
+      (isWeekend(calendar[i].date, night) ? 0 : long ? 6 : 2) +
+      ((load[i - 1] ?? 0) > 0 ? 1.5 : 0) + ((load[i + 1] ?? 0) > 0 ? 1.5 : 0) +
+      jitter(a.id, i) * 1.5
+    const best = (ok: (i: number) => boolean) =>
+      calendar.reduce((b, _, i) => (ok(i) && (load[i] + h <= cap(i) || load[i] === 0) && (b < 0 || score(i) < score(b)) ? i : b), -1)
+    let day = best((i) => !a.city || calendar[i].city === a.city)
+    if (day < 0) day = best(() => true)
     if (day < 0) continue
-    const slot: Slot = a.cat === 'night' ? 'night' : !slots[day].has('am') && h < 6 ? 'am' : 'pm'
+    const slot: Slot = night ? 'night' : slotHint(a.title) ?? (!slots[day].has('am') && h < 6 ? 'am' : 'pm')
     load[day] += h
     slots[day].add(slot)
     out.push({ ...a, day, slot })
   }
   return out
+}
+
+/**
+ * Cuántos planes proponer. Escapadas cortas: ~2 por día. Viajes de una semana: 2 por día de fin de semana
+ * y menos entre semana (quedan días libres). Estancias largas: casi todo en fin de semana.
+ */
+function planTarget(calendar: TripDay[]) {
+  const n = calendar.length
+  const perDay = (d: TripDay, i: number) => {
+    const travel = n > 2 && (i === 0 || i === n - 1)
+    if (n <= 4) return travel ? 1 : 2
+    if (isWeekend(d.date)) return n > SHORT_TRIP_DAYS ? 1.5 : 2
+    return n > SHORT_TRIP_DAYS ? 0.15 : travel ? 0.5 : 0.8
+  }
+  return Math.min(Math.max(Math.round(calendar.reduce((s, d, i) => s + perDay(d, i), 0)), 2), 30)
+}
+
+/** Momento del día que pide el propio plan (el atardecer, por la tarde; el amanecer, por la mañana). */
+const slotHint = (title: string): Slot | undefined =>
+  /atardecer|sunset|cena|dinner/i.test(title) ? 'pm' : /amanecer|sunrise|brunch|desayuno|breakfast/i.test(title) ? 'am' : undefined
+
+/**
+ * «Organízame el viaje»: elige un plan variado entre las ideas (primero lo imprescindible de cada ciudad,
+ * luego un tipo de plan distinto cada vez) y lo reparte en el calendario. El grupo después vota, mueve o quita.
+ */
+export function organizeTrip(trip: Trip, taken: Activity[], lang: Lang, me: string): Activity[] {
+  const calendar = tripCalendar(trip)
+  const ideas = tripSuggestions(trip, taken, lang)
+  const target = Math.max(planTarget(calendar) - taken.filter((a) => a.day !== undefined).length, 0)
+  // Ronda por categorías para que salga variado (un museo, una comida, una noche, naturaleza…).
+  const queues = new Map<ActCat, ActDraft[]>()
+  for (const d of ideas) queues.set(d.cat, [...(queues.get(d.cat) ?? []), d])
+  const picked: ActDraft[] = []
+  while (picked.length < target && [...queues.values()].some((q) => q.length)) {
+    for (const q of queues.values()) if (q.length && picked.length < target) picked.push(q.shift()!)
+  }
+  const now = Date.now()
+  const drafts = picked.map((d, i): Activity => ({ ...d, id: crypto.randomUUID(), by: me, created: now + i }))
+  const byDay = calendar.map((_, i) => taken.filter((a) => a.day === i))
+  return autoSchedule(drafts, byDay, calendar)
 }

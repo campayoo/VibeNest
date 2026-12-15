@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { CalendarDays, Lightbulb, Plus, Sparkles, Wand2 } from 'lucide-react'
 import {
-  ACT_CATS, autoSchedule, bySlot, CAT_EMOJI, plannedSpend, tripCalendar, tripSuggestions, type ActCat, type ActDraft, type Activity,
+  ACT_CATS, autoSchedule, bySlot, CAT_EMOJI, isWeekend, organizeTrip, plannedSpend, tripCalendar, tripSuggestions, type ActCat, type ActDraft,
+  type Activity,
 } from '../../lib/activities'
 import { euros, parseEuros } from '../../lib/budget'
 import { cx } from '../../lib/cx'
@@ -57,6 +58,11 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
     for (const a of autoSchedule(unscheduled, byDay, calendar)) onPut(a)
   }
 
+  /** «Organízame el viaje»: añade un plan variado ya repartido por días. */
+  const organize = () => {
+    for (const a of organizeTrip(trip, activities, lang, me.id)) onPut(a)
+  }
+
   const row = (a: Activity) => (
     <ActivityRow key={a.id} a={a} days={dayLabels} voters={voters(a.id)} me={me.id}
       onChange={onPut} onRemove={() => onRemove(a.id)} onVote={() => onVote(a.id)} />
@@ -80,6 +86,18 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
           </div>
         ))}
       </GlassCard>
+
+      {/* Organización automática: aparece mientras no haya nada con día */}
+      {!planned && ideas.length > 0 && (
+        <GlassCard className="flex flex-wrap items-center gap-4 border-accent/30 bg-accent/5 p-5">
+          <Wand2 className="h-8 w-8 shrink-0 text-accent" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-ink">{t('organizeTitle')}</p>
+            <p className="text-sm text-ink-3">{t('organizeText')}</p>
+          </div>
+          <Button className="w-full sm:w-auto" onClick={organize}><Wand2 className="h-4 w-4" /> {t('organizeBtn')}</Button>
+        </GlassCard>
+      )}
 
       {/* Ideas por añadir */}
       <GlassCard className="p-5">
@@ -139,6 +157,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
             <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
               <span className="font-semibold text-ink">{t('dayN')} {i + 1}</span>
               <span className="text-sm text-ink-3 first-letter:uppercase">{fmt.format(calendar[i].date)}</span>
+              {isWeekend(calendar[i].date) && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">{t('weekendTag')}</span>}
               {cities.length > 1 && calendar[i].city && <span className="text-xs text-accent">· {calendar[i].city}</span>}
             </p>
             {byDay[i].length ? <ul className="space-y-2">{byDay[i].map(row)}</ul> : <p className="text-sm text-ink-4 italic">{t('freeDay')}</p>}

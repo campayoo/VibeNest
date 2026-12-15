@@ -83,11 +83,25 @@ export interface Trip {
   ideas?: Suggestion[]
 }
 
-/** Viaje por defecto: un fin de semana largo dentro de un mes. */
+/** Fecha local en ISO (yyyy-mm-dd), sin el desfase de toISOString con la zona horaria. */
+export const localIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Suma días a una fecha ISO. */
+export const plusDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 86_400_000).toISOString().slice(0, 10)
+
+/** Primer fin de semana (viernes a domingo) a partir de dentro de `days` días. */
+export function weekendAfter(days: number): Pick<Trip, 'start' | 'end'> {
+  const friday = new Date()
+  friday.setDate(friday.getDate() + days)
+  friday.setDate(friday.getDate() + ((5 - friday.getDay() + 7) % 7))
+  const start = localIso(friday)
+  return { start, end: plusDays(start, 2) }
+}
+
+/** Viaje por defecto: el primer fin de semana dentro de un mes. */
 export function defaultTrip(): Trip {
-  const day = 86_400_000
-  const iso = (d: number) => new Date(Date.now() + d * day).toISOString().slice(0, 10)
-  return { airport: DEFAULT_AIRPORT, start: iso(30), end: iso(34), travelers: 4, interests: [] }
+  return { airport: DEFAULT_AIRPORT, ...weekendAfter(28), travelers: 4, interests: [] }
 }
 
 /** Número de días del viaje (mínimo 1). */

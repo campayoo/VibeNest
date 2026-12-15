@@ -3,7 +3,7 @@ import { AIRPORTS } from '../../data/airports'
 import { INTERESTS } from '../../data/destinations'
 import { useI18n } from '../../lib/i18n'
 import { cx } from '../../lib/cx'
-import { TRIP_KINDS, tripDays, type Room, type Trip, type TripKind, type TripMode } from '../../lib/rooms'
+import { plusDays, TRIP_KINDS, tripDays, weekendAfter, type Room, type Trip, type TripKind, type TripMode } from '../../lib/rooms'
 import TripModePicker from '../TripModePicker'
 import { Chip, FieldLabel, TextField } from '../ui'
 
@@ -13,9 +13,10 @@ interface Props {
   onMode: (m: TripMode) => void
 }
 
+/** Atajos de fechas: fines de semana (viernes a domingo) cercanos. */
+const QUICK_WEEKENDS = [['nextWeekend', 1], ['weekendIn2w', 14], ['weekendIn1m', 28]] as const
+
 const KIND_ICON: Record<TripKind, LucideIcon> = { getaway: Zap, tour: Route, stay: GraduationCap }
-const DAY = 86_400_000
-const plusDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10)
 
 /** Paso 1: cuándo, cuántos, desde dónde, estilo, presupuesto y gustos del grupo. */
 export default function BasicsStep({ room, onTrip, onMode }: Props) {
@@ -59,6 +60,14 @@ export default function BasicsStep({ room, onTrip, onMode }: Props) {
         </div>
       </div>
 
+      {kind !== 'stay' && (
+        <div className="flex flex-wrap gap-2">
+          {QUICK_WEEKENDS.map(([key, days]) => {
+            const w = weekendAfter(days)
+            return <Chip key={key} active={trip.start === w.start && trip.end === w.end} onClick={() => onTrip(w)}>{t(key)}</Chip>
+          })}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <TextField label={t('start')} type="date" value={trip.start}
           onChange={(e) => onTrip({ start: e.target.value, end: e.target.value > trip.end ? e.target.value : trip.end })} />
