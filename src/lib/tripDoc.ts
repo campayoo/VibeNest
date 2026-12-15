@@ -5,9 +5,11 @@
 import { useMemo } from 'react'
 import { getSync, useTripSync } from '../sync/useTrip'
 import type { Activity } from './activities'
+import type { RoomDecor } from './decor'
 import { defaultTrip, rememberTrip, type Profile, type Room, type Trip, type TripMode } from './rooms'
 
 const META = 'meta'
+const DECOR = 'decor'
 
 export interface TripMeta {
   name: string
@@ -73,6 +75,12 @@ export function useTripDoc(code: string, me: Profile) {
     return { activities: acts.sort((a, b) => a.created - b.created), votes: v }
   }, [snap])
 
+  // Decoración de la habitación (compartida por el grupo).
+  const decor = useMemo(() => {
+    const d = snap.items.get(DECOR)
+    return d && !d.deleted ? (d.data as RoomDecor) : undefined
+  }, [snap])
+
   const isMember = !!room?.members.some((m) => m.id === me.id && m.name === me.name && m.color === me.color && m.emoji === me.emoji)
 
   const actions = useMemo(() => {
@@ -95,10 +103,12 @@ export function useTripDoc(code: string, me: Profile) {
         const mine = (sync.getSnapshot().items.get(voteId(me.id))?.data as string[] | undefined) ?? []
         sync.put('vote', voteId(me.id), mine.includes(activity) ? mine.filter((x) => x !== activity) : [...mine, activity])
       },
+      /** Guarda la decoración de la habitación (vacía = volver a la automática). */
+      setDecor: (d: RoomDecor) => sync.put('decor', DECOR, d),
       /** Se añade (o actualiza) como miembro del grupo. */
       join: () => sync.put('member', me.id, me),
     }
   }, [sync, me])
 
-  return { room, packs, activities, votes, ready: snap.ready, status: snap.status, isMember, ...actions }
+  return { room, packs, activities, votes, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
 }

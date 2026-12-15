@@ -1,12 +1,14 @@
 /**
  * Pinta en la escena los muebles de una distribución.
- * Los objetos con acción (maleta, hucha, pizarra, mapa, camas) se pueden tocar:
- * tienen un halo en el suelo que late, se elevan al pasar el ratón y abren su parte del viaje.
+ * - Modo normal: los objetos con acción (maleta, hucha, pizarra, mapa, camas) se pueden tocar;
+ *   tienen un halo en el suelo que late, se elevan al pasar el ratón y abren su parte del viaje.
+ * - Modo decorar: tocar selecciona cualquier mueble y el seleccionado se arrastra por el suelo
+ *   (ajustado a la cuadrícula; la cámara se bloquea mientras se arrastra).
  */
-import { memo, useRef, useState } from 'react'
-import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { memo, useEffect, useRef, useState } from 'react'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import type { Group, Mesh, MeshBasicMaterial } from 'three'
-import type { Item } from '../lib/layout'
+import { snap, type Item } from '../lib/layout'
 import { PIECES } from './furniture/catalog'
 import { ACTION_OF, SPECS, type RoomAction } from './furniture/specs'
 
@@ -17,11 +19,21 @@ export interface FurnitureEvents {
   onHover?: (action: RoomAction | null) => void
 }
 
+/** Modo decorar: selección y movimiento de muebles. */
+export interface EditEvents {
+  selected: string | null
+  onSelect: (id: string) => void
+  /** Al soltar un mueble arrastrado (posición ya ajustada a la cuadrícula). */
+  onMove: (item: Item, x: number, z: number) => void
+}
+
 /** Más de esto (px) entre pulsar y soltar = el usuario estaba girando la cámara, no tocando. */
 const DRAG_TOLERANCE = 6
+const ACTION_COLOR = '#a78bfa'
+const SELECT_COLOR = '#38bdf8'
 
-/** Halo en el suelo bajo los objetos interactivos: late suave y se ilumina al pasar por encima. */
-function Halo({ radius, active }: { radius: number; active: boolean }) {
+/** Halo en el suelo bajo los objetos interactivos: late suave y se ilumina al pasar por encima o al seleccionarlo. */
+function Halo({ radius, active, color = ACTION_COLOR }: { radius: number; active: boolean; color?: string }) {
   const ref = useRef<Mesh>(null)
   useFrame(({ clock }) => {
     const m = ref.current?.material as MeshBasicMaterial | undefined
@@ -30,58 +42,106 @@ function Halo({ radius, active }: { radius: number; active: boolean }) {
   return (
     <mesh ref={ref} rotation-x={-Math.PI / 2} position-y={0.012}>
       <ringGeometry args={[radius * 0.82, radius, 48]} />
-      <meshBasicMaterial color="#a78bfa" transparent depthWrite={false} />
+      <meshBasicMaterial color={color} transparent depthWrite={false} />
     </mesh>
   )
 }
 
-const Placed = memo(function Placed({ item, onAction, onHover }: { item: Item } & FurnitureEvents) {
+const pointer = (on: boolean) => { document.body.style.cursor = on ? 'pointer' : '' }
+
+const Placed = memo(function Placed({ item, onAction, onHover, edit, onGrab }: { item: Item; edit?: EditEvents; onGrab?: (item: Item) => void } & FurnitureEvents) {
   const Piece = PIECES[item.type]
-  const action = onAction ? ACTION_OF[item.type] : undefined
+  const action = onAction && !edit ? ACTION_OF[item.type] : undefined
+  const selected = edit?.selected === item.id
   const [hover, setHover] = useState(false)
   const lift = useRef<Group>(null)
 
-  // Elevación suave al pasar por encima.
+  // Elevación suave al pasar por encima (o mientras está seleccionado).
   useFrame(() => {
     if (!lift.current) return
-    const target = hover && item.type !== 'wallmap' ? 0.06 : 0
+    const target = (hover || selected) && item.type !== 'wallmap' ? 0.06 : 0
     lift.current.position.y += (target - lift.current.position.y) * 0.2
   })
 
+  const radius = Math.max(...SPECS[item.type].size) * 0.62
   const piece = (
     <group position={[item.x, 0, item.z]} rotation={[0, (-item.rot * Math.PI) / 2, 0]}>
       <group ref={lift}>
         <Piece color={item.color} />
       </group>
-      {action && item.type !== 'wallmap' && <Halo radius={Math.max(...SPECS[item.type].size) * 0.62} active={hover} />}
+      {selected && <Halo radius={radius} active color={SELECT_COLOR} />}
+      {action && item.type !== 'wallmap' && <Halo radius={radius} active={hover} />}
     </group>
   )
-  if (!action) return piece
+  if (!action && !edit) return piece
 
   const over = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
     setHover(true)
-    onHover?.(action)
-    document.body.style.cursor = 'pointer'
+    if (action) onHover?.(action)
+    pointer(true)
   }
   const out = () => {
     setHover(false)
     onHover?.(null)
-    document.body.style.cursor = ''
+    pointer(false)
   }
   const click = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
-    if (e.delta <= DRAG_TOLERANCE) onAction?.(action)
+    if (e.delta > DRAG_TOLERANCE) return
+    if (edit) edit.onSelect(item.id)
+    else if (action) onAction?.(action)
   }
-  return <group onPointerOver={over} onPointerOut={out} onClick={click}>{piece}</group>
+  const down = (e: ThreeEvent<PointerEvent>) => {
+    if (!selected) return
+    e.stopPropagation()
+    onGrab?.(item)
+  }
+  return <group onPointerOver={over} onPointerOut={out} onClick={click} onPointerDown={down}>{piece}</group>
 })
 
-export default function Furniture({ layout, ...events }: { layout: Item[] } & FurnitureEvents) {
+/**
+ * Suelo invisible que recibe el puntero mientras se arrastra un mueble.
+ * Bloquea la cámara durante el arrastre y suelta también si el dedo sale del lienzo.
+ */
+function DragPlane({ item, onDrag, onDrop }: { item: Item; onDrag: (x: number, z: number) => void; onDrop: () => void }) {
+  const get = useThree((s) => s.get)
+  useEffect(() => {
+    const controls = get().controls as { enabled: boolean } | null
+    if (controls) controls.enabled = false
+    return () => { if (controls) controls.enabled = true }
+  }, [get])
+  useEffect(() => {
+    window.addEventListener('pointerup', onDrop)
+    return () => window.removeEventListener('pointerup', onDrop)
+  }, [onDrop])
+  const move = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation()
+    const [x, z] = snap(item.type, item.rot, e.point.x, e.point.z)
+    onDrag(x, z)
+  }
+  return (
+    <mesh rotation-x={-Math.PI / 2} position-y={0.02} onPointerMove={move}>
+      <planeGeometry args={[40, 40]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
+  )
+}
+
+export default function Furniture({ layout, edit, ...events }: { layout: Item[]; edit?: EditEvents } & FurnitureEvents) {
+  const [drag, setDrag] = useState<{ item: Item; x: number; z: number } | null>(null)
+  const onDrop = () => {
+    if (drag && (drag.x !== drag.item.x || drag.z !== drag.item.z)) edit?.onMove(drag.item, drag.x, drag.z)
+    setDrag(null)
+  }
+
   return (
     <>
       {layout.map((item) => (
-        <Placed key={item.id} item={item} {...events} />
+        <Placed key={item.id} item={drag?.item.id === item.id ? { ...item, x: drag.x, z: drag.z } : item} {...events}
+          edit={edit} onGrab={edit ? (it) => setDrag({ item: it, x: it.x, z: it.z }) : undefined} />
       ))}
+      {drag && <DragPlane item={drag.item} onDrag={(x, z) => setDrag((d) => d && { ...d, x, z })} onDrop={onDrop} />}
     </>
   )
 }

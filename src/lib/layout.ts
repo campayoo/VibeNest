@@ -44,14 +44,23 @@ export function overlaps(a: Item, b: Item): boolean {
   return Math.abs(a.x - b.x) * 2 < aw + bw - 1e-6 && Math.abs(a.z - b.z) * 2 < ad + bd - 1e-6
 }
 
+/**
+ * Id estable para los muebles generados («bed-0», «suitcase-2»…): así los cambios de decoración
+ * se siguen aplicando aunque la habitación se regenere (p. ej. al cambiar el número de viajeros).
+ */
+const stableId = (layout: Item[], type: FurnitureType) => `${type}-${layout.filter((i) => i.type === type).length}`
+
+/** ¿Choca con algún otro mueble de la distribución (sin contarse a sí mismo)? */
+export const collides = (layout: Item[], item: Item) => layout.some((o) => o.id !== item.id && overlaps(item, o))
+
 /** Añade un mueble en el primer hueco libre (recorriendo la cuadrícula desde el fondo). */
-export function addItem(layout: Item[], type: FurnitureType): Item[] {
-  const base = { id: crypto.randomUUID(), type, rot: 0, color: SPECS[type].color }
+export function addItem(layout: Item[], type: FurnitureType, id = stableId(layout, type)): Item[] {
+  const base = { id, type, rot: 0, color: SPECS[type].color }
   for (let z = -ROOM_D / 2; z <= ROOM_D / 2; z += CELL) {
     for (let x = -ROOM_W / 2; x <= ROOM_W / 2; x += CELL) {
       const [sx, sz] = snap(type, 0, x, z)
       const item = { ...base, x: sx, z: sz }
-      if (!layout.some((o) => overlaps(item, o))) return [...layout, item]
+      if (!collides(layout, item)) return [...layout, item]
     }
   }
   return [...layout, { ...base, x: 0, z: 0 }] // sala llena: lo deja en el centro
@@ -59,8 +68,8 @@ export function addItem(layout: Item[], type: FurnitureType): Item[] {
 
 /** Crea una distribución a partir de una lista compacta [tipo, x, z, giro]. */
 export function fromSpec(spec: Array<[FurnitureType, number, number, number?]>): Item[] {
-  return spec.map(([type, x, z, rot = 0]) => {
+  return spec.reduce<Item[]>((out, [type, x, z, rot = 0]) => {
     const [sx, sz] = snap(type, rot, x, z)
-    return { id: crypto.randomUUID(), type, x: sx, z: sz, rot, color: SPECS[type].color }
-  })
+    return [...out, { id: stableId(out, type), type, x: sx, z: sz, rot, color: SPECS[type].color }]
+  }, [])
 }

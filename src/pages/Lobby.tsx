@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CalendarDays, Check, CloudOff, Pencil, Plane, UserPlus } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
-import ScenePanel from '../components/ScenePanel'
 import BudgetPanel from '../components/trip/BudgetPanel'
 import DestinationPanel from '../components/trip/DestinationPanel'
 import RouteCard from '../components/trip/RouteCard'
 import TripWizard, { type Step } from '../components/wizard/TripWizard'
-import BedsPanel from '../components/trip/BedsPanel'
 import LookPanel from '../components/trip/LookPanel'
+import HomeSection from '../components/home/HomeSection'
 import PlanBoard from '../components/plan/PlanBoard'
 import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
@@ -36,10 +35,9 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const { t, lang } = useI18n()
   const [me, setMe] = useState(initialMe)
   const [editingProfile, setEditingProfile] = useState(false)
-  const { room, packs, activities, votes, ready, status, isMember, setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, join } = useTripDoc(code, me)
+  const { room, packs, activities, votes, decor, ready, status, isMember, setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, setDecor, join } = useTripDoc(code, me)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('trip')
-  const bedsRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
 
   // Al abrir el viaje: entrar al grupo si aún no estamos y recordarlo en este dispositivo.
@@ -101,11 +99,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     setSection(s)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  /** Tocar un objeto de la habitación abre su parte del viaje; las camas se ven debajo de la casa. */
-  const onRoomAction = (action: RoomAction) => {
-    if (action === 'sleep') return bedsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    go(ROOM_TARGET[action])
-  }
+  /** Tocar un objeto de la habitación abre su parte del viaje (las camas las gestiona la propia casa). */
+  const onRoomAction = (action: Exclude<RoomAction, 'sleep'>) => go(ROOM_TARGET[action])
 
   // Lo que se escribe en la pizarra 3D: primero lo que tiene día, luego lo más votado.
   const board = [...activities]
@@ -200,12 +195,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
               {section === 'money' && <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />}
               {section === 'pack' && <PackingPanel trip={trip} me={me} members={room.members} packs={packs} onPack={setPack} />}
               {section === 'home' && (
-                <>
-                  <ScenePanel interactive mode={room.mode} travelers={trip.travelers} onAction={onRoomAction} board={board}
-                    className="aspect-square w-full sm:aspect-[16/9]" />
-                  <p className="text-center text-xs text-slate-400">{t('roomNote')}</p>
-                  <div ref={bedsRef}><BedsPanel members={room.members} travelers={trip.travelers} mode={room.mode} /></div>
-                </>
+                <HomeSection trip={trip} mode={room.mode} members={room.members} decor={decor} onDecor={setDecor}
+                  board={board} onAction={onRoomAction} />
               )}
             </div>
           </div>

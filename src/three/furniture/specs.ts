@@ -3,7 +3,7 @@
  * Los usa la lógica de colocación sin tener que cargar three.js.
  */
 export type FurnitureType =
-  | 'bed' | 'single' | 'bunk' | 'desk' | 'chair' | 'sofa' | 'plant' | 'lamp' | 'rug' | 'suitcase' | 'whiteboard' | 'piggy' | 'wallmap'
+  | 'bed' | 'single' | 'bunk' | 'desk' | 'chair' | 'sofa' | 'plant' | 'lamp' | 'rug' | 'suitcase' | 'whiteboard' | 'piggy' | 'wallmap' | 'shelf' | 'beanbag'
 
 export interface FurnitureSpec {
   /** Huella en planta [ancho x, fondo z] en metros. */
@@ -28,6 +28,8 @@ export const SPECS: Record<FurnitureType, FurnitureSpec> = {
   piggy: { size: [0.5, 0.5], color: '#f9a8d4' },
   // Cuelga de la pared por encima de los muebles: no ocupa suelo.
   wallmap: { size: [1.6, 0.1], color: '#8b5e3c', flat: true },
+  shelf: { size: [1, 0.5], color: '#a47551' },
+  beanbag: { size: [0.5, 0.5], color: '#f59e0b' },
 }
 
 export const FURNITURE_TYPES = Object.keys(SPECS) as FurnitureType[]

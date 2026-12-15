@@ -257,3 +257,39 @@ export function WallMap({ color = '#8b5e3c' }: PieceProps) {
     </group>
   )
 }
+
+/** Estantería de madera con libros de colores y una planta pequeña. */
+export function Shelf({ color = '#a47551' }: PieceProps) {
+  const books = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#f97316']
+  return (
+    <group>
+      {[-0.44, 0.44].map((x) => <Block key={x} size={[0.04, 1.6, 0.35]} position={[x, 0.8, 0]} kind="wood" color={color} />)}
+      {[0.04, 0.55, 1.05, 1.58].map((y) => <Block key={y} size={[0.92, 0.04, 0.35]} position={[0, y, 0]} kind="wood" color={color} />)}
+      {[0.06, 0.57].flatMap((y, row) =>
+        books.slice(row * 2, row * 2 + 4).map((c, i) => (
+          <Block key={`${y}${c}`} size={[0.07, 0.3 + (i % 3) * 0.04, 0.24]} position={[-0.32 + i * 0.1 + row * 0.25, y + 0.17 + (i % 3) * 0.02, 0]} kind="plastic" color={c} />
+        )))}
+      <Cyl r={0.07} h={0.14} position={[0.2, 1.14, 0]} kind="ceramic" color="#f3efe7" />
+      <mesh position={[0.2, 1.27, 0]} castShadow>
+        <icosahedronGeometry args={[0.1, 0]} />
+        <meshStandardMaterial color="#4f8a4b" roughness={0.8} flatShading />
+      </mesh>
+    </group>
+  )
+}
+
+/** Puf blando para el rincón de charla. */
+export function Beanbag({ color = '#f59e0b' }: PieceProps) {
+  return (
+    <group>
+      <mesh position={[0, 0.25, 0]} scale={[1, 0.62, 1]} castShadow receiveShadow>
+        <sphereGeometry args={[0.38, 24, 16]} />
+        <meshStandardMaterial color={color} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.36, -0.12]} scale={[0.9, 0.5, 0.6]} castShadow>
+        <sphereGeometry args={[0.32, 20, 14]} />
+        <meshStandardMaterial color={color} roughness={0.9} />
+      </mesh>
+    </group>
+  )
+}
