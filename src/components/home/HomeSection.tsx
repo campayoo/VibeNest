@@ -124,9 +124,7 @@ export default function HomeSection({ trip, mode, members, decor, onDecor, board
               </div>
               {swatch(ITEM_SWATCHES, item.color, (c) => onDecor(recolorItem(d, item, c)), t('color'))}
             </div>
-          ) : (
-            <p className="text-sm text-ink-3">{t('selectHint')}</p>
-          )}
+          ) : null /* la pista «toca un mueble…» ya está sobre la escena */}
           <div>
             <p className="mb-1.5 text-xs font-medium tracking-wide text-ink-3 uppercase">{t('roomStyle')}</p>
             <div className="flex flex-wrap gap-2">

@@ -49,7 +49,7 @@ export const dict = {
     wish: '¿Qué buscáis?',
     wishPh: 'Ej. algo con playa y buen ambiente, nada de frío, que no sea muy caro',
     generate: 'Darme ideas', generating: 'Pensando ideas…',
-    perPerson: 'por persona', chosen: 'Destino elegido',
+    perPerson: 'por persona', chosen: 'Elegido',
     ideasEmpty: 'Rellenad los datos del viaje y pulsad «Darme ideas».',
     days: 'días', people: 'personas', total: 'Total grupo',
     c_travel: 'Transporte', c_lodging: 'Alojamiento', c_food: 'Comida', c_local: 'Transporte local', c_leisure: 'Ocio', c_extra: 'Extras',
@@ -143,7 +143,7 @@ export const dict = {
     wishPh: 'e.g. somewhere with beaches and a good vibe, nothing cold, not too pricey',
     generate: 'Give me ideas', generating: 'Thinking of ideas…',
 
-    perPerson: 'per person', chosen: 'Chosen destination',
+    perPerson: 'per person', chosen: 'Chosen',
     ideasEmpty: 'Fill in the trip details and press “Give me ideas”.',
     days: 'days', people: 'people', total: 'Group total',
     c_travel: 'Transport', c_lodging: 'Lodging', c_food: 'Food', c_local: 'Local transport', c_leisure: 'Leisure', c_extra: 'Extras',
