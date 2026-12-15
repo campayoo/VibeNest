@@ -3,6 +3,7 @@ import { DEFAULT_AIRPORT } from '../data/airports'
 import type { Interest } from '../data/destinations'
 import type { StayChoice } from '../data/stays'
 import type { BaseCategory } from './budget'
+import type { TripTheme } from './theme'
 
 export type TripMode = 'low' | 'mid' | 'high'
 
@@ -10,6 +11,8 @@ export interface Profile {
   id: string
   name: string
   color: string
+  /** Emoji de avatar opcional (sustituye a la inicial). */
+  emoji?: string
 }
 
 /** Vista completa de un viaje (meta + miembros) tal como la usa la interfaz. */
@@ -56,6 +59,10 @@ export interface Trip {
   customStay?: CustomStay
   /** Cifras del presupuesto por persona fijadas a mano (sustituyen al cálculo). */
   overrides?: Partial<Record<BaseCategory, number>>
+  /** Color elegido por el grupo (sin él, el de la bandera del destino). */
+  theme?: TripTheme
+  /** Foto de portada elegida (URL); sin ella se busca una del destino. */
+  cover?: string
   /** Gastos extra por persona añadidos por el grupo (entradas, festival, alquiler de coche…). */
   extras?: Extra[]
   /** Últimas ideas generadas (para no perderlas al recargar). */
@@ -75,7 +82,7 @@ export const tripDays = (t: Pick<Trip, 'start' | 'end'>) =>
 
 const PROFILE_KEY = 'vn.profile'
 const RECENT_KEY = 'vn.recent'
-const COLORS = ['#a78bfa', '#34d399', '#f472b6', '#fbbf24', '#60a5fa', '#fb923c']
+export const PROFILE_COLORS = ['#a78bfa', '#34d399', '#f472b6', '#fbbf24', '#60a5fa', '#fb923c', '#f87171', '#2dd4bf']
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 /** Códigos nuevos de 6 caracteres; se aceptan los antiguos de 3. */
@@ -99,8 +106,14 @@ export function saveProfile(name: string): Profile {
   const p: Profile = {
     id: prev?.id ?? crypto.randomUUID(),
     name: name.trim(),
-    color: prev?.color ?? COLORS[Math.floor(Math.random() * COLORS.length)],
+    color: prev?.color ?? PROFILE_COLORS[Math.floor(Math.random() * PROFILE_COLORS.length)],
   }
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(p))
+  return p
+}
+
+/** Guarda el perfil completo (apodo, color, emoji) editado desde el viaje. */
+export function updateProfile(p: Profile): Profile {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(p))
   return p
 }

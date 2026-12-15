@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Fotos de los destinos curados (si Wikipedia falla, se queda la versión guardada).
+      - run: node scripts/fetch-photos.mjs
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/

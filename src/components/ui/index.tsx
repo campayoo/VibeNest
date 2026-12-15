@@ -112,14 +112,14 @@ export function Segmented<T extends string>({
 }
 
 /** Avatar circular con inicial y color del perfil. */
-export function Avatar({ name, color, size = 32 }: { name: string; color: string; size?: number }) {
+export function Avatar({ name, color, emoji, size = 32 }: { name: string; color: string; emoji?: string; size?: number }) {
   return (
     <span
       title={name}
       className="inline-grid place-items-center rounded-full font-semibold text-slate-950 ring-2 ring-slate-900"
-      style={{ background: color, width: size, height: size, fontSize: size * 0.42 }}
+      style={{ background: color, width: size, height: size, fontSize: size * (emoji ? 0.55 : 0.42) }}
     >
-      {name.charAt(0).toUpperCase()}
+      {emoji || name.charAt(0).toUpperCase()}
     </span>
   )
 }

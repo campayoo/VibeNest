@@ -56,7 +56,7 @@ export function useTripDoc(code: string, me: Profile) {
     return map
   }, [snap])
 
-  const isMember = !!room?.members.some((m) => m.id === me.id && m.name === me.name && m.color === me.color)
+  const isMember = !!room?.members.some((m) => m.id === me.id && m.name === me.name && m.color === me.color && m.emoji === me.emoji)
 
   const actions = useMemo(() => {
     const currentMeta = () => sync.getSnapshot().items.get(META)?.data as TripMeta

@@ -7,13 +7,18 @@ import DestinationPanel from '../components/trip/DestinationPanel'
 import RouteCard from '../components/trip/RouteCard'
 import TripWizard, { type Step } from '../components/wizard/TripWizard'
 import BedsPanel from '../components/trip/BedsPanel'
+import LookPanel from '../components/trip/LookPanel'
 import PackingPanel from '../components/trip/PackingPanel'
+import ProfileEditor from '../components/trip/ProfileEditor'
 import TripNav, { type Section } from '../components/trip/TripNav'
 import { Avatar, Button, GlassCard, InlineEdit } from '../components/ui'
 import type { RoomAction } from '../three/furniture/specs'
 import { stayTitle } from '../data/stays'
 import { useI18n } from '../lib/i18n'
-import { rememberTrip, shareLink, tripDays, type Profile } from '../lib/rooms'
+import { cx } from '../lib/cx'
+import { usePlacePhoto } from '../lib/photos'
+import { rememberTrip, shareLink, tripDays, updateProfile, type Profile } from '../lib/rooms'
+import { resolveTheme, useApplyTheme } from '../lib/theme'
 import { useTripDoc } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
 
@@ -24,8 +29,10 @@ const ROOM_TARGET: Record<Exclude<RoomAction, 'sleep'>, Section> = { pack: 'pack
  * Página de un viaje sincronizado.
  * Sin destino (viaje nuevo) muestra el asistente de 3 pasos; después, el panel con resumen y campamento.
  */
-export default function Lobby({ code, me }: { code: string; me: Profile }) {
+export default function Lobby({ code, me: initialMe }: { code: string; me: Profile }) {
   const { t, lang } = useI18n()
+  const [me, setMe] = useState(initialMe)
+  const [editingProfile, setEditingProfile] = useState(false)
   const { room, packs, ready, status, isMember, setMeta, setTrip, setPack, join } = useTripDoc(code, me)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('trip')
@@ -45,6 +52,10 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
     setAutoOpened(true)
     setEditing('basics')
   }
+
+  // Aspecto del viaje: color (bandera o elegido) y foto de portada. Hooks antes de cualquier return.
+  useApplyTheme(resolveTheme(room?.trip.theme, room?.trip.destination?.flag))
+  const photo = usePlacePhoto(room?.trip.destination?.city, room?.trip.cover, room?.trip.destination?.id)
 
   const header = (
     <AppHeader>
@@ -100,7 +111,10 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
     <>
       {header}
       <main className="relative z-10 mx-auto max-w-6xl space-y-5 px-4 pb-28 sm:px-6 lg:pb-16">
-        <GlassCard className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
+        <GlassCard className="relative overflow-hidden">
+          {photo && <img src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+          <div className={cx('absolute inset-0', photo && 'bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-slate-950/10 lg:bg-gradient-to-r')} />
+          <div className={cx('relative flex flex-col gap-4 p-5 lg:flex-row lg:items-end lg:justify-between', photo && 'min-h-56 justify-end')}>
           <div className="min-w-0">
             <p className="text-xs tracking-wide text-slate-400 uppercase">
               <InlineEdit label={t('tripName')} value={room.name} onCommit={(name) => setMeta({ name: name.slice(0, 40) })} /> · <span className="font-mono text-nest-300">{code}</span>
@@ -119,14 +133,22 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex -space-x-2" title={t('members')}>
-              {room.members.map((m) => <Avatar key={m.id} {...m} />)}
+              {room.members.map((m) => m.id === me.id
+                ? <button key={m.id} type="button" onClick={() => setEditingProfile(true)} title={t('editProfile')} aria-label={t('editProfile')}
+                    className="rounded-full ring-2 ring-nest-400 transition hover:scale-110"><Avatar {...m} /></button>
+                : <Avatar key={m.id} {...m} />)}
             </span>
             <Button variant="ghost" onClick={invite} className="py-2">
               {copied ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
               {copied ? t('copied') : t('copyLink')}
             </Button>
           </div>
+          </div>
         </GlassCard>
+        {editingProfile && (
+          <ProfileEditor me={me} onClose={() => setEditingProfile(false)}
+            onSave={(p) => { setMe(updateProfile(p)); setEditingProfile(false) }} />
+        )}
 
         {wizardStep ? (
           <TripWizard key={wizardStep} room={room} initial={wizardStep} onTrip={updateTrip}
@@ -154,6 +176,7 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
                         )}
                       </p>
                       <DestinationPanel trip={trip} onTrip={updateTrip} show="details" />
+                      <LookPanel trip={trip} onTrip={updateTrip} />
                     </div>
                   </div>
                 </>

@@ -3,6 +3,7 @@ import type { Suggestion } from '../../ai'
 import { estimate, euros, type EstimateInput } from '../../lib/budget'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
+import { usePlacePhoto } from '../../lib/photos'
 import { GlassCard } from '../ui'
 
 interface Props {
@@ -19,15 +20,18 @@ interface Props {
 export default function DestinationCard({ dest, cost, selected, onSelect, detailed }: Props) {
   const { t, lang } = useI18n()
   const price = estimate(dest, { ...cost, people: 1 }).perPerson
+  const photo = usePlacePhoto(dest.city, undefined, dest.id)
   return (
-    <GlassCard className={cx('transition hover:bg-white/12', selected && 'ring-2 ring-nest-400')}>
-      <button type="button" onClick={onSelect} aria-pressed={selected} className="flex h-full w-full flex-col p-4 text-left">
+    <GlassCard className={cx('overflow-hidden transition hover:bg-white/12', selected && 'ring-2 ring-nest-400')}>
+      <button type="button" onClick={onSelect} aria-pressed={selected} className="flex h-full w-full flex-col text-left">
+        <div className="relative h-28 w-full overflow-hidden bg-gradient-to-br from-nest-600/40 to-alt-500/20">
+          {photo && <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 hover:scale-105" />}
+          <span className="absolute bottom-2 left-3 text-2xl drop-shadow">{dest.flag}</span>
+        </div>
+        <div className="flex flex-1 flex-col p-4">
         <div className="flex w-full items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate font-semibold text-white">
-              <span className="mr-1.5">{dest.flag}</span>
-              {dest.city}
-            </p>
+            <p className="truncate font-semibold text-white">{dest.city}</p>
             <p className="flex items-center gap-1 text-xs text-slate-400">
               <MapPin className="h-3 w-3" /> {dest.country}
             </p>
@@ -55,6 +59,7 @@ export default function DestinationCard({ dest, cost, selected, onSelect, detail
             <Check className="h-3 w-3" /> {t('chosen')}
           </span>
         )}
+        </div>
       </button>
     </GlassCard>
   )
