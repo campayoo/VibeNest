@@ -94,7 +94,7 @@ export default function Profile() {
         </GlassCard>
 
         {/* Mi mundo: el globo con tus países y, al lado, marcar dónde has estado y el pasaporte. */}
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]">
           <section className="space-y-3 lg:sticky lg:top-6 lg:self-start">
             <div>
               <h2 className="text-2xl font-semibold text-ink">{t('myWorld')}</h2>

@@ -164,7 +164,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
           )}
         </div>
         {ideas.length ? (
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {shownIdeas.map((d) => (
               <li key={`${d.city}-${d.title}`}>
                 <button type="button" onClick={() => add(d)}

@@ -152,7 +152,7 @@ export default function HomeSection({ trip, mode, members, decor, onDecor, board
               ))}
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {swatch(WALL_SWATCHES, shell.wall, (wall) => onDecor({ ...d, wall }), t('walls'))}
             {swatch(FLOOR_SWATCHES, shell.floor, (floor) => onDecor({ ...d, floor }), t('floor'))}
           </div>

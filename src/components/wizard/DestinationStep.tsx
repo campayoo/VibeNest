@@ -164,7 +164,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
               {loading ? t('generating') : t('generate')}
             </Button>
           </form>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(trip.ideas ?? []).map((d) => (
               <DestinationCard key={d.id} dest={d} cost={cost} detailed selected={trip.destination?.id === d.id} onSelect={() => select(d)} {...voteProps(d)} />
             ))}

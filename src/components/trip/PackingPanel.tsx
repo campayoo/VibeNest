@@ -53,7 +53,7 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
             checked ? 'border-emerald-400 bg-emerald-400 text-slate-950' : 'border-ink-4')}>
             {checked && <Check className="h-3.5 w-3.5" />}
           </span>
-          <span className={cx('min-w-0 text-sm', checked ? 'text-ink-3 line-through' : 'text-ink')}>
+          <span className={cx('min-w-0 text-sm break-words', checked ? 'text-ink-3 line-through' : 'text-ink')}>
             {label}
             {extra.qty && extra.qty > 1 && <span className="ml-1.5 rounded bg-ink/10 px-1.5 text-xs text-ink-2">×{extra.qty}</span>}
           </span>
@@ -89,7 +89,7 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
         </div>
       </GlassCard>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {PACK_CATEGORIES.map((c) => {
           const list = items.filter((i) => i.category === c)
           if (!list.length) return null

@@ -34,7 +34,7 @@ export default function Landing({ invite }: { invite?: string | null }) {
     <>
       <AppHeader />
       <main className="relative z-10 mx-auto max-w-6xl space-y-14 px-5 pb-16 sm:px-6">
-        <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
           <section className="flex flex-col gap-6">
             {/* Con invitación, lo primero es a qué viaje te invitan y entrar; la promesa va debajo. */}
             <div className={cx('max-w-md', invite ? 'order-first' : 'order-last')}><AccessPanel invite={invite} /></div>
@@ -69,7 +69,7 @@ export default function Landing({ invite }: { invite?: string | null }) {
 
         <section>
           <h2 className="mb-4 text-3xl font-semibold text-ink">{t('onlyHere')}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {UNIQUE.map(({ icon: Icon, title, text }) => (
               <GlassCard key={title} className="p-5">
                 <span className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-nest-500/10"><Icon className="h-5 w-5 text-accent" /></span>
@@ -82,7 +82,7 @@ export default function Landing({ invite }: { invite?: string | null }) {
 
         <section>
           <h2 className="mb-4 text-3xl font-semibold text-ink">{t('howTitle')}</h2>
-          <ol className="grid gap-3 sm:grid-cols-3">
+          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {HOW.map(([title, text], i) => (
               <li key={title} className="flex gap-4 rounded-2xl border border-line p-5">
                 <span className="font-display text-4xl leading-none font-semibold text-nest-500">{i + 1}</span>

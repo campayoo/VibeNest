@@ -23,7 +23,7 @@ export default function StayStep({ room, onTrip }: { room: Room; onTrip: (p: Par
   const recommended = STAY_FOR_MODE[room.mode]
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {STAY_TYPES.map((type) => {
         const info = STAYS[type]
         const Icon = ICONS[info.icon]

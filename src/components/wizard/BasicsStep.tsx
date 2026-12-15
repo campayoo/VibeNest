@@ -43,7 +43,7 @@ export default function BasicsStep({ room, part, onTrip, onMode }: Props) {
 
   if (part === 'kind') {
     return (
-      <div role="radiogroup" className="grid gap-3">
+      <div role="radiogroup" className="grid grid-cols-1 gap-3">
         {TRIP_KINDS.map((k) => {
           const Icon = KIND_ICON[k]
           return (
@@ -87,7 +87,7 @@ export default function BasicsStep({ room, part, onTrip, onMode }: Props) {
 
   if (part === 'who') {
     return (
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <div>
           <FieldLabel>{kind === 'stay' ? t('flatmates') : t('travelers')}</FieldLabel>
           <div className="flex items-center justify-center gap-6 rounded-2xl bg-inset p-4">

@@ -66,7 +66,7 @@ export default function BudgetPanel({ trip, mode, onTrip }: Props) {
             <div key={c} className={COLORS[c]} style={{ width: `${(est.breakdown[c] / Math.max(est.perPerson, 1)) * 100}%` }} />
           ))}
         </div>
-        <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
           {BASE_CATEGORIES.map((c) => (
             <li key={c} className="flex items-center justify-between gap-2 text-sm">
               <span className="flex items-center gap-2 text-ink-2">

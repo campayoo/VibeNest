@@ -17,7 +17,7 @@ export default function BedsPanel({ members, travelers, mode }: { members: Profi
   return (
     <GlassCard className="p-5">
       <p className="mb-3 flex items-center gap-2 font-semibold text-ink"><BedDouble className="h-4 w-4 text-accent" /> {t('beds')}</p>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {beds.map(({ type, places }, i) => (
           <li key={i} className="flex items-center justify-between rounded-xl bg-ink/5 px-3 py-2 text-sm">
             <span className="text-ink-3">{ICON[type]} {t(`bed_${type}`)} {i + 1}</span>

@@ -65,7 +65,7 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="space-y-5">
           {/* Cuenta atrás: lo primero que quiere saber todo el grupo. */}
           <div className="dark flex items-center gap-4 rounded-3xl bg-[#1f1a17]! p-5">
