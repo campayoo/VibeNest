@@ -6,7 +6,7 @@ import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
 import { GlassCard } from '../components/ui'
 import { cx } from '../lib/cx'
-import { DESTINATIONS } from '../data/destinations'
+import { cityName, DESTINATIONS } from '../data/destinations'
 import { useI18n, type TKey } from '../lib/i18n'
 import { useTitle } from '../lib/useTitle'
 
@@ -28,7 +28,7 @@ const SHOWCASE = ['kyoto', 'marrakech', 'santorini', 'stockholm', 'bali', 'innsb
  * la casa del país que se puede probar, lo que solo tiene VibeNest, cómo funciona y las guías.
  */
 export default function Landing({ invite }: { invite?: string | null }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   useTitle()
   const [place, setPlace] = useState(SHOWCASE[0])
   return (
@@ -56,10 +56,10 @@ export default function Landing({ invite }: { invite?: string | null }) {
               <ScenePanel className="aspect-square w-full" place={place} />
               <div className="absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-1.5">
                 {SHOWCASE.map((d) => (
-                  <button key={d.id} type="button" onClick={() => setPlace(d)} aria-pressed={place === d} title={d.city}
+                  <button key={d.id} type="button" onClick={() => setPlace(d)} aria-pressed={place === d} title={cityName(d, lang)}
                     className={cx('rounded-full px-2.5 py-1 text-xs text-white ring-1 backdrop-blur transition',
                       place === d ? 'bg-slate-950/80 ring-white/50' : 'bg-slate-950/45 ring-white/10 hover:bg-slate-950/65')}>
-                    {d.flag} <span className={place === d ? '' : 'hidden sm:inline'}>{d.city}</span>
+                    {d.flag} <span className={place === d ? '' : 'hidden sm:inline'}>{cityName(d, lang)}</span>
                   </button>
                 ))}
               </div>
@@ -98,7 +98,7 @@ export default function Landing({ invite }: { invite?: string | null }) {
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-ink">{t('guidesCta')}</span>
             <span className="flex flex-wrap gap-x-2 text-sm text-ink-3">
-              {SHOWCASE.slice(0, 4).map((d) => <span key={d.id}>{d.flag} {d.city}</span>)}
+              {SHOWCASE.slice(0, 4).map((d) => <span key={d.id}>{d.flag} {cityName(d, lang)}</span>)}
             </span>
           </span>
         </a>

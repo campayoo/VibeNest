@@ -3,7 +3,7 @@ import { ArrowLeft, Check, MessageCircle, Minus, Plus } from 'lucide-react'
 import { toSuggestion } from '../ai/local'
 import AppHeader from '../components/AppHeader'
 import { Button, Chip, FieldLabel, GlassCard, TextField } from '../components/ui'
-import { DESTINATIONS } from '../data/destinations'
+import { cityName, DESTINATIONS } from '../data/destinations'
 import { STAY_FOR_MODE, stayTitle } from '../data/stays'
 import { organizeTrip } from '../lib/activities'
 import { estimateTrip, euros } from '../lib/budget'
@@ -56,7 +56,7 @@ export default function Planner({ destId }: { destId: string }) {
     const code = newCode()
     createTrip(code, '', MODE, me, trip, plan.map((a) => ({ ...a, by: me.id })))
     if (share) {
-      const text = `${t('inviteText')} ${dest.flag} ${dest.city}: ${shareLink(code)}`
+      const text = `${t('inviteText')} ${dest.flag} ${cityName(dest, lang)}: ${shareLink(code)}`
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
     }
     navigate(`#/sala/${code}`)
@@ -83,7 +83,7 @@ export default function Planner({ destId }: { destId: string }) {
           </div>
         )}
         <div>
-          <p className="text-ink-3">{dest.flag} {dest.city} · {dates(when)} · {people} {t('people')}</p>
+          <p className="text-ink-3">{dest.flag} {cityName(dest, lang)} · {dates(when)} · {people} {t('people')}</p>
           <h1 className="font-display text-3xl font-semibold text-ink">{t('plannerTitle')}</h1>
         </div>
 

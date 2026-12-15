@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Minus, Plus, Route, Sparkles, X } from 'lucide-react'
 import { describePlace, type Suggestion } from '../../ai'
 import { toSuggestion } from '../../ai/local'
-import { DESTINATIONS } from '../../data/destinations'
+import { cityName, DESTINATIONS } from '../../data/destinations'
 import { useI18n } from '../../lib/i18n'
 import { itinerary, tripNights, type Stop, type Trip } from '../../lib/rooms'
 import { Button, GlassCard } from '../ui'
@@ -23,7 +23,7 @@ export default function StopsPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: P
   const matches = useMemo(() => {
     const q = normalize(query.trim())
     if (!q) return []
-    return DESTINATIONS.filter((d) => normalize(`${d.city} ${d.country.es} ${d.country.en}`).includes(q)).slice(0, 5)
+    return DESTINATIONS.filter((d) => normalize(`${d.city} ${d.cityEn} ${d.country.es} ${d.country.en}`).includes(q)).slice(0, 5)
   }, [query])
 
   /**
@@ -89,7 +89,7 @@ export default function StopsPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: P
             {matches.map((d) => (
               <button key={d.id} type="button" onClick={() => add(toSuggestion(d, lang))}
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm text-ink-2 hover:bg-ink/10">
-                <Plus className="h-3.5 w-3.5 text-accent" /> {d.flag} {d.city} <span className="text-xs text-ink-4">{d.country[lang]}</span>
+                <Plus className="h-3.5 w-3.5 text-accent" /> {d.flag} {cityName(d, lang)} <span className="text-xs text-ink-4">{d.country[lang]}</span>
               </button>
             ))}
             <Button variant="ghost" onClick={() => void addCustom()} disabled={loading} className="w-full py-1.5 text-sm">

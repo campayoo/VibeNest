@@ -50,7 +50,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
     const home = airportByIata(trip.airport)
     return DESTINATIONS.filter((d) => region === 'all' || d.region === region)
       .filter((d) => q || distanceKm(home, d) > HOME_RADIUS_KM)
-      .filter((d) => !q || normalize(`${d.city} ${d.country.es} ${d.country.en}`).includes(q))
+      .filter((d) => !q || normalize(`${d.city} ${d.cityEn} ${d.country.es} ${d.country.en}`).includes(q))
       .map((d) => ({ d, score: d.tags.filter((x) => trip.interests.includes(x)).length }))
       .sort((a, b) => b.score - a.score)
       .map(({ d }) => toSuggestion(d, lang))

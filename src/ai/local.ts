@@ -2,7 +2,7 @@
  * Motor de ideas local: puntúa la base curada de destinos según intereses,
  * temporada, presupuesto y estilo. Funciona sin red y sirve de respaldo de la IA.
  */
-import { DESTINATIONS, INTERESTS, type Destination, type Interest } from '../data/destinations'
+import { cityName, DESTINATIONS, INTERESTS, type Destination, type Interest } from '../data/destinations'
 import type { Lang } from '../lib/i18n'
 import { estimate } from '../lib/budget'
 import { tripDays } from '../lib/rooms'
@@ -29,7 +29,7 @@ const WHY = {
 /** Convierte un destino de la base a Suggestion en el idioma pedido. */
 export function toSuggestion(d: Destination, lang: Lang, why = ''): Suggestion {
   return {
-    id: d.id, city: d.city, country: d.country[lang], flag: d.flag, region: d.region, why,
+    id: d.id, city: cityName(d, lang), country: d.country[lang], flag: d.flag, region: d.region, why,
     daily: d.daily, lat: d.lat, lon: d.lon, iata: d.iata, tags: d.tags, ideas: d.ideas.map((i) => i[lang]),
   }
 }
