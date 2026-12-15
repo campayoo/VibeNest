@@ -4,6 +4,7 @@
  */
 export type FurnitureType =
   | 'bed' | 'single' | 'bunk' | 'desk' | 'chair' | 'sofa' | 'plant' | 'lamp' | 'rug' | 'suitcase' | 'whiteboard' | 'piggy' | 'wallmap' | 'shelf' | 'beanbag'
+  | 'lantern' | 'pouf' | 'lowtable' | 'surfboard' | 'skis' | 'bunting' | 'poster'
 
 export interface FurnitureSpec {
   /** Huella en planta [ancho x, fondo z] en metros. */
@@ -30,6 +31,15 @@ export const SPECS: Record<FurnitureType, FurnitureSpec> = {
   wallmap: { size: [1.6, 0.1], color: '#8b5e3c', flat: true },
   shelf: { size: [1, 0.5], color: '#a47551' },
   beanbag: { size: [0.5, 0.5], color: '#f59e0b' },
+  // Detalles de cada país (roomStyle.ts).
+  lantern: { size: [0.5, 0.5], color: '#c9a86a' },
+  pouf: { size: [0.5, 0.5], color: '#b3412f' },
+  lowtable: { size: [1, 0.5], color: '#6b4a33' },
+  surfboard: { size: [0.5, 0.5], color: '#38bdf8' },
+  skis: { size: [0.5, 0.5], color: '#ef4444' },
+  // Cuelgan de la pared del fondo: banderines con los colores del país y póster de la ciudad.
+  bunting: { size: [2.6, 0.1], color: '#ef4444', flat: true },
+  poster: { size: [0.7, 0.1], color: '#f0603c', flat: true },
 }
 
 export const FURNITURE_TYPES = Object.keys(SPECS) as FurnitureType[]

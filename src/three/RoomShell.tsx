@@ -5,7 +5,6 @@
 import { material } from './materials'
 import { DEFAULT_THEME, type RoomTheme } from './theme'
 
-
 const WALL_H = 2.6
 const WALL_T = 0.12
 
@@ -21,7 +20,7 @@ export default function RoomShell({ width = 6, depth = 6, theme = DEFAULT_THEME 
   return (
     <group>
       {/* Suelo */}
-      <mesh position={[0, -0.05, 0]} receiveShadow material={material('floor', theme.floor)}>
+      <mesh position={[0, -0.05, 0]} receiveShadow material={material(theme.floorKind ?? 'floor', theme.floor)}>
         <boxGeometry args={[width, 0.1, depth]} />
       </mesh>
       {/* Zócalo del bloque, visto desde la cámara */}

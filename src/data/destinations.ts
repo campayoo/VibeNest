@@ -257,6 +257,127 @@ const ROWS: Row[] = [
     ['Islas Phi Phi en lancha', 'Speedboat to Phi Phi'], ['Railay Beach y escalada', 'Railay Beach and climbing'], ['Bangla Road de noche', 'Bangla Road at night']]],
   ['sydney', 'Sídney', 'Australia', 'Australia', '🇦🇺', 'world', ['city', 'beach', 'nature'], 150, -33.87, 151.21, 'SYD', [10, 11, 12, 1, 2, 3, 4], [
     ['Paseo de Bondi a Coogee', 'Bondi to Coogee walk'], ['Ópera y Harbour Bridge', 'Opera House and Harbour Bridge'], ['Blue Mountains', 'Blue Mountains']]],
+  // ——— Más destinos (S17) ———
+  ['santiago', 'Santiago de Compostela', 'España', 'Spain', '🇪🇸', 'spain', ['culture', 'food', 'nature'], 60, 42.88, -8.54, 'SCQ', [5, 6, 7, 8, 9], [
+    ['Catedral y Plaza del Obradoiro al atardecer', 'Cathedral and Obradoiro square at sunset'], ['Pulpo y vino en la rúa do Franco', 'Octopus and wine on Rúa do Franco'], ['Última etapa del Camino a pie', 'Walk the last stage of the Camino']]],
+  ['cordoba', 'Córdoba', 'España', 'Spain', '🇪🇸', 'spain', ['culture', 'food'], 55, 37.88, -4.78, 'SVQ', [3, 4, 5, 10, 11], [
+    ['Mezquita-Catedral a primera hora', 'The Mezquita at opening time'], ['Patios floridos de San Basilio', 'Flower-filled patios of San Basilio'], ['Salmorejo y flamenquín en la Judería', 'Salmorejo and flamenquín in the old Jewish quarter']]],
+  ['toledo', 'Toledo', 'España', 'Spain', '🇪🇸', 'spain', ['culture', 'food'], 55, 39.86, -4.02, 'MAD', SPRING_AUTUMN, [
+    ['Mirador del Valle de noche', 'Mirador del Valle at night'], ['Catedral y sinagoga del Tránsito', 'Cathedral and Tránsito synagogue'], ['Tirolina sobre el Tajo', 'Zipline over the Tagus']]],
+  ['lanzarote', 'Lanzarote', 'España', 'Spain', '🇪🇸', 'spain', ['beach', 'nature', 'adventure'], 70, 28.96, -13.55, 'ACE', ALL, [
+    ['Parque Nacional de Timanfaya', 'Timanfaya National Park'], ['Jameos del Agua de César Manrique', 'Jameos del Agua by César Manrique'], ['Playa de Papagayo', 'Papagayo beach']]],
+  ['fuerteventura', 'Fuerteventura', 'España', 'Spain', '🇪🇸', 'spain', ['beach', 'adventure', 'nature'], 65, 28.45, -13.86, 'FUE', ALL, [
+    ['Dunas de Corralejo', 'Corralejo dunes'], ['Clase de surf o kitesurf', 'Surf or kitesurf lesson'], ['Excursión a la isla de Lobos', 'Boat trip to Lobos island']]],
+  ['formentera', 'Formentera', 'España', 'Spain', '🇪🇸', 'spain', ['beach', 'nature'], 100, 38.7, 1.45, 'IBZ', SUMMER, [
+    ['Playa de Ses Illetes', 'Ses Illetes beach'], ['Faro de La Mola en bici', 'Cycle to La Mola lighthouse'], ['Atardecer en Cala Saona', 'Sunset at Cala Saona']]],
+  ['sierranevada', 'Sierra Nevada', 'España', 'Spain', '🇪🇸', 'spain', ['snow', 'adventure', 'nature'], 80, 37.09, -3.39, 'GRX', [12, 1, 2, 3, 4], [
+    ['Esquí con vistas al mar', 'Skiing with sea views'], ['Après-ski en Pradollano', 'Après-ski in Pradollano'], ['Bajada a Granada a ver la Alhambra', 'Head down to Granada for the Alhambra']]],
+  ['warsaw', 'Varsovia', 'Polonia', 'Poland', '🇵🇱', 'europe', ['city', 'culture', 'party'], 50, 52.23, 21.01, 'WAW', SPRING_AUTUMN, [
+    ['Casco antiguo y Castillo Real', 'Old Town and Royal Castle'], ['Museo del Alzamiento', 'Warsaw Uprising Museum'], ['Copas en la calle Nowy Świat', 'Drinks along Nowy Świat']]],
+  ['gdansk', 'Gdansk', 'Polonia', 'Poland', '🇵🇱', 'europe', ['city', 'beach', 'culture'], 50, 54.35, 18.65, 'GDN', SUMMER, [
+    ['Calle Larga y grúa medieval', 'Long Street and the medieval crane'], ['Playa de Sopot y su muelle', 'Sopot beach and pier'], ['Museo de la Segunda Guerra Mundial', 'Museum of the Second World War']]],
+  ['vilnius', 'Vilna', 'Lituania', 'Lithuania', '🇱🇹', 'europe', ['culture', 'city', 'party'], 50, 54.69, 25.28, 'VNO', SPRING_AUTUMN, [
+    ['República de Užupis', 'The Republic of Užupis'], ['Castillo de Trakai en el lago', 'Trakai castle on the lake'], ['Vistas desde la colina de las Tres Cruces', 'View from the Hill of Three Crosses']]],
+  ['brasov', 'Transilvania (Brașov)', 'Rumanía', 'Romania', '🇷🇴', 'europe', ['culture', 'nature', 'adventure'], 45, 45.66, 25.61, 'OTP', WARM, [
+    ['Castillo de Bran', 'Bran castle'], ['Plaza del Consejo y la Iglesia Negra', 'Council Square and the Black Church'], ['Senderismo en los Cárpatos', 'Hiking in the Carpathians']]],
+  ['belgrade', 'Belgrado', 'Serbia', 'Serbia', '🇷🇸', 'europe', ['party', 'city', 'food'], 45, 44.79, 20.45, 'BEG', WARM, [
+    ['Fortaleza de Kalemegdan al atardecer', 'Kalemegdan fortress at sunset'], ['Fiesta en las splavovi del río', 'Party on the river splavovi'], ['Barrio bohemio de Skadarlija', 'Bohemian Skadarlija quarter']]],
+  ['sarajevo', 'Sarajevo y Mostar', 'Bosnia y Herzegovina', 'Bosnia and Herzegovina', '🇧🇦', 'europe', ['culture', 'food', 'nature'], 40, 43.86, 18.41, 'SJJ', SPRING_AUTUMN, [
+    ['Puente Viejo de Mostar', 'Old Bridge of Mostar'], ['Bazar de Baščaršija y café bosnio', 'Baščaršija bazaar and Bosnian coffee'], ['Cascadas de Kravice', 'Kravice waterfalls']]],
+  ['ohrid', 'Ohrid', 'Macedonia del Norte', 'North Macedonia', '🇲🇰', 'europe', ['nature', 'culture', 'beach'], 40, 41.11, 20.8, 'OHD', SUMMER, [
+    ['Iglesia de San Juan Kaneo sobre el lago', 'Church of St John at Kaneo above the lake'], ['Barco al monasterio de San Naum', 'Boat to St Naum monastery'], ['Baño en el lago de Ohrid', 'Swim in Lake Ohrid']]],
+  ['bratislava', 'Bratislava', 'Eslovaquia', 'Slovakia', '🇸🇰', 'europe', ['city', 'culture'], 50, 48.15, 17.11, 'BTS', SPRING_AUTUMN, [
+    ['Castillo y casco antiguo', 'Castle and old town'], ['Ruinas del castillo de Devín', 'Devín castle ruins'], ['Cerveza en un bar del Danubio', 'Beer by the Danube']]],
+  ['luxembourg', 'Luxemburgo', 'Luxemburgo', 'Luxembourg', '🇱🇺', 'europe', ['city', 'culture', 'nature'], 100, 49.61, 6.13, 'LUX', SPRING_AUTUMN, [
+    ['Casamatas del Bock', 'Bock casemates'], ['Barrio del Grund junto al río', 'The Grund by the river'], ['Castillo de Vianden', 'Vianden castle']]],
+  ['cyprus', 'Chipre (Pafos)', 'Chipre', 'Cyprus', '🇨🇾', 'europe', ['beach', 'culture', 'nature'], 70, 34.77, 32.42, 'PFO', WARM, [
+    ['Roca de Afrodita', 'Aphrodite\'s Rock'], ['Mosaicos de Pafos', 'Paphos mosaics'], ['Laguna Azul de Akamas', 'Akamas Blue Lagoon']]],
+  ['tbilisi', 'Tiflis', 'Georgia', 'Georgia', '🇬🇪', 'europe', ['culture', 'food', 'adventure'], 40, 41.72, 44.79, 'TBS', SPRING_AUTUMN, [
+    ['Baños de azufre de Abanotubani', 'Abanotubani sulphur baths'], ['Khachapuri y vino georgiano', 'Khachapuri and Georgian wine'], ['Excursión a Kazbegi', 'Day trip to Kazbegi']]],
+  ['salzburg', 'Salzburgo', 'Austria', 'Austria', '🇦🇹', 'europe', ['culture', 'nature'], 95, 47.81, 13.05, 'SZG', SPRING_AUTUMN, [
+    ['Fortaleza de Hohensalzburg', 'Hohensalzburg fortress'], ['Casa natal de Mozart', 'Mozart\'s birthplace'], ['Lagos de Hallstatt', 'Hallstatt lakes']]],
+  ['innsbruck', 'Innsbruck', 'Austria', 'Austria', '🇦🇹', 'europe', ['snow', 'nature', 'adventure'], 110, 47.27, 11.39, 'INN', [12, 1, 2, 3, 7, 8], [
+    ['Funicular al Nordkette', 'Funicular up the Nordkette'], ['Esquí en el Tirol', 'Skiing in Tyrol'], ['Tejadillo de Oro y casco antiguo', 'Golden Roof and old town']]],
+  ['lucerne', 'Lucerna', 'Suiza', 'Switzerland', '🇨🇭', 'europe', ['nature', 'culture'], 150, 47.05, 8.31, 'ZRH', [5, 6, 7, 8, 9], [
+    ['Puente de la Capilla', 'Chapel Bridge'], ['Subida al monte Pilatus', 'Ride up Mount Pilatus'], ['Barco por el lago de los Cuatro Cantones', 'Boat on Lake Lucerne']]],
+  ['verona', 'Verona y lago de Garda', 'Italia', 'Italy', '🇮🇹', 'europe', ['culture', 'nature', 'food'], 85, 45.44, 10.99, 'VRN', WARM, [
+    ['Arena de Verona', 'Verona Arena'], ['Balcón de Julieta', 'Juliet\'s balcony'], ['Sirmione en el lago de Garda', 'Sirmione on Lake Garda']]],
+  ['strasbourg', 'Estrasburgo', 'Francia', 'France', '🇫🇷', 'europe', ['culture', 'food', 'city'], 85, 48.58, 7.75, 'SXB', [4, 5, 6, 9, 10, 12], [
+    ['La Petite France en barco', 'La Petite France by boat'], ['Mercadillo de Navidad', 'Christmas market'], ['Ruta del vino de Alsacia', 'Alsace wine route']]],
+  ['corsica', 'Córcega', 'Francia', 'France', '🇫🇷', 'europe', ['beach', 'nature', 'adventure'], 95, 41.92, 8.74, 'AJA', SUMMER, [
+    ['Calanques de Piana', 'Calanques de Piana'], ['Bonifacio sobre los acantilados', 'Bonifacio on the cliffs'], ['Playa de Palombaggia', 'Palombaggia beach']]],
+  ['highlands', 'Highlands (Inverness)', 'Reino Unido', 'United Kingdom', '🇬🇧', 'europe', ['nature', 'adventure', 'culture'], 110, 57.48, -4.22, 'INV', [5, 6, 7, 8, 9], [
+    ['Lago Ness y castillo de Urquhart', 'Loch Ness and Urquhart castle'], ['Isla de Skye', 'Isle of Skye'], ['Cata de whisky en una destilería', 'Whisky tasting at a distillery']]],
+  ['helsinki', 'Helsinki', 'Finlandia', 'Finland', '🇫🇮', 'europe', ['city', 'nature', 'culture'], 100, 60.17, 24.94, 'HEL', [5, 6, 7, 8], [
+    ['Fortaleza de Suomenlinna en ferry', 'Ferry to Suomenlinna fortress'], ['Sauna pública Löyly', 'Löyly public sauna'], ['Mercado del puerto', 'Market Square by the harbour']]],
+  ['oslo', 'Oslo', 'Noruega', 'Norway', '🇳🇴', 'europe', ['city', 'nature', 'culture'], 140, 59.91, 10.75, 'OSL', [5, 6, 7, 8, 9], [
+    ['Ópera de Oslo por el tejado', 'Walk on the Oslo Opera roof'], ['Parque Vigeland', 'Vigeland park'], ['Fiordo de Oslo en barco', 'Oslo fjord by boat']]],
+  ['toronto', 'Toronto', 'Canadá', 'Canada', '🇨🇦', 'world', ['city', 'nature', 'food'], 140, 43.65, -79.38, 'YYZ', [5, 6, 7, 8, 9, 10], [
+    ['Cataratas del Niágara', 'Niagara Falls'], ['CN Tower al atardecer', 'CN Tower at sunset'], ['Kensington Market', 'Kensington Market']]],
+  ['vancouver', 'Vancouver', 'Canadá', 'Canada', '🇨🇦', 'world', ['nature', 'city', 'adventure'], 140, 49.28, -123.12, 'YVR', [5, 6, 7, 8, 9], [
+    ['Stanley Park en bici', 'Stanley Park by bike'], ['Puente colgante de Capilano', 'Capilano suspension bridge'], ['Whistler en un día', 'Day trip to Whistler']]],
+  ['montreal', 'Montreal', 'Canadá', 'Canada', '🇨🇦', 'world', ['city', 'culture', 'food'], 120, 45.5, -73.57, 'YUL', [6, 7, 8, 9, 12], [
+    ['Viejo Montreal', 'Old Montreal'], ['Bagels y smoked meat', 'Bagels and smoked meat'], ['Mont Royal al atardecer', 'Mount Royal at sunset']]],
+  ['hawaii', 'Hawái (Honolulu)', 'Estados Unidos', 'United States', '🇺🇸', 'world', ['beach', 'nature', 'adventure'], 180, 21.31, -157.86, 'HNL', ALL, [
+    ['Subida al Diamond Head', 'Hike Diamond Head'], ['Snorkel en Hanauma Bay', 'Snorkel at Hanauma Bay'], ['Surf en Waikiki', 'Surf at Waikiki']]],
+  ['melbourne', 'Melbourne', 'Australia', 'Australia', '🇦🇺', 'world', ['city', 'food', 'culture'], 140, -37.81, 144.96, 'MEL', [10, 11, 12, 1, 2, 3], [
+    ['Callejones de grafitis y café', 'Graffiti laneways and coffee'], ['Great Ocean Road', 'Great Ocean Road'], ['Pingüinos de Phillip Island', 'Phillip Island penguins']]],
+  ['queenstown', 'Queenstown', 'Nueva Zelanda', 'New Zealand', '🇳🇿', 'world', ['adventure', 'nature', 'snow'], 150, -45.03, 168.66, 'ZQN', ALL, [
+    ['Milford Sound', 'Milford Sound'], ['Puenting en el Kawarau', 'Bungee at Kawarau bridge'], ['Góndola y luge en Skyline', 'Skyline gondola and luge']]],
+  ['jaipur', 'Rajastán (Jaipur)', 'India', 'India', '🇮🇳', 'world', ['culture', 'food', 'adventure'], 35, 26.91, 75.79, 'JAI', [10, 11, 12, 1, 2, 3], [
+    ['Fuerte de Amber', 'Amber Fort'], ['Taj Mahal en Agra', 'The Taj Mahal in Agra'], ['Mercados del Palacio de los Vientos', 'Markets by the Palace of Winds']]],
+  ['goa', 'Goa', 'India', 'India', '🇮🇳', 'world', ['beach', 'party', 'food'], 35, 15.38, 73.83, 'GOI', [11, 12, 1, 2, 3], [
+    ['Playa de Palolem', 'Palolem beach'], ['Mercado nocturno de Arpora', 'Arpora night market'], ['Iglesias de Old Goa', 'Churches of Old Goa']]],
+  ['srilanka', 'Sri Lanka', 'Sri Lanka', 'Sri Lanka', '🇱🇰', 'world', ['nature', 'beach', 'culture'], 40, 7.29, 80.63, 'CMB', [12, 1, 2, 3, 4], [
+    ['Tren de Kandy a Ella', 'Train from Kandy to Ella'], ['Roca de Sigiriya', 'Sigiriya rock'], ['Ballenas en Mirissa', 'Whales at Mirissa']]],
+  ['maldives', 'Maldivas', 'Maldivas', 'Maldives', '🇲🇻', 'world', ['beach', 'nature'], 180, 4.18, 73.51, 'MLE', [12, 1, 2, 3, 4], [
+    ['Snorkel con mantas', 'Snorkel with manta rays'], ['Cena en un banco de arena', 'Dinner on a sandbank'], ['Isla local en lugar de resort', 'Stay on a local island to save']]],
+  ['palawan', 'Palawan (El Nido)', 'Filipinas', 'Philippines', '🇵🇭', 'world', ['beach', 'adventure', 'nature'], 50, 11.2, 119.4, 'PPS', [12, 1, 2, 3, 4, 5], [
+    ['Island hopping por las lagunas', 'Island hopping through the lagoons'], ['Kayak en Big Lagoon', 'Kayak in Big Lagoon'], ['Atardecer en Las Cabanas', 'Sunset at Las Cabanas']]],
+  ['singapore', 'Singapur', 'Singapur', 'Singapore', '🇸🇬', 'world', ['city', 'food'], 120, 1.35, 103.82, 'SIN', ALL, [
+    ['Gardens by the Bay de noche', 'Gardens by the Bay at night'], ['Hawker centres para comer', 'Eat at the hawker centres'], ['Marina Bay Sands desde fuera', 'Marina Bay Sands from the waterfront']]],
+  ['hongkong', 'Hong Kong', 'Hong Kong', 'Hong Kong', '🇭🇰', 'world', ['city', 'food', 'nature'], 120, 22.32, 114.17, 'HKG', [10, 11, 12, 1, 2, 3], [
+    ['Victoria Peak al atardecer', 'Victoria Peak at sunset'], ['Dim sum en un salón de té', 'Dim sum at a teahouse'], ['Ruta del Dragon\'s Back', 'Dragon\'s Back trail']]],
+  ['shanghai', 'Shanghái', 'China', 'China', '🇨🇳', 'world', ['city', 'culture', 'food'], 80, 31.23, 121.47, 'PVG', [3, 4, 5, 9, 10, 11], [
+    ['El Bund de noche', 'The Bund at night'], ['Jardín Yuyuan', 'Yuyuan Garden'], ['Pueblo de agua de Zhujiajiao', 'Zhujiajiao water town']]],
+  ['beijing', 'Pekín', 'China', 'China', '🇨🇳', 'world', ['culture', 'food', 'city'], 80, 39.9, 116.4, 'PEK', [4, 5, 9, 10], [
+    ['Gran Muralla en Mutianyu', 'Great Wall at Mutianyu'], ['Ciudad Prohibida', 'Forbidden City'], ['Pato laqueado en un hutong', 'Peking duck in a hutong']]],
+  ['taipei', 'Taipéi', 'Taiwán', 'Taiwan', '🇹🇼', 'world', ['food', 'city', 'nature'], 70, 25.03, 121.56, 'TPE', [3, 4, 5, 10, 11, 12], [
+    ['Mercado nocturno de Shilin', 'Shilin night market'], ['Subida a Elephant Mountain', 'Climb Elephant Mountain'], ['Jiufen y sus farolillos', 'Jiufen and its lanterns']]],
+  ['kualalumpur', 'Kuala Lumpur', 'Malasia', 'Malaysia', '🇲🇾', 'world', ['city', 'food', 'culture'], 50, 3.14, 101.69, 'KUL', ALL, [
+    ['Torres Petronas y skybridge', 'Petronas Towers skybridge'], ['Cuevas de Batu', 'Batu Caves'], ['Jalan Alor de noche', 'Jalan Alor at night']]],
+  ['siemreap', 'Angkor (Siem Reap)', 'Camboya', 'Cambodia', '🇰🇭', 'world', ['culture', 'adventure'], 35, 13.36, 103.86, 'SAI', [11, 12, 1, 2, 3], [
+    ['Amanecer en Angkor Wat', 'Sunrise at Angkor Wat'], ['Ta Prohm entre raíces', 'Ta Prohm among the roots'], ['Pub Street de noche', 'Pub Street at night']]],
+  ['kathmandu', 'Nepal (Katmandú)', 'Nepal', 'Nepal', '🇳🇵', 'world', ['adventure', 'nature', 'culture'], 30, 27.72, 85.32, 'KTM', [3, 4, 5, 10, 11], [
+    ['Plaza Durbar de Bhaktapur', 'Bhaktapur Durbar Square'], ['Trekking corto en Annapurna', 'Short Annapurna trek'], ['Estupa de Boudhanath al anochecer', 'Boudhanath stupa at dusk']]],
+  ['zanzibar', 'Zanzíbar', 'Tanzania', 'Tanzania', '🇹🇿', 'world', ['beach', 'culture', 'nature'], 60, -6.16, 39.19, 'ZNZ', [6, 7, 8, 9, 12, 1, 2], [
+    ['Stone Town y su mercado', 'Stone Town and its market'], ['Playa de Nungwi', 'Nungwi beach'], ['Ruta de las especias', 'Spice tour']]],
+  ['kenya', 'Kenia (safari)', 'Kenia', 'Kenya', '🇰🇪', 'world', ['nature', 'adventure'], 120, -1.29, 36.82, 'NBO', [7, 8, 9, 10, 1, 2], [
+    ['Safari en el Masai Mara', 'Safari in the Masai Mara'], ['Centro de jirafas de Nairobi', 'Nairobi Giraffe Centre'], ['Lago Naivasha en barca', 'Boat on Lake Naivasha']]],
+  ['tunisia', 'Túnez', 'Túnez', 'Tunisia', '🇹🇳', 'world', ['beach', 'culture', 'food'], 40, 36.8, 10.18, 'TUN', WARM, [
+    ['Sidi Bou Said blanco y azul', 'Blue-and-white Sidi Bou Said'], ['Ruinas de Cartago', 'Ruins of Carthage'], ['Medina de Túnez', 'Medina of Tunis']]],
+  ['capeverde', 'Cabo Verde', 'Cabo Verde', 'Cape Verde', '🇨🇻', 'world', ['beach', 'nature', 'party'], 60, 16.74, -22.94, 'SID', [11, 12, 1, 2, 3, 4, 5, 6], [
+    ['Playa de Santa María', 'Santa Maria beach'], ['Salinas de Pedra de Lume', 'Pedra de Lume salt lake'], ['Música en directo con morna', 'Live morna music']]],
+  ['chile', 'Santiago de Chile', 'Chile', 'Chile', '🇨🇱', 'world', ['city', 'nature', 'food'], 70, -33.45, -70.67, 'SCL', [10, 11, 12, 1, 2, 3], [
+    ['Cerro San Cristóbal', 'San Cristóbal hill'], ['Valparaíso y sus colores', 'Colourful Valparaíso'], ['Cata en el valle del Maipo', 'Wine tasting in the Maipo valley']]],
+  ['patagonia', 'Patagonia (El Calafate)', 'Argentina', 'Argentina', '🇦🇷', 'world', ['nature', 'adventure'], 90, -50.34, -72.26, 'FTE', [11, 12, 1, 2, 3], [
+    ['Glaciar Perito Moreno', 'Perito Moreno glacier'], ['Trekking en El Chaltén', 'Trekking in El Chaltén'], ['Navegación entre icebergs', 'Boat among icebergs']]],
+  ['montevideo', 'Montevideo y Punta del Este', 'Uruguay', 'Uruguay', '🇺🇾', 'world', ['beach', 'city', 'food'], 70, -34.9, -56.16, 'MVD', [12, 1, 2, 3], [
+    ['Asado en el Mercado del Puerto', 'Asado at Mercado del Puerto'], ['Rambla al atardecer', 'The Rambla at sunset'], ['Colonia del Sacramento', 'Colonia del Sacramento']]],
+  ['galapagos', 'Galápagos', 'Ecuador', 'Ecuador', '🇪🇨', 'world', ['nature', 'adventure', 'beach'], 150, -0.74, -90.31, 'GPS', ALL, [
+    ['Snorkel con lobos marinos', 'Snorkel with sea lions'], ['Tortugas gigantes en Santa Cruz', 'Giant tortoises on Santa Cruz'], ['Playa Tortuga Bay', 'Tortuga Bay beach']]],
+  ['uyuni', 'Salar de Uyuni', 'Bolivia', 'Bolivia', '🇧🇴', 'world', ['adventure', 'nature'], 45, -20.46, -66.83, 'UYU', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [
+    ['Efecto espejo en el salar', 'Mirror effect on the salt flat'], ['Lagunas de colores', 'Coloured lagoons'], ['Cementerio de trenes', 'Train cemetery']]],
+  ['panama', 'Panamá', 'Panamá', 'Panama', '🇵🇦', 'world', ['beach', 'city', 'nature'], 70, 8.98, -79.52, 'PTY', [12, 1, 2, 3, 4], [
+    ['Canal de Panamá en Miraflores', 'Panama Canal at Miraflores'], ['Islas de San Blas', 'San Blas islands'], ['Casco Viejo de noche', 'Casco Viejo at night']]],
+  ['guatemala', 'Guatemala (Antigua)', 'Guatemala', 'Guatemala', '🇬🇹', 'world', ['culture', 'nature', 'adventure'], 40, 14.56, -90.73, 'GUA', [11, 12, 1, 2, 3, 4], [
+    ['Volcán Acatenango al amanecer', 'Acatenango volcano at sunrise'], ['Lago de Atitlán', 'Lake Atitlán'], ['Calles de colores de Antigua', 'Colourful streets of Antigua']]],
+  ['oman', 'Omán (Mascate)', 'Omán', 'Oman', '🇴🇲', 'world', ['nature', 'culture', 'adventure'], 90, 23.59, 58.41, 'MCT', [11, 12, 1, 2, 3], [
+    ['Wadi Shab y su cueva', 'Wadi Shab and its cave'], ['Noche en el desierto de Wahiba', 'A night in the Wahiba desert'], ['Gran Mezquita del Sultán Qaboos', 'Sultan Qaboos Grand Mosque']]],
+  ['samarkand', 'Samarcanda', 'Uzbekistán', 'Uzbekistan', '🇺🇿', 'world', ['culture', 'food'], 40, 39.65, 66.96, 'SKD', [4, 5, 9, 10], [
+    ['Plaza del Registán', 'The Registan'], ['Necrópolis de Shah-i-Zinda', 'Shah-i-Zinda necropolis'], ['Plov en el bazar Siab', 'Plov at Siab bazaar']]],
+  ['hokkaido', 'Hokkaido (Sapporo)', 'Japón', 'Japan', '🇯🇵', 'world', ['snow', 'food', 'nature'], 110, 43.06, 141.35, 'CTS', [12, 1, 2, 7, 8], [
+    ['Esquí en Niseko', 'Skiing in Niseko'], ['Festival de la nieve de Sapporo', 'Sapporo snow festival'], ['Ramen de miso en Ramen Yokocho', 'Miso ramen in Ramen Yokocho']]],
 ]
 
 export const DESTINATIONS: Destination[] = ROWS.map(

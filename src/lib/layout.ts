@@ -66,6 +66,13 @@ export function addItem(layout: Item[], type: FurnitureType, id = stableId(layou
   return [...layout, { ...base, x: 0, z: 0 }] // sala llena: lo deja en el centro
 }
 
+/** Añade un mueble en la posición pedida si cabe sin chocar; si no, devuelve null. */
+export function placeAt(layout: Item[], type: FurnitureType, x: number, z: number, rot = 0): Item[] | null {
+  const [sx, sz] = snap(type, rot, x, z)
+  const item = { id: stableId(layout, type), type, x: sx, z: sz, rot, color: SPECS[type].color }
+  return collides(layout, item) ? null : [...layout, item]
+}
+
 /** Crea una distribución a partir de una lista compacta [tipo, x, z, giro]. */
 export function fromSpec(spec: Array<[FurnitureType, number, number, number?]>): Item[] {
   return spec.reduce<Item[]>((out, [type, x, z, rot = 0]) => {

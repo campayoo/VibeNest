@@ -8,15 +8,16 @@ import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import type { Item } from '../../lib/layout'
 import { reflectTrip } from '../../lib/reflection'
+import { ROOM_STYLES, STYLE_IDS, styleFor, styleShell } from '../../lib/roomStyle'
 import type { Profile, Trip, TripMode } from '../../lib/rooms'
 import type { RoomAction } from '../../three/furniture/specs'
-import { THEMES } from '../../three/theme'
 import ScenePanel from '../ScenePanel'
 import BedsPanel from '../trip/BedsPanel'
 import { Button, GlassCard } from '../ui'
 
 const FURNITURE_EMOJI: Partial<Record<Item['type'], string>> = {
   plant: '🪴', lamp: '💡', rug: '🟫', sofa: '🛋️', beanbag: '🫘', shelf: '📚', desk: '🖥️', chair: '🪑',
+  lantern: '🏮', pouf: '🟤', lowtable: '🍵', surfboard: '🏄', skis: '🎿',
 }
 
 interface Props {
@@ -43,9 +44,11 @@ export default function HomeSection({ trip, mode, members, decor, onDecor, board
   /** Las camas llevan a «quién duerme dónde», justo debajo; el resto, a su sección. */
   const act = (a: RoomAction) => (a === 'sleep' ? bedsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : onAction(a))
 
-  const base = useMemo(() => reflectTrip(trip, mode), [trip, mode])
+  const countryStyle = styleFor(trip.destination)
+  const style = decor?.style ?? countryStyle
+  const base = useMemo(() => reflectTrip(trip, mode, style), [trip, mode, style])
   const layout = useMemo(() => applyDecor(base, decor), [base, decor])
-  const shell = decorTheme(THEMES[mode], decor)
+  const shell = decorTheme(styleShell(style, mode), decor)
   const item = layout.find((i) => i.id === selected)
   const d = decor ?? {}
 
@@ -80,8 +83,13 @@ export default function HomeSection({ trip, mode, members, decor, onDecor, board
   return (
     <>
       <div className="relative">
-        <ScenePanel interactive mode={mode} travelers={trip.travelers} onAction={act} board={board}
+        <ScenePanel interactive mode={mode} travelers={trip.travelers} onAction={act} board={board} place={trip.destination}
           layout={layout} shell={shell} edit={edit} className="aspect-square w-full sm:aspect-[16/9]" />
+        {!editing && (
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-slate-950/70 px-3 py-1 text-xs text-white backdrop-blur">
+            {ROOM_STYLES[style].icon} {t(`style_${style}`)}{trip.destination && style === countryStyle ? ` · ${trip.destination.flag}` : ''}
+          </span>
+        )}
         <div className="absolute right-3 bottom-3 flex gap-2">
           <Button variant={editing ? 'primary' : 'ghost'} className="py-1.5 text-sm" onClick={() => { setEditing(!editing); setSelected(null) }}>
             {editing ? <><Check className="h-4 w-4" /> {t('done')}</> : <><Paintbrush className="h-4 w-4" /> {t('decorate')}</>}
@@ -115,6 +123,20 @@ export default function HomeSection({ trip, mode, members, decor, onDecor, board
           ) : (
             <p className="text-sm text-ink-3">{t('selectHint')}</p>
           )}
+          <div>
+            <p className="mb-1.5 text-xs font-medium tracking-wide text-ink-3 uppercase">{t('roomStyle')}</p>
+            <div className="flex flex-wrap gap-2">
+              {STYLE_IDS.map((id) => (
+                <button key={id} type="button" aria-pressed={style === id}
+                  onClick={() => onDecor({ ...d, style: id === countryStyle ? undefined : id })}
+                  className={cx('flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm ring-1 transition',
+                    style === id ? 'bg-accent/10 font-medium text-accent ring-accent/40' : 'bg-ink/5 text-ink-2 ring-ink/10 hover:bg-ink/10')}>
+                  <span>{ROOM_STYLES[id].icon}</span> {t(`style_${id}`)}
+                  {id === countryStyle && trip.destination && <span className="text-ink-4">· {trip.destination.flag}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <p className="mb-1.5 text-xs font-medium tracking-wide text-ink-3 uppercase">{t('addFurniture')}</p>
             <div className="flex flex-wrap gap-2">

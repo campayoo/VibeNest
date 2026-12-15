@@ -3,13 +3,15 @@ import { Hand } from 'lucide-react'
 import { ROOM_D, ROOM_W, type Item } from '../lib/layout'
 import { useI18n } from '../lib/i18n'
 import { reflectTrip } from '../lib/reflection'
+import { pennants, styleFor, styleShell, type RoomStyleId } from '../lib/roomStyle'
+import type { Destination } from '../data/destinations'
 import type { TripMode } from '../lib/rooms'
 import Furniture, { type EditEvents } from '../three/Furniture'
 import type { RoomAction } from '../three/furniture/specs'
 import { RoomDataContext } from '../three/RoomData'
 import RoomShell from '../three/RoomShell'
 import Stage from '../three/Stage'
-import { THEMES, type RoomTheme } from '../three/theme'
+import type { RoomTheme } from '../three/theme'
 
 export interface RoomPreviewProps {
   mode?: TripMode
@@ -26,19 +28,25 @@ export interface RoomPreviewProps {
   shell?: RoomTheme
   /** Modo decorar. */
   edit?: EditEvents
+  /** Destino: pone su ciudad en el póster y su bandera en los banderines. */
+  place?: Pick<Destination, 'city' | 'flag' | 'tags'>
+  /** Estilo de la habitación (sin él, el del país del destino). */
+  style?: RoomStyleId
 }
 
 /** Habitación 3D generada a partir del viaje (cargada en un chunk aparte por ScenePanel). */
-export default function RoomPreview({ mode = 'mid', travelers = 4, interactive = false, onAction, board, layout: decorated, shell, edit }: RoomPreviewProps) {
+export default function RoomPreview({ mode = 'mid', travelers = 4, interactive = false, onAction, board, layout: decorated, shell, edit, place, style }: RoomPreviewProps) {
   const { t } = useI18n()
-  const generated = useMemo(() => reflectTrip({ travelers }, mode), [travelers, mode])
+  const roomStyle = style ?? styleFor(place)
+  const generated = useMemo(() => (decorated ? [] : reflectTrip({ travelers, destination: place }, mode, roomStyle)), [decorated, travelers, place, mode, roomStyle])
   const layout = decorated ?? generated
+  const data = useMemo(() => ({ board, boardTitle: t('board'), boardEmpty: t('boardEmpty'), city: place?.city, pennants: pennants(place?.flag) }), [board, t, place])
   const [hover, setHover] = useState<RoomAction | null>(null)
   return (
     <div className="relative h-full w-full">
       <Stage fit={Math.max(ROOM_W, ROOM_D) + (interactive ? -0.5 : 0.4)} autoRotate={!interactive}>
-        <RoomShell width={ROOM_W} depth={ROOM_D} theme={shell ?? THEMES[mode]} />
-        <RoomDataContext.Provider value={board ? { board, boardTitle: t('board'), boardEmpty: t('boardEmpty') } : null}>
+        <RoomShell width={ROOM_W} depth={ROOM_D} theme={shell ?? styleShell(roomStyle, mode)} />
+        <RoomDataContext.Provider value={data}>
           <Furniture layout={layout} onAction={onAction} onHover={onAction ? setHover : undefined} edit={edit} />
         </RoomDataContext.Provider>
       </Stage>

@@ -4,9 +4,12 @@
  * las mallas: menos memoria en GPU y menos cambios de estado al renderizar.
  */
 import { MeshStandardMaterial, type Texture } from 'three'
-import { softGrain, woodPlanks } from './textures'
+import { concrete, floorTiles, softGrain, tatami, woodPlanks } from './textures'
 
-export type MaterialKind = 'wood' | 'floor' | 'fabric' | 'plaster' | 'metal' | 'ceramic' | 'leaf' | 'plastic' | 'glass'
+export type MaterialKind = 'wood' | 'floor' | 'tiles' | 'tatami' | 'concrete' | 'fabric' | 'plaster' | 'metal' | 'ceramic' | 'leaf' | 'plastic' | 'glass'
+
+/** Acabados de suelo posibles (cada estilo de país usa uno). */
+export type FloorKind = Extract<MaterialKind, 'floor' | 'tiles' | 'tatami' | 'concrete'>
 
 interface Preset {
   roughness: number
@@ -21,6 +24,9 @@ interface Preset {
 const PRESETS: Record<MaterialKind, Preset> = {
   wood: { roughness: 0.55, metalness: 0, map: woodPlanks, repeat: 0.5 },
   floor: { roughness: 0.45, metalness: 0, map: woodPlanks, repeat: 1.2 },
+  tiles: { roughness: 0.35, metalness: 0, map: floorTiles, repeat: 1.5 },
+  tatami: { roughness: 0.85, metalness: 0, map: tatami, repeat: 1.5 },
+  concrete: { roughness: 0.6, metalness: 0, map: concrete, repeat: 1.5 },
   fabric: { roughness: 0.95, metalness: 0, map: softGrain, repeat: 2 },
   plaster: { roughness: 0.9, metalness: 0, map: softGrain, repeat: 3 },
   metal: { roughness: 0.3, metalness: 0.85 },

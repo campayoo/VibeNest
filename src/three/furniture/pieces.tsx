@@ -3,7 +3,7 @@
  * Cada pieza acepta un `color` principal para personalizarla desde el estudio.
  */
 import { useEffect, useMemo } from 'react'
-import type { CanvasTexture } from 'three'
+import { DoubleSide, type CanvasTexture } from 'three'
 import { landTexture, toTexture } from '../globe/landTexture'
 import { useRoomData, type RoomData } from '../RoomData'
 import { Block, Cyl, Legs, Soft } from './parts'
@@ -150,10 +150,10 @@ export function Sofa({ color = '#6b7c93' }: PieceProps) {
 /** Pizarra blanca con caballete: abrirá el itinerario del viaje. */
 export function Whiteboard({ color = '#f8fafc' }: PieceProps) {
   const data = useRoomData()
-  const key = data ? [data.boardTitle, data.boardEmpty, ...data.board].join('\n') : ''
+  const key = data?.board ? [data.boardTitle, data.boardEmpty, ...data.board].join('\n') : ''
   // La textura solo se rehace cuando cambia el texto de la pizarra.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const writing = useMemo(() => (data ? boardTexture(data) : null), [key])
+  const writing = useMemo(() => (data?.board ? boardTexture({ ...data, board: data.board }) : null), [key])
   useEffect(() => () => writing?.dispose(), [writing])
   return (
     <group>
@@ -178,7 +178,7 @@ export function Whiteboard({ color = '#f8fafc' }: PieceProps) {
 }
 
 /** Escribe los planes en la pizarra como si fuera a rotulador (colores alternos, máx. 6 líneas). */
-function boardTexture({ boardTitle, board, boardEmpty }: RoomData): CanvasTexture {
+function boardTexture({ boardTitle, board, boardEmpty }: RoomData & { board: string[] }): CanvasTexture {
   const W = 580
   const H = 380
   const canvas = document.createElement('canvas')
@@ -292,4 +292,158 @@ export function Beanbag({ color = '#f59e0b' }: PieceProps) {
       </mesh>
     </group>
   )
+}
+
+/* ——— Detalles de cada país (los elige roomStyle.ts) ——— */
+
+/** Farol de suelo con luz cálida: de latón calado (Marruecos) o de papel (Japón), según el color del marco. */
+export function Lantern({ color = '#c9a86a' }: PieceProps) {
+  return (
+    <group>
+      <Cyl r={0.16} rBottom={0.2} h={0.06} position={[0, 0.03, 0]} kind="metal" color={color} />
+      <mesh position={[0, 0.34, 0]} castShadow>
+        <cylinderGeometry args={[0.15, 0.17, 0.5, 6]} />
+        <meshStandardMaterial color="#ffe2b0" emissive="#ffb347" emissiveIntensity={0.9} roughness={0.6} />
+      </mesh>
+      {[0.1, 0.34, 0.58].map((y) => (
+        <Cyl key={y} r={0.175} h={0.025} position={[0, y, 0]} kind="metal" color={color} segments={6} />
+      ))}
+      <Cyl r={0.04} rBottom={0.17} h={0.14} position={[0, 0.66, 0]} kind="metal" color={color} segments={6} />
+      <pointLight position={[0, 0.34, 0]} color="#ffb860" intensity={0.6} distance={2.2} decay={2} />
+    </group>
+  )
+}
+
+/** Puf de cuero o cojín de suelo (zabuton, pouf marroquí). */
+export function Pouf({ color = '#b3412f' }: PieceProps) {
+  return (
+    <group>
+      <Cyl r={0.23} rBottom={0.24} h={0.3} position={[0, 0.15, 0]} kind="fabric" color={color} />
+      <Soft size={[0.4, 0.06, 0.4]} position={[0, 0.31, 0]} kind="fabric" color={color} radius={0.03} />
+    </group>
+  )
+}
+
+/** Mesa baja de madera (chabudai japonesa, mesa de té). */
+export function LowTable({ color = '#6b4a33' }: PieceProps) {
+  return (
+    <group>
+      <Block size={[0.95, 0.05, 0.48]} position={[0, 0.3, 0]} kind="wood" color={color} />
+      <Legs w={0.95} d={0.48} h={0.28} inset={0.07} r={0.03} kind="wood" color={color} />
+      <Cyl r={0.05} h={0.08} position={[0.2, 0.37, 0]} kind="ceramic" color="#f5f2ec" />
+      <Cyl r={0.045} h={0.06} position={[-0.1, 0.36, 0.05]} kind="ceramic" color="#3f6f5f" />
+    </group>
+  )
+}
+
+/** Tabla de surf apoyada en la pared (destinos de playa y trópico). */
+export function Surfboard({ color = '#38bdf8' }: PieceProps) {
+  return (
+    <group position={[0, 0.95, -0.1]} rotation={[-0.18, 0, 0]}>
+      <mesh scale={[1, 1, 0.18]} castShadow receiveShadow>
+        <capsuleGeometry args={[0.21, 1.45, 8, 20]} />
+        <meshStandardMaterial color={color} roughness={0.3} />
+      </mesh>
+      <Block size={[0.05, 1.7, 0.09]} position={[0, 0, 0]} kind="plastic" color="#ffffff" />
+    </group>
+  )
+}
+
+/** Esquís y bastones apoyados en la pared (montaña y nieve). */
+export function Skis({ color = '#ef4444' }: PieceProps) {
+  return (
+    <group position={[0, 0, -0.12]} rotation={[-0.12, 0, 0]}>
+      {[-0.08, 0.08].map((x) => (
+        <group key={x}>
+          <Block size={[0.08, 1.7, 0.025]} position={[x, 0.85, 0]} kind="plastic" color={color} />
+          <Block size={[0.08, 0.12, 0.025]} position={[x, 1.72, 0.04]} rotation={[0.5, 0, 0]} kind="plastic" color={color} />
+        </group>
+      ))}
+      {[-0.2, 0.2].map((x) => (
+        <Cyl key={x} r={0.012} h={1.25} position={[x, 0.62, 0.06]} kind="metal" color="#cbd5e1" segments={8} />
+      ))}
+    </group>
+  )
+}
+
+/** Guirnalda de banderines con los colores de la bandera del destino, colgada en lo alto de la pared. */
+export function Bunting({ color = '#ef4444' }: PieceProps) {
+  const colors = useRoomData()?.pennants ?? [color, '#ffffff']
+  const n = 9
+  const sag = 0.12
+  return (
+    <group position={[0, 2.32, 0]}>
+      {Array.from({ length: n }, (_, i) => {
+        const t = (i + 0.5) / n
+        const x = (t - 0.5) * 2.5
+        const y = -sag * (1 - (2 * t - 1) ** 2)
+        return (
+          <mesh key={i} position={[x, y - 0.065, 0.03]} rotation={[0, 0, -Math.PI / 2]} castShadow>
+            <circleGeometry args={[0.13, 3]} />
+            <meshStandardMaterial color={colors[i % colors.length]} roughness={0.8} side={DoubleSide} />
+          </mesh>
+        )
+      })}
+      <mesh position={[0, 0, 0.03]} rotation={[0, 0, Math.PI]} scale={[1.25, sag, 1]}>
+        <torusGeometry args={[1, 0.008, 4, 32, Math.PI]} />
+        <meshStandardMaterial color="#6b5b4b" />
+      </mesh>
+    </group>
+  )
+}
+
+/** Póster de viaje con el nombre de la ciudad, enmarcado en la pared. */
+export function Poster({ color = '#f0603c' }: PieceProps) {
+  const city = useRoomData()?.city ?? ''
+  const art = useMemo(() => posterTexture(city, color), [city, color])
+  useEffect(() => () => art.dispose(), [art])
+  return (
+    <group position={[0, 1.75, 0]}>
+      <Block size={[0.62, 0.84, 0.03]} position={[0, 0, 0]} kind="wood" color="#2b2420" />
+      <mesh position={[0, 0, 0.017]}>
+        <planeGeometry args={[0.54, 0.76]} />
+        <meshStandardMaterial map={art} roughness={0.6} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Cartel de viaje retro: sol, colinas en capas y el nombre de la ciudad. */
+function posterTexture(city: string, color: string): CanvasTexture {
+  const W = 270
+  const H = 380
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#f6efe2'
+  ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = color
+  ctx.globalAlpha = 0.25
+  ctx.fillRect(14, 14, W - 28, 230)
+  ctx.globalAlpha = 1
+  ctx.beginPath()
+  ctx.arc(W / 2, 150, 58, 0, Math.PI * 2)
+  ctx.fill()
+  // Colinas en tres capas del color del póster, cada una más oscura.
+  ;[0.55, 0.75, 1].forEach((alpha, i) => {
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = i === 2 ? '#2b2420' : color
+    ctx.beginPath()
+    ctx.moveTo(14, 244)
+    for (let x = 14; x <= W - 14; x += 8) ctx.lineTo(x, 200 + i * 16 + Math.sin(x / (30 + i * 12) + i * 2) * (14 - i * 3))
+    ctx.lineTo(W - 14, 244)
+    ctx.fill()
+  })
+  ctx.globalAlpha = 1
+  ctx.fillStyle = '#2b2420'
+  ctx.textAlign = 'center'
+  const name = city.toUpperCase()
+  let size = 42
+  ctx.font = `700 ${size}px Georgia, "Times New Roman", serif`
+  while (ctx.measureText(name).width > W - 36 && size > 16) ctx.font = `700 ${(size -= 2)}px Georgia, "Times New Roman", serif`
+  ctx.fillText(name, W / 2, 300)
+  ctx.fillStyle = color
+  ctx.fillRect(W / 2 - 30, 318, 60, 4)
+  return toTexture(canvas)
 }

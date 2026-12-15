@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { Box, CalendarDays, Map, PiggyBank, Users } from 'lucide-react'
 import AccessPanel from '../components/AccessPanel'
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
 import { GlassCard } from '../components/ui'
+import { cx } from '../lib/cx'
+import { DESTINATIONS } from '../data/destinations'
 import { useI18n, type TKey } from '../lib/i18n'
 
 const FEATURES: ReadonlyArray<{ icon: typeof Map; title: TKey; text: TKey }> = [
@@ -12,9 +15,14 @@ const FEATURES: ReadonlyArray<{ icon: typeof Map; title: TKey; text: TKey }> = [
   { icon: Box, title: 'f4t', text: 'f4d' },
 ]
 
+/** Destinos de muestra para enseñar que cada país tiene su propia habitación. */
+const SHOWCASE = ['kyoto', 'marrakech', 'santorini', 'stockholm', 'bali', 'innsbruck', 'nyc', 'london']
+  .map((id) => DESTINATIONS.find((d) => d.id === id)!)
+
 /** Pantalla de inicio: propuesta de valor, acceso a viajes y vista previa del campamento 3D. */
 export default function Landing({ invite }: { invite?: string | null }) {
   const { t } = useI18n()
+  const [place, setPlace] = useState(SHOWCASE[0])
   return (
     <>
       <AppHeader />
@@ -35,7 +43,19 @@ export default function Landing({ invite }: { invite?: string | null }) {
         </section>
 
         <section className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          <ScenePanel className="aspect-square w-full" />
+          <div className="relative">
+            <ScenePanel className="aspect-square w-full" place={place} />
+            <div className="absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-1.5">
+              {SHOWCASE.map((d) => (
+                <button key={d.id} type="button" onClick={() => setPlace(d)} aria-pressed={place === d} title={d.city}
+                  className={cx('rounded-full px-2.5 py-1 text-xs text-white ring-1 backdrop-blur transition',
+                    place === d ? 'bg-slate-950/80 ring-white/50' : 'bg-slate-950/45 ring-white/10 hover:bg-slate-950/65')}>
+                  {d.flag} <span className={place === d ? '' : 'hidden sm:inline'}>{d.city}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="text-center text-xs text-ink-3">{t('roomPerCountry')}</p>
           <ul className="grid grid-cols-2 gap-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <GlassCard key={title} className="p-4">

@@ -1,10 +1,13 @@
 /**
  * La habitación como reflejo del viaje: genera los muebles a partir de los datos
- * (camas según el grupo, estilo según el modo, hucha, pizarra y maletas).
+ * (camas según el grupo, muebles según el modo, detalles y colores según el país, hucha, pizarra y maletas).
  */
 import type { FurnitureType } from '../three/furniture/specs'
-import { addItem, fromSpec, type Item } from './layout'
-import type { Trip, TripMode } from './rooms'
+import { addItem, fromSpec, placeAt, type Item } from './layout'
+import type { TripMode } from './rooms'
+import { ROOM_STYLES, styleFor, type RoomStyleId } from './roomStyle'
+import { flagTheme } from './theme'
+import type { Interest } from '../data/destinations'
 
 /** Muebles fijos de cada estilo de alojamiento. */
 const BASE: Record<TripMode, Array<[FurnitureType, number, number, number?]>> = {
@@ -29,10 +32,27 @@ export function bedPlan(people: number, mode: TripMode): BedType[] {
   return [...Array<BedType>(Math.floor(n / 2)).fill(pair), ...(n % 2 ? ['single' as const] : [])]
 }
 
-export function reflectTrip(trip: Pick<Trip, 'travelers'>, mode: TripMode): Item[] {
+/**
+ * Distribución generada. Primero lo que refleja el viaje (camas y maletas del grupo, que siempre caben);
+ * después los detalles del país en el primer hueco libre de los suyos (si no queda sitio, se omiten);
+ * con destino, banderines con su bandera y un póster de la ciudad en la pared.
+ */
+export function reflectTrip(trip: { travelers: number; destination?: { flag?: string; tags?: Interest[] } }, mode: TripMode, style: RoomStyleId = styleFor(trip.destination)): Item[] {
   const people = Math.min(Math.max(trip.travelers, 1), MAX_PEOPLE)
+  const { extras, palette } = ROOM_STYLES[style]
   let layout = fromSpec(BASE[mode])
   for (const bed of bedPlan(people, mode)) layout = addItem(layout, bed)
   for (let i = 0; i < people; i++) layout = addItem(layout, 'suitcase')
-  return layout
+  for (const [type, spots] of extras) {
+    for (const [x, z, rot] of spots) {
+      const next = placeAt(layout, type, x, z, rot)
+      if (next) { layout = next; break }
+    }
+  }
+  const colors: Partial<Record<FurnitureType, string>> = { ...palette }
+  if (trip.destination) {
+    layout = [...layout, ...fromSpec([['bunting', -1.6, -3], ['poster', 2.45, -3]])]
+    colors.poster = flagTheme(trip.destination.flag)?.accent
+  }
+  return layout.map((i) => ({ ...i, color: colors[i.type] ?? i.color }))
 }

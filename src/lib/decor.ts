@@ -6,6 +6,7 @@
 import { SPECS, type FurnitureType } from '../three/furniture/specs'
 import type { RoomTheme } from '../three/theme'
 import { addItem, collides, snap, type Item } from './layout'
+import type { RoomStyleId } from './roomStyle'
 
 export interface Placement {
   x: number
@@ -20,6 +21,8 @@ export interface RoomDecor {
   added?: Item[]
   wall?: string
   floor?: string
+  /** Estilo elegido por el grupo (sin él, el del país del destino). */
+  style?: RoomStyleId
 }
 
 /** Objetos que forman parte del viaje (abren módulos o representan a personas): se pueden mover y pintar, no quitar. */
@@ -27,7 +30,7 @@ const LOCKED = new Set<FurnitureType>(['bed', 'single', 'bunk', 'suitcase', 'whi
 export const canRemove = (type: FurnitureType) => !LOCKED.has(type)
 
 /** Muebles que se pueden añadir desde el modo decorar. */
-export const ADDABLE: FurnitureType[] = ['plant', 'lamp', 'rug', 'sofa', 'beanbag', 'shelf', 'desk', 'chair']
+export const ADDABLE: FurnitureType[] = ['plant', 'lamp', 'rug', 'sofa', 'beanbag', 'shelf', 'desk', 'chair', 'lantern', 'pouf', 'lowtable', 'surfboard', 'skis']
 
 /** Colores para muebles, paredes y suelos. */
 export const ITEM_SWATCHES = ['#f5f2ec', '#8aa1b8', '#7c9bb5', '#2f8f83', '#4f8a4b', '#f59e0b', '#ef4444', '#f9a8d4', '#8b5cf6', '#334155', '#c49a6c', '#151518']

@@ -12,6 +12,12 @@ export const COUNTRY_INFO: Record<string, readonly [currency: string, plugs: str
   ID: ['IDR', 'C/F'], AE: ['AED', 'G'], ZA: ['ZAR', 'M/N'], AL: ['ALL', 'C/F'], ME: ['EUR', 'C/F'], SI: ['EUR', 'C/F'],
   EE: ['EUR', 'C/F'], NO: ['NOK', 'C/F'], FI: ['EUR', 'C/F'], JO: ['JOD', 'C/D/F/G/J'], CU: ['CUP', 'A/B/C'], CO: ['COP', 'A/B'],
   CR: ['CRC', 'A/B'], AU: ['AUD', 'I'],
+  LT: ['EUR', 'C/F'], RO: ['RON', 'C/F'], RS: ['RSD', 'C/F'], BA: ['BAM', 'C/F'], MK: ['MKD', 'C/F'], SK: ['EUR', 'C/E'],
+  LU: ['EUR', 'C/F'], CY: ['EUR', 'G'], GE: ['GEL', 'C/F'], CA: ['CAD', 'A/B'], NZ: ['NZD', 'I'], CL: ['CLP', 'C/L'],
+  UY: ['UYU', 'C/F/L'], EC: ['USD', 'A/B'], BO: ['BOB', 'A/C'], PA: ['USD', 'A/B'], GT: ['GTQ', 'A/B'], IN: ['INR', 'C/D/M'],
+  LK: ['LKR', 'D/G'], MV: ['MVR', 'C/D/G/J/K/L'], PH: ['PHP', 'A/B/C'], SG: ['SGD', 'G'], HK: ['HKD', 'G'], CN: ['CNY', 'A/C/I'],
+  TW: ['TWD', 'A/B'], MY: ['MYR', 'G'], KH: ['KHR', 'A/C/G'], NP: ['NPR', 'C/D/M'], OM: ['OMR', 'C/G'], UZ: ['UZS', 'C/F'],
+  TZ: ['TZS', 'D/G'], KE: ['KES', 'G'], TN: ['TND', 'C/E'], CV: ['CVE', 'C/F'],
 }
 
 /** España usa C/F: hace falta adaptador si el destino no admite ninguno de los dos. */

@@ -1,11 +1,14 @@
 /** Paleta de la carcasa de la habitación (suelo, paredes, molduras) según el modo de viaje. */
 import type { TripMode } from '../lib/rooms'
+import type { FloorKind } from './materials'
 
 export interface RoomTheme {
   floor: string
   wall: string
   accentWall: string
   trim: string
+  /** Acabado del suelo (por defecto, tarima). */
+  floorKind?: FloorKind
 }
 
 /** Hostal (gris, práctico) · Equilibrado (cálido) · Ático (crema y madera oscura). */
