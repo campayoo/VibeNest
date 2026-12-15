@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import Backdrop from './components/Backdrop'
 import Crashed from './components/Crashed'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -8,10 +8,12 @@ import { useHashRoute } from './lib/useHashRoute'
 import { isProfileRoute } from './lib/useProfile'
 import Home from './pages/Home'
 import Landing from './pages/Landing'
-import Lobby from './pages/Lobby'
-import Planner from './pages/Planner'
-import Profile from './pages/Profile'
 import './sync/auth' // escucha la sesión (y el regreso del enlace mágico) desde el arranque
+
+// Pantallas grandes en trozos aparte: la portada y «Tus viajes» cargan primero y rápido.
+const Lobby = lazy(() => import('./pages/Lobby'))
+const Planner = lazy(() => import('./pages/Planner'))
+const Profile = lazy(() => import('./pages/Profile'))
 
 /**
  * Decide la pantalla según el hash: #/perfil (o #/yo) es tu perfil con «Mi mundo», #/planificar/DESTINO crea un viaje desde una guía,
@@ -35,7 +37,9 @@ export default function App() {
     <I18nProvider>
       <Backdrop>
         <ErrorBoundary fallback={(retry) => <Crashed retry={retry} />}>
-          <Router />
+          <Suspense fallback={<div className="grid min-h-[60svh] place-items-center"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-12 w-12 animate-pulse" /></div>}>
+            <Router />
+          </Suspense>
         </ErrorBoundary>
       </Backdrop>
     </I18nProvider>
