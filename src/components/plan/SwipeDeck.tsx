@@ -185,7 +185,7 @@ export default function SwipeDeck({ code, trip, me, members, activities, votes, 
       {match && (
         <button type="button" onClick={() => setMatch(null)} className="sw-match fixed inset-0 z-10 grid place-items-center bg-black/75 p-8 text-center text-white">
           <span className="space-y-3">
-            <span className="block font-display text-6xl font-semibold text-nest-300">¡Match!</span>
+            <span className="block font-display text-6xl font-semibold text-nest-300">{t('sw_match')}</span>
             <span className="block text-lg">{t('sw_matchText')}</span>
             <span className="block font-display text-2xl font-semibold">{match}</span>
             <span className="flex justify-center -space-x-2 pt-2">{members.slice(0, 6).map((m) => <Avatar key={m.id} {...m} size={40} />)}</span>

@@ -14,7 +14,6 @@ import { useTripDates } from '../../lib/useTripDates'
 import { Button } from '../ui'
 import Dialog from '../Dialog'
 
-const WEEKDAY = { es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] }
 
 interface Props {
   room: Room
@@ -39,7 +38,7 @@ export default function StorySheet({ room, activities, expenses, kind, onClose }
   const [blob, setBlob] = useState<Blob | null>(null)
 
   const days = tripCalendar(trip).map((day, i) => ({
-    label: `${WEEKDAY[lang][day.date.getDay()]} ${day.date.getDate()}`,
+    label: `${new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(day.date)} ${day.date.getDate()}`,
     lines: activities.filter((a) => a.day === i).sort(bySlot).map((a) => a.title),
   })).filter((d) => d.lines.length)
 

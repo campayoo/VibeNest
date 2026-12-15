@@ -57,9 +57,10 @@ src/
     ui/           Piezas comunes (botones, campos, Segmented, Avatar, InlineEdit…)
     BottomBar     Menú inferior común del móvil (Guías · Viajes · Perfil, o las secciones del viaje)
     ErrorBoundary Red de seguridad: pantalla amable en vez de página en blanco
+    Dialog        Pantallas completas (tablero, story, deslizar, foto): foco, Escape y sin scroll detrás
   lib/            Lógica sin interfaz: presupuesto, actividades, maleta, fechas, estilos de casa, i18n (ES/EN)…
   sync/           Tiempo real con Supabase (TripSync), cuenta (auth), presupuesto secreto
-  three/          Escenas 3D: habitación, muebles, globo con ruta, globo de Mi mundo
+  three/          Escenas 3D: habitación, muebles, globo con ruta, globo de Mi mundo (ViewCanvas: no pinta fuera de pantalla)
   guides/         Generador de las guías estáticas (render.ts) y el script que monta la casa 3D en ellas (embed.ts)
   data/           Destinos (211), países, alojamientos, aeropuertos, info práctica por país
 scripts/          build-guides (HTML + sitemap), fetch-photos (Wikimedia, en CI), gen-countries, icons, og-image
@@ -107,4 +108,6 @@ lint → fotos de destinos → build → `404.html` → Pages. En **Settings →
 - Comentarios y documentación en español; textos de la interfaz siempre en `src/lib/i18n.ts` (ES y EN).
 - Colores con los tokens de `src/index.css` (`bg-page`, `text-ink`, `text-accent`…), que cambian con el modo oscuro y el color del viaje.
 - Sin código repetido: lo común va a `components/ui` o `lib/`.
-- Los 3D se cargan aparte (lazy) para que la interfaz aparezca al instante.
+- Los 3D se cargan aparte (lazy) para que la interfaz aparezca al instante y solo pintan mientras se ven (`three/ViewCanvas`).
+- Accesibilidad WCAG AA: contraste ≥ 4,5:1 (botones con `bg-nest-solid`, texto de acento `text-accent`; los colores de cada viaje se oscurecen solos en `lib/theme.ts`), todo usable con teclado y con nombre para lectores de pantalla. Comprobado con axe-core en claro y oscuro.
+- El inglés está tipado contra el español en `i18n.ts`: una clave sin traducir no compila.

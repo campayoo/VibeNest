@@ -23,7 +23,6 @@ import Dialog from '../Dialog'
 export type BoardTarget = 'plan' | 'money' | 'pack' | 'dates' | 'stay' | 'route' | 'dest' | 'album'
 
 const STEP_TEXT: Record<StepId, TKey> = { dest: 'ns_dest', invite: 'ns_invite', stay: 'ns_stay', plans: 'ns_plans', pack: 'ns_pack' }
-const WEEKDAY = { es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] }
 
 interface Props {
   room: Room
@@ -59,7 +58,7 @@ export default function TripBoard({ room, activities, expenses, photos, pack, on
   const steps = nextSteps(room, activities, pack)
   const [story, setStory] = useState(false)
   const days = tripCalendar(trip).slice(0, 4).map((day, i) => ({
-    label: `${WEEKDAY[lang][day.date.getDay()]} ${day.date.getDate()}`,
+    label: `${new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(day.date)} ${day.date.getDate()}`,
     acts: activities.filter((a) => a.day === i).sort(bySlot).slice(0, 3),
   }))
 
