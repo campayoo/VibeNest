@@ -50,7 +50,7 @@ export default function BasicsStep({ room, part, onTrip, onMode }: Props) {
             <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
               className={cx('flex items-start gap-3 rounded-2xl border p-4 text-left transition',
                 kind === k ? 'border-nest-400 bg-nest-500/20' : 'border-ink/10 bg-ink/5 hover:bg-ink/10')}>
-              <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', kind === k ? 'bg-nest-500 text-white' : 'bg-ink/10 text-ink-2')}>
+              <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', kind === k ? 'bg-nest-solid text-white' : 'bg-ink/10 text-ink-2')}>
                 <Icon className="h-5 w-5" />
               </span>
               <span>

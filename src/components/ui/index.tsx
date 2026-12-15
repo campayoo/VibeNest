@@ -26,7 +26,7 @@ export function Button({
         'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-medium transition',
         'focus-visible:ring-2 focus-visible:ring-nest-300 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         variant === 'primary'
-          ? 'bg-nest-500 text-white shadow-lg shadow-nest-600/30 hover:bg-nest-600'
+          ? 'bg-nest-solid text-white shadow-lg shadow-nest-600/30 hover:bg-nest-600'
           : 'glass text-ink-2 hover:bg-ink/15',
         className,
       )}
@@ -152,8 +152,10 @@ export function InlineEdit({
   }
   if (draft === null) {
     return (
-      <button type="button" onClick={() => setDraft(String(value))} aria-label={label} title={label}
+      <button type="button" onClick={() => setDraft(String(value))} title={label}
         className={cx('group inline-flex items-center gap-1.5 rounded-md text-left hover:text-accent', className)}>
+        {/* El lector dice «Actividad: Museo…»: qué campo es y su valor visible (WCAG 2.5.3). */}
+        <span className="sr-only">{label}: </span>
         {display ?? value}
         <Pencil className="h-3 w-3 shrink-0 opacity-40 group-hover:opacity-100" />
       </button>

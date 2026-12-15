@@ -61,7 +61,7 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
         {extra.shared && (
           <button type="button" onClick={() => toggle('claims', id)}
             className={cx('flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px]',
-              who.length ? 'bg-nest-500/25 text-accent' : 'bg-amber-400/15 text-amber-600 dark:text-amber-300')}>
+              who.length ? 'bg-nest-500/25 text-accent' : 'bg-amber-400/15 text-amber-800 dark:text-amber-300')}>
             <Users className="h-3 w-3" />
             {who.length ? who.map(nameOf).join(', ') : t('iBringIt')}
           </button>

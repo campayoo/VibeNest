@@ -90,7 +90,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
       <p className="text-sm text-ink-3">{t('voteHint')}</p>
       {candidates.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-amber-400/15 p-3 text-sm text-ink">
-          <Vote className="h-4 w-4 text-amber-600" />
+          <Vote className="h-4 w-4 text-amber-800 dark:text-amber-300" />
           <span className="font-medium">{t('destVote')}:</span>
           {candidates.map((c) => (
             <button key={c.id} type="button" onClick={() => toggleVote(c)} className="flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 shadow-sm">
@@ -132,7 +132,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
                       <span className="ml-2 text-xs font-normal text-ink-3">{items.length} {t(items.length === 1 ? 'destinationOne' : 'destinations')}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2 text-xs text-ink-3">
-                      {t('from')} <span className="font-semibold text-emerald-600 dark:text-emerald-300">{euros(from, lang)}</span>
+                      {t('from')} <span className="font-semibold text-emerald-700 dark:text-emerald-300">{euros(from, lang)}</span>
                       <ChevronDown className={cx('h-4 w-4 transition', open && 'rotate-180')} />
                     </span>
                   </button>

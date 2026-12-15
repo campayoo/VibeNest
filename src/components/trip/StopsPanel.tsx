@@ -58,7 +58,7 @@ export default function StopsPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: P
       <ol className="space-y-2">
         {legs.map((leg, i) => (
           <li key={`${leg.dest.id}-${i}`} className="flex items-center gap-2 rounded-xl bg-ink/5 px-2.5 py-2 sm:px-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-nest-500 text-xs font-bold text-white">{i + 1}</span>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-nest-solid text-xs font-bold text-white">{i + 1}</span>
             <span className="min-w-0 flex-1 truncate text-sm text-ink">{leg.dest.flag} {leg.dest.city}</span>
             {i === 0 ? (
               <span className="text-xs text-ink-3">{leg.nights} {leg.nights === 1 ? t('night') : t('nights')}</span>
@@ -79,7 +79,7 @@ export default function StopsPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: P
           </li>
         ))}
       </ol>
-      {overbooked && <p className="text-xs text-amber-600 dark:text-amber-300">{t('overbooked')}</p>}
+      {overbooked && <p className="text-xs text-amber-800 dark:text-amber-300">{t('overbooked')}</p>}
 
       <div className="relative">
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('stopSearch')} aria-label={t('addStop')}

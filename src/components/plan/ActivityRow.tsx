@@ -36,7 +36,7 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
         <button type="button" onClick={() => set({ done: !a.done })} aria-pressed={!!a.done} aria-label={t('markDone')} title={t('markDone')}
           className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg ring-1 transition',
             a.done ? 'bg-emerald-500/30 ring-emerald-400' : 'bg-ink/5 ring-ink/10 hover:ring-ink/30')}>
-          {a.done ? <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-300" /> : CAT_EMOJI[a.cat]}
+          {a.done ? <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-300" /> : CAT_EMOJI[a.cat]}
         </button>
         <div className="min-w-0 flex-1">
           <InlineEdit label={t('activity')} value={a.title} onCommit={(v) => set({ title: v.slice(0, 80) })}

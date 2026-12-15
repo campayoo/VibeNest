@@ -36,7 +36,7 @@ export default function AccountCard() {
   if (session) {
     return (
       <GlassCard className="flex items-center gap-3 p-4">
-        <Cloud className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" />
+        <Cloud className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-ink">{t('synced')}</p>
           <p className="truncate text-xs text-ink-3">{session.user.email}</p>
@@ -63,7 +63,7 @@ export default function AccountCard() {
         </form>
       ) : (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void run(() => verifyCode(email.trim(), code.trim()))() }}>
-          <p className="text-sm text-emerald-600 dark:text-emerald-300">{t('linkSent')}</p>
+          <p className="text-sm text-emerald-700 dark:text-emerald-300">{t('linkSent')}</p>
           <div className="flex items-end gap-2">
             <TextField className="flex-1" label={t('codeFromEmail')} inputMode="numeric" autoComplete="one-time-code" maxLength={10}
               value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />

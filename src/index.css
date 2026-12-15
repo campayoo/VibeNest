@@ -14,7 +14,9 @@
   --color-nest-300: #ffa587;
   --color-nest-400: #ff7f5c;
   --color-nest-500: #f0603c;
-  --color-nest-600: #d4462a;
+  /* 600 = texto de acento (≥ 4,5:1 sobre crema); solid = fondo de botones con texto blanco (≥ 4,5:1). */
+  --color-nest-600: #b4482d;
+  --color-nest-solid: #c24e31;
   --color-nest-900: #5c1d10;
   --color-alt-500: #0ea5a3;
 }
@@ -41,8 +43,9 @@
   --inset: #f3ede4;
   --ink: #1f1a17;
   --ink-2: #4a423c;
-  --ink-3: #7a716a;
-  --ink-4: #a49b93;
+  /* Grises de texto con contraste AA sobre página, tarjeta y hundido (ink-4 queda para lo secundario). */
+  --ink-3: #675f58;
+  --ink-4: #7a716a;
   --line: rgb(31 26 23 / 0.1);
   --accent: var(--color-nest-600);
   --card: rgb(255 255 255 / 0.92);
@@ -57,7 +60,7 @@
   --ink: #f4f2ef;
   --ink-2: #d6d1cb;
   --ink-3: #a29b94;
-  --ink-4: #736c66;
+  --ink-4: #8c847d;
   --line: rgb(255 255 255 / 0.1);
   --accent: var(--color-nest-300);
   --card: rgb(255 255 255 / 0.045);

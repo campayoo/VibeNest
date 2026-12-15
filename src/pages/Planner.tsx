@@ -116,7 +116,7 @@ export default function Planner({ destId }: { destId: string }) {
         <p className="text-sm text-ink-3">{t('plannerGroup')}</p>
       </main>
 
-      <div className="fixed inset-x-0 bottom-(--navh) z-20 border-t border-line bg-page/95 p-4 backdrop-blur">
+      <aside className="fixed inset-x-0 bottom-(--navh) z-20 border-t border-line bg-page/95 p-4 backdrop-blur">
         <div className="mx-auto flex max-w-xl flex-col gap-2">
           {/* El nombre va junto a los botones: sin él no se puede crear, así que tiene que verse a la vez. */}
           {!known && (
@@ -127,7 +127,7 @@ export default function Planner({ destId }: { destId: string }) {
           </Button>
           <button type="button" disabled={!name.trim()} onClick={() => create(false)} className="py-1.5 text-sm font-medium text-accent disabled:opacity-40">{t('plannerAlone')}</button>
         </div>
-      </div>
+      </aside>
     </>
   )
 }

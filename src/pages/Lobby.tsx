@@ -84,7 +84,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
 
   const header = (
     <AppHeader tripNav>
-      {status === 'offline' && <CloudOff className="h-4 w-4 text-amber-600 dark:text-amber-300" aria-label={t('syncOffline')} />}
+      {status === 'offline' && <CloudOff className="h-4 w-4 text-amber-800 dark:text-amber-300" aria-label={t('syncOffline')} />}
     </AppHeader>
   )
 

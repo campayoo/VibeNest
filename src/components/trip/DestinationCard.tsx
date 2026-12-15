@@ -40,7 +40,7 @@ export default function DestinationCard({ dest, cost, selected, onSelect, detail
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="font-semibold text-emerald-600 dark:text-emerald-300">{euros(price, lang)}</p>
+            <p className="font-semibold text-emerald-700 dark:text-emerald-300">{euros(price, lang)}</p>
             <p className="text-[10px] text-ink-3">{t('perPerson')}</p>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default function DestinationCard({ dest, cost, selected, onSelect, detail
           <p className="mt-2 line-clamp-1 text-xs text-ink-3">{dest.tags.map((x) => t(`i_${x}`)).join(' · ')}</p>
         )}
         {selected && (
-          <span className="mt-3 inline-flex items-center gap-1 self-start rounded-full bg-nest-500 px-2 py-0.5 text-xs text-white">
+          <span className="mt-3 inline-flex items-center gap-1 self-start rounded-full bg-nest-solid px-2 py-0.5 text-xs text-white">
             <Check className="h-3 w-3" /> {t('chosen')}
           </span>
         )}

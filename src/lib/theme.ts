@@ -61,6 +61,28 @@ export function resolveTheme(custom?: TripTheme, flag?: string): TripTheme {
 
 const mix = (c: string, other: string, pct: number) => `color-mix(in oklab, ${c} ${pct}%, ${other})`
 
+/** Luminancia relativa WCAG de un color #rrggbb. */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
+ * Oscurece un color hasta que el blanco se lea encima con el contraste pedido (WCAG: 4,5 para texto normal).
+ * Así un viaje con color de bandera amarillo o celeste sigue teniendo botones y textos legibles.
+ */
+export function readableShade(hex: string, minContrast: number): string {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex
+  for (let f = 1; f > 0.2; f -= 0.02) {
+    const c = '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('')
+    if (1.05 / (luminance(c) + 0.05) >= minContrast) return c
+  }
+  return '#000000'
+}
+
 /** Aplica el tema a toda la página mientras el componente esté montado. */
 export function useApplyTheme(theme: TripTheme) {
   useEffect(() => {
@@ -70,7 +92,9 @@ export function useApplyTheme(theme: TripTheme) {
       '--color-nest-300': mix(theme.accent, 'white', 55),
       '--color-nest-400': mix(theme.accent, 'white', 78),
       '--color-nest-500': theme.accent,
-      '--color-nest-600': mix(theme.accent, 'black', 82),
+      // Texto de acento sobre la crema (5,3:1 contra blanco ≈ 4,9:1 sobre la página) y fondo de botones con texto blanco.
+      '--color-nest-600': readableShade(theme.accent, 5.3),
+      '--color-nest-solid': readableShade(theme.accent, 4.6),
       '--color-alt-500': theme.alt,
     }
     for (const [k, v] of Object.entries(vars)) root.setProperty(k, v)

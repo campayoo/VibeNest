@@ -37,7 +37,7 @@ export default function StayStep({ room, onTrip }: { room: Room; onTrip: (p: Par
                   <Icon className="h-5 w-5 text-accent" /> {info.title[lang]}
                 </p>
                 {type === recommended && (
-                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-600 dark:text-emerald-300">{t('recommended')}</span>
+                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-300">{t('recommended')}</span>
                 )}
               </div>
               <p className="mt-1 text-sm text-ink-3">{info.blurb[lang]}</p>
@@ -48,7 +48,7 @@ export default function StayStep({ room, onTrip }: { room: Room; onTrip: (p: Par
                 </span>
               </p>
               {selected && (
-                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-nest-500 px-2 py-0.5 text-xs text-white">
+                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-nest-solid px-2 py-0.5 text-xs text-white">
                   <Check className="h-3 w-3" /> {t('chosen')}
                 </span>
               )}
@@ -92,7 +92,7 @@ function CustomStayCard({ room, onTrip, nights }: { room: Room; onTrip: (p: Part
       <p className="flex items-center gap-2 font-semibold text-ink">
         <MapPinned className="h-5 w-5 text-accent" /> {t('customStay')}
         {selected && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-nest-500 px-2 py-0.5 text-xs font-normal text-white">
+          <span className="inline-flex items-center gap-1 rounded-full bg-nest-solid px-2 py-0.5 text-xs font-normal text-white">
             <Check className="h-3 w-3" /> {t('chosen')}
           </span>
         )}

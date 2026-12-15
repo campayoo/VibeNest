@@ -113,13 +113,13 @@ export default function ExpensesPanel({ me, members, expenses, onPut, onRemove }
                 )
               })}
             </ul>
-          ) : <p className="text-sm text-emerald-600 dark:text-emerald-300">{t('allSettled')}</p>}
+          ) : <p className="text-sm text-emerald-700 dark:text-emerald-300">{t('allSettled')}</p>}
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-3">
             {members.map((m) => {
               const c = bal.get(m.id) ?? 0
               return (
                 <span key={m.id}>{m.name}:{' '}
-                  <span className={cx('font-medium', c > 0 ? 'text-emerald-600 dark:text-emerald-300' : c < 0 ? 'text-rose-600 dark:text-rose-300' : '')}>
+                  <span className={cx('font-medium', c > 0 ? 'text-emerald-700 dark:text-emerald-300' : c < 0 ? 'text-rose-600 dark:text-rose-300' : '')}>
                     {c > 0 ? '+' : ''}{eur(c / 100)}
                   </span>
                 </span>

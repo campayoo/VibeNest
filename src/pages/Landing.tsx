@@ -39,7 +39,7 @@ export default function Landing({ invite }: { invite?: string | null }) {
           <section className="flex flex-col gap-6">
             {/* Con invitación, lo primero es a qué viaje te invitan y entrar; la promesa va debajo. */}
             <div className={cx('max-w-md', invite ? 'order-first' : 'order-last')}><AccessPanel invite={invite} /></div>
-            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-nest-500/10 px-3 py-1 text-sm font-medium text-accent">
+            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-nest-500/8 px-3 py-1 text-sm font-medium text-accent">
               <Users className="h-4 w-4" /> {t('tagline')}
             </p>
             <h1 className="text-5xl leading-[1.05] font-semibold text-ink sm:text-6xl">
@@ -72,11 +72,13 @@ export default function Landing({ invite }: { invite?: string | null }) {
           <h2 className="mb-4 text-3xl font-semibold text-ink">{t('onlyHere')}</h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {UNIQUE.map(({ icon: Icon, title, text }) => (
-              <GlassCard key={title} className="p-5">
-                <span className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-nest-500/10"><Icon className="h-5 w-5 text-accent" /></span>
-                <p className="font-semibold text-ink">{t(title)}</p>
-                <p className="mt-1 text-sm text-ink-3">{t(text)}</p>
-              </GlassCard>
+              <li key={title}>
+                <GlassCard className="h-full p-5">
+                  <span className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-nest-500/10"><Icon className="h-5 w-5 text-accent" /></span>
+                  <p className="font-semibold text-ink">{t(title)}</p>
+                  <p className="mt-1 text-sm text-ink-3">{t(text)}</p>
+                </GlassCard>
+              </li>
             ))}
           </ul>
         </section>

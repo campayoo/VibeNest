@@ -37,7 +37,7 @@ export default function RouteCard({ trip, mode, className }: { trip: Trip; mode:
         <p className="flex flex-wrap items-center gap-x-1.5 font-semibold text-ink">
           {cities.map((c, i) => (
             <span key={`${c}-${i}`} className="flex items-center gap-1.5">
-              {i > 0 && <Plane className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />}
+              {i > 0 && <Plane className="h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" />}
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${i === 0 ? 'bg-sky-400' : 'bg-yellow-400'}`} /> {c}
             </span>
           ))}

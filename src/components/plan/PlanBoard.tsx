@@ -155,7 +155,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
       {/* Ideas por añadir: después de vuestro plan, que es lo importante */}
       <GlassCard className="p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <p className="mr-auto flex items-center gap-2 font-semibold text-ink"><Lightbulb className="h-4 w-4 text-amber-600 dark:text-amber-300" /> {t('ideasToAdd')}</p>
+          <p className="mr-auto flex items-center gap-2 font-semibold text-ink"><Lightbulb className="h-4 w-4 text-amber-800 dark:text-amber-300" /> {t('ideasToAdd')}</p>
           {cities.length > 1 && (
             <>
               <Chip active={!city} onClick={() => setCity(null)}>{t('all')}</Chip>

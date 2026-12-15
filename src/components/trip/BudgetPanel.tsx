@@ -73,7 +73,7 @@ export default function BudgetPanel({ trip, mode, onTrip }: Props) {
                 <span className={`h-2.5 w-2.5 rounded-full ${COLORS[c]}`} /> {t(`c_${c}`)}
                 {overrides[c] !== undefined && (
                   <button type="button" onClick={() => setOverride(c, null)} title={t('reset')} aria-label={t('reset')}
-                    className="text-[10px] text-amber-600 dark:text-amber-300 hover:text-ink">
+                    className="text-[10px] text-amber-800 dark:text-amber-300 hover:text-ink">
                     <RotateCcw className="inline h-3 w-3" /> {t('manual')}
                   </button>
                 )}

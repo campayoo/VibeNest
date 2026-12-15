@@ -84,7 +84,7 @@ export default function HouseHero({ room, decor, board, onAction, onSettings }: 
             </button>
           ))}
           <button type="button" onClick={() => act('decorate')}
-            className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-nest-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-nest-600 active:scale-95">
+            className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-nest-solid px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-nest-600 active:scale-95">
             <Paintbrush className="h-4 w-4" /> {t('decorate')}
           </button>
         </nav>

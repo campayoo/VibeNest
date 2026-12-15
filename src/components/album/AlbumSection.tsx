@@ -71,7 +71,7 @@ export default function AlbumSection({ code, me, members, photos, onPut, onRemov
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <label className={cx('inline-flex cursor-pointer items-center gap-2 rounded-xl bg-nest-500 px-4 py-2.5 font-medium text-white shadow-lg shadow-nest-600/30 transition hover:bg-nest-600',
+        <label className={cx('inline-flex cursor-pointer items-center gap-2 rounded-xl bg-nest-solid px-4 py-2.5 font-medium text-white shadow-lg shadow-nest-600/30 transition hover:bg-nest-600',
           progress && 'pointer-events-none opacity-70')}>
           <Camera className="h-5 w-5" />
           {progress ? `${t('al_uploading')} ${progress.done}/${progress.total}…` : t('al_add')}
