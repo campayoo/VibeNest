@@ -62,7 +62,7 @@ export default function Lobby({ initial }: { initial: Room }) {
           <p className="px-1 text-xs text-slate-500">{t('localNote')}</p>
         </aside>
         <section className="space-y-3">
-          <ScenePanel className="aspect-[4/3] w-full" />
+          <ScenePanel interactive className="aspect-[4/3] w-full" />
           <p className="text-center text-sm text-slate-400">{t('lobbyNext')}</p>
         </section>
       </main>

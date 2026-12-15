@@ -7,12 +7,12 @@ import { GlassCard } from './ui'
 const RoomPreview = lazy(() => import('./RoomPreview'))
 
 /** Contenedor translúcido con la escena 3D cargada de forma diferida. */
-export default function ScenePanel({ className }: { className?: string }) {
+export default function ScenePanel({ className, interactive }: { className?: string; interactive?: boolean }) {
   const { t } = useI18n()
   return (
     <GlassCard className={cx('relative overflow-hidden rounded-3xl', className)}>
       <Suspense fallback={<div className="grid h-full place-items-center text-slate-400">{t('loading3d')}</div>}>
-        <RoomPreview />
+        <RoomPreview interactive={interactive} />
       </Suspense>
     </GlassCard>
   )
