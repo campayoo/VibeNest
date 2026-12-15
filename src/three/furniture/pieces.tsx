@@ -188,7 +188,7 @@ function boardTexture({ boardTitle, board, boardEmpty }: RoomData): CanvasTextur
   ctx.fillStyle = '#fbfbf8'
   ctx.fillRect(0, 0, W, H)
   const hand = '"Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive'
-  ctx.fillStyle = '#7c3aed'
+  ctx.fillStyle = '#d4462a'
   ctx.font = `bold 40px ${hand}`
   ctx.fillText(boardTitle, 28, 56)
   ctx.fillRect(28, 66, Math.min(ctx.measureText(boardTitle).width, W - 56), 4)

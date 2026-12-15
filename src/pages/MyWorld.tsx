@@ -49,18 +49,18 @@ export default function MyWorld() {
       <main className="relative z-10 mx-auto grid max-w-6xl gap-6 px-4 pb-16 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
         <section className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           <div>
-            <h1 className="text-3xl font-bold text-white sm:text-4xl">{t('myWorld')}</h1>
-            <p className="mt-1 text-slate-400">{t('myWorldText')}</p>
+            <h1 className="text-3xl font-bold text-ink sm:text-4xl">{t('myWorld')}</h1>
+            <p className="mt-1 text-ink-3">{t('myWorldText')}</p>
           </div>
-          <Panel3D className="aspect-square w-full">
+          <Panel3D className="dark aspect-square w-full bg-[#0d1024]!">
             <WorldGlobe ids={ids} color={VISITED} />
           </Panel3D>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {KPIS.map(({ icon: Icon, value, label }) => (
               <GlassCard key={label} className="p-3 text-center">
                 <Icon className="mx-auto mb-1 h-4 w-4" style={{ color }} />
-                <p className="text-2xl font-bold text-white">{value}</p>
-                <p className="text-xs text-slate-400">{t(label)}</p>
+                <p className="text-2xl font-bold text-ink">{value}</p>
+                <p className="text-xs text-ink-3">{t(label)}</p>
               </GlassCard>
             ))}
           </ul>
@@ -71,7 +71,7 @@ export default function MyWorld() {
           <div className="order-last lg:order-first"><AccountCard /></div>
           <VisitForm />
           <div>
-            <h2 className="mb-3 text-lg font-semibold text-white">{t('passport')}</h2>
+            <h2 className="mb-3 text-lg font-semibold text-ink">{t('passport')}</h2>
             <Stamps visits={visits} color={color} />
           </div>
         </section>

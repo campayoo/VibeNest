@@ -70,13 +70,13 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
       {/* Resumen */}
       <GlassCard className="flex flex-wrap items-center gap-x-6 gap-y-2 p-5">
         <div className="mr-auto">
-          <h2 className="text-xl font-bold text-white">{t('board')}</h2>
-          <p className="text-sm text-slate-400">{t('boardText')}</p>
+          <h2 className="text-xl font-bold text-ink">{t('board')}</h2>
+          <p className="text-sm text-ink-3">{t('boardText')}</p>
         </div>
         {[[activities.length, t('plansCount')], [`${planned}/${calendar.length}`, t('daysPlanned')], [euros(spend, lang), t('perPersonShort')]].map(([v, l]) => (
           <div key={String(l)} className="text-center">
-            <p className="text-2xl font-bold text-white">{v}</p>
-            <p className="text-xs text-slate-400">{l}</p>
+            <p className="text-2xl font-bold text-ink">{v}</p>
+            <p className="text-xs text-ink-3">{l}</p>
           </div>
         ))}
       </GlassCard>
@@ -84,7 +84,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
       {/* Ideas por añadir */}
       <GlassCard className="p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <p className="mr-auto flex items-center gap-2 font-semibold text-white"><Lightbulb className="h-4 w-4 text-amber-300" /> {t('ideasToAdd')}</p>
+          <p className="mr-auto flex items-center gap-2 font-semibold text-ink"><Lightbulb className="h-4 w-4 text-amber-600 dark:text-amber-300" /> {t('ideasToAdd')}</p>
           {cities.length > 1 && (
             <>
               <Chip active={!city} onClick={() => setCity(null)}>{t('all')}</Chip>
@@ -97,24 +97,24 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
             {shownIdeas.map((d) => (
               <li key={`${d.city}-${d.title}`}>
                 <button type="button" onClick={() => add(d)}
-                  className="group flex w-full items-center gap-3 rounded-xl border border-dashed border-white/15 p-3 text-left transition hover:border-nest-400 hover:bg-white/5">
+                  className="group flex w-full items-center gap-3 rounded-xl border border-dashed border-ink/15 p-3 text-left transition hover:border-nest-400 hover:bg-ink/5">
                   <span className="text-xl">{CAT_EMOJI[d.cat]}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-white">{d.title}</span>
-                    <span className="text-xs text-slate-400">
+                    <span className="block text-sm font-medium text-ink">{d.title}</span>
+                    <span className="text-xs text-ink-3">
                       {[d.price ? `${euros(d.price, lang)} ${t('pp')}` : d.price === 0 ? t('freeEntry') : '', d.hours ? `~${d.hours} h` : '', cities.length > 1 ? d.city : ''].filter(Boolean).join(' · ') || t('mustSee')}
                     </span>
                   </span>
-                  <Plus className="h-5 w-5 shrink-0 text-nest-300 transition group-hover:scale-125" />
+                  <Plus className="h-5 w-5 shrink-0 text-accent transition group-hover:scale-125" />
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-400">{t('allIdeasAdded')}</p>
+          <p className="text-sm text-ink-3">{t('allIdeasAdded')}</p>
         )}
         {ideas.length > 8 && (
-          <button type="button" onClick={() => setShowAll(!showAll)} className="mt-3 text-sm text-nest-300 hover:underline">
+          <button type="button" onClick={() => setShowAll(!showAll)} className="mt-3 text-sm text-accent hover:underline">
             {showAll ? t('showLess') : `${t('showMore')} (${ideas.length - 8})`}
           </button>
         )}
@@ -124,8 +124,8 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
       {/* Sin día asignado */}
       {unscheduled.length > 0 && (
         <GlassCard className="p-5">
-          <p className="mb-1 flex items-center gap-2 font-semibold text-white"><Sparkles className="h-4 w-4 text-nest-300" /> {t('unscheduled')}</p>
-          <p className="mb-3 text-xs text-slate-400">{t('unscheduledHint')}</p>
+          <p className="mb-1 flex items-center gap-2 font-semibold text-ink"><Sparkles className="h-4 w-4 text-accent" /> {t('unscheduled')}</p>
+          <p className="mb-3 text-xs text-ink-3">{t('unscheduledHint')}</p>
           <ul className="space-y-2">{unscheduled.map(row)}</ul>
           <Button variant="ghost" className="mt-3 w-full" onClick={autoPlan}><Wand2 className="h-4 w-4" /> {t('autoPlan')}</Button>
         </GlassCard>
@@ -133,18 +133,18 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
 
       {/* Itinerario */}
       <div className="space-y-3">
-        <p className="flex items-center gap-2 font-semibold text-white"><CalendarDays className="h-4 w-4 text-nest-300" /> {t('itinerary')}</p>
+        <p className="flex items-center gap-2 font-semibold text-ink"><CalendarDays className="h-4 w-4 text-accent" /> {t('itinerary')}</p>
         {listed.map((i) => (
           <GlassCard key={i} className="p-4">
             <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-semibold text-white">{t('dayN')} {i + 1}</span>
-              <span className="text-sm text-slate-400 first-letter:uppercase">{fmt.format(calendar[i].date)}</span>
-              {cities.length > 1 && calendar[i].city && <span className="text-xs text-nest-300">· {calendar[i].city}</span>}
+              <span className="font-semibold text-ink">{t('dayN')} {i + 1}</span>
+              <span className="text-sm text-ink-3 first-letter:uppercase">{fmt.format(calendar[i].date)}</span>
+              {cities.length > 1 && calendar[i].city && <span className="text-xs text-accent">· {calendar[i].city}</span>}
             </p>
-            {byDay[i].length ? <ul className="space-y-2">{byDay[i].map(row)}</ul> : <p className="text-sm text-slate-500 italic">{t('freeDay')}</p>}
+            {byDay[i].length ? <ul className="space-y-2">{byDay[i].map(row)}</ul> : <p className="text-sm text-ink-4 italic">{t('freeDay')}</p>}
           </GlassCard>
         ))}
-        {!listed.length && <p className="text-sm text-slate-400">{t('longStayHint')}</p>}
+        {!listed.length && <p className="text-sm text-ink-3">{t('longStayHint')}</p>}
       </div>
     </div>
   )
@@ -157,7 +157,7 @@ function OwnPlanForm({ cities, days, onAdd }: { cities: string[]; days: string[]
   const [cat, setCat] = useState<ActCat>('other')
   const [price, setPrice] = useState('')
   const [day, setDay] = useState('')
-  const field = 'rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none'
+  const field = 'rounded-lg border border-ink/10 bg-inset px-3 py-2 text-sm text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none'
   const submit = () => {
     if (!title.trim()) return
     onAdd({ title: title.trim().slice(0, 80), cat, price: parseEuros(price) ?? undefined, city: cities.length === 1 ? cities[0] : undefined },
@@ -166,7 +166,7 @@ function OwnPlanForm({ cities, days, onAdd }: { cities: string[]; days: string[]
     setPrice('')
   }
   return (
-    <form className="mt-4 grid grid-cols-[7.5rem_4.5rem_minmax(0,1fr)] gap-2 border-t border-white/10 pt-4 lg:grid-cols-[minmax(0,1fr)_8rem_5rem_10rem_auto]"
+    <form className="mt-4 grid grid-cols-[7.5rem_4.5rem_minmax(0,1fr)] gap-2 border-t border-ink/10 pt-4 lg:grid-cols-[minmax(0,1fr)_8rem_5rem_10rem_auto]"
       onSubmit={(e) => { e.preventDefault(); submit() }}>
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('ownPlanPh')} aria-label={t('addPlan')} maxLength={80}
         className={cx(field, 'col-span-3 min-w-0 lg:col-span-1')} />

@@ -21,11 +21,11 @@ export default function LookPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: Pa
   return (
     <GlassCard className="space-y-4 p-5">
       <div>
-        <p className="mb-2 flex items-center gap-2 text-xs font-medium tracking-wide text-slate-400 uppercase"><Palette className="h-3.5 w-3.5" /> {t('tripColor')}</p>
+        <p className="mb-2 flex items-center gap-2 text-xs font-medium tracking-wide text-ink-3 uppercase"><Palette className="h-3.5 w-3.5" /> {t('tripColor')}</p>
         <div className="flex flex-wrap items-center gap-2">
           {flag && (
             <button type="button" onClick={() => onTrip({ theme: undefined })}
-              className={cx('flex h-8 items-center gap-1.5 rounded-full px-3 text-xs ring-2', !trip.theme ? 'bg-white/15 text-white ring-white' : 'bg-white/5 text-slate-300 ring-transparent')}>
+              className={cx('flex h-8 items-center gap-1.5 rounded-full px-3 text-xs ring-2', !trip.theme ? 'bg-ink/15 text-ink ring-ink' : 'bg-ink/5 text-ink-2 ring-transparent')}>
               <Flag className="h-3.5 w-3.5" /> {trip.destination?.flag}
               <span className="h-3 w-3 rounded-full" style={{ background: flag.accent }} />
               <span className="h-3 w-3 rounded-full" style={{ background: flag.alt }} />
@@ -33,7 +33,7 @@ export default function LookPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: Pa
           )}
           {PRESETS.map((c) => (
             <button key={c} type="button" aria-label={c} onClick={() => pick(c)}
-              className={cx('grid h-8 w-8 place-items-center rounded-full ring-2', trip.theme && current === c ? 'ring-white' : 'ring-transparent')}
+              className={cx('grid h-8 w-8 place-items-center rounded-full ring-2', trip.theme && current === c ? 'ring-ink' : 'ring-transparent')}
               style={{ background: c }}>
               {trip.theme && current === c && <Check className="h-4 w-4 text-slate-950" />}
             </button>
@@ -44,13 +44,13 @@ export default function LookPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: Pa
         </div>
       </div>
       <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (validCover || !cover.trim()) onTrip({ cover: cover.trim() || undefined }) }}>
-        <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-slate-400 uppercase"><ImageIcon className="h-3.5 w-3.5" /> {t('coverPhoto')}</p>
+        <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-ink-3 uppercase"><ImageIcon className="h-3.5 w-3.5" /> {t('coverPhoto')}</p>
         <div className="flex gap-2">
           <input value={cover} onChange={(e) => setCover(e.target.value)} placeholder={t('coverPh')} type="url" aria-label={t('coverPhoto')}
-            className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950/50 px-3 py-1.5 text-sm text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none" />
+            className="min-w-0 flex-1 rounded-lg border border-ink/10 bg-inset px-3 py-1.5 text-sm text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none" />
           <Button type="submit" variant="ghost" className="py-1.5 text-sm" disabled={!!cover.trim() && !validCover}>{t('save')}</Button>
         </div>
-        <p className="text-xs text-slate-500">{t('coverNote')}</p>
+        <p className="text-xs text-ink-4">{t('coverNote')}</p>
       </form>
     </GlassCard>
   )

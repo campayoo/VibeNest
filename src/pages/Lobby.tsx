@@ -66,7 +66,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
 
   const header = (
     <AppHeader>
-      {status === 'offline' && <CloudOff className="h-4 w-4 text-amber-300" aria-label={t('syncOffline')} />}
+      {status === 'offline' && <CloudOff className="h-4 w-4 text-amber-600 dark:text-amber-300" aria-label={t('syncOffline')} />}
     </AppHeader>
   )
 
@@ -74,7 +74,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     return (
       <>
         {header}
-        <main className="relative z-10 mx-auto grid max-w-md place-items-center gap-4 px-6 py-24 text-center text-slate-300">
+        <main className="relative z-10 mx-auto grid max-w-md place-items-center gap-4 px-6 py-24 text-center text-ink-2">
           {ready ? (
             <>
               <p>{t('notFound')}</p>
@@ -117,22 +117,23 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     <>
       {header}
       <main className="relative z-10 mx-auto max-w-6xl space-y-5 px-4 pb-28 sm:px-6 lg:pb-16">
-        <GlassCard className="relative overflow-hidden">
+        {/* Con foto de portada la cabecera va en oscuro para que el texto se lea sobre la imagen. */}
+        <GlassCard className={cx('relative overflow-hidden', photo && 'dark bg-slate-900!')}>
           {photo && <img src={photo} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} className="absolute inset-0 h-full w-full object-cover" />}
           <div className={cx('absolute inset-0', photo && 'bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-slate-950/10 lg:bg-gradient-to-r')} />
           <div className={cx('relative flex flex-col gap-4 p-5 lg:flex-row lg:items-end lg:justify-between', photo && 'min-h-56 justify-end')}>
           <div className="min-w-0">
-            <p className="text-xs tracking-wide text-slate-400 uppercase">
-              <InlineEdit label={t('tripName')} value={room.name} onCommit={(name) => setMeta({ name: name.slice(0, 40) })} /> · <span className="font-mono text-nest-300">{code}</span>
+            <p className="text-xs tracking-wide text-ink-3 uppercase">
+              <InlineEdit label={t('tripName')} value={room.name} onCommit={(name) => setMeta({ name: name.slice(0, 40) })} /> · <span className="font-mono text-accent">{code}</span>
             </p>
-            <h1 className="truncate text-2xl font-bold text-white sm:text-3xl">
+            <h1 className="truncate text-2xl font-bold text-ink sm:text-3xl">
               {dest ? `${dest.flag} ${dest.city}${dest.country ? `, ${dest.country}` : ''}` : t('noDestination')}
             </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-300">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-ink-2">
               <CalendarDays className="h-4 w-4 shrink-0" />
               {dateFmt.format(new Date(trip.start))} – {dateFmt.format(new Date(trip.end))} · {tripDays(trip)} {t('days')} ·{' '}
               {trip.travelers} {t('people')}
-              <span className="inline-flex items-center gap-1 text-slate-400">
+              <span className="inline-flex items-center gap-1 text-ink-3">
                 · <Plane className="h-3.5 w-3.5" /> {trip.airport}{dest?.iata ? ` → ${dest.iata}` : ''}
               </span>
             </p>
@@ -175,10 +176,10 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                   <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
                     <RouteCard trip={trip} mode={room.mode} className="aspect-square w-full lg:aspect-auto lg:h-[26rem]" />
                     <div className="space-y-4">
-                      <p className="text-sm text-slate-300">
-                        {t(`k_${trip.kind ?? 'getaway'}`)} · {t('tripMode')}: <span className="font-medium text-white">{t(room.mode)}</span>
+                      <p className="text-sm text-ink-2">
+                        {t(`k_${trip.kind ?? 'getaway'}`)} · {t('tripMode')}: <span className="font-medium text-ink">{t(room.mode)}</span>
                         {trip.stay && (
-                          <> · {t('stayLabel')}: <span className="font-medium text-white">{stayTitle(trip.stay, trip.customStay, lang)}</span></>
+                          <> · {t('stayLabel')}: <span className="font-medium text-ink">{stayTitle(trip.stay, trip.customStay, lang)}</span></>
                         )}
                       </p>
                       {trip.kind !== 'stay' && <StopsPanel trip={trip} onTrip={updateTrip} />}

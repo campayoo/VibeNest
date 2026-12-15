@@ -12,7 +12,7 @@ export interface TripTheme {
   alt: string
 }
 
-export const DEFAULT_THEME: TripTheme = { accent: '#8b5cf6', alt: '#10b981' }
+export const DEFAULT_THEME: TripTheme = { accent: '#f0603c', alt: '#0ea5a3' }
 
 /** Paleta orientada a fondo oscuro sacada de cada bandera: [principal, secundario]. */
 const FLAG_THEMES: Record<string, [string, string]> = {
@@ -32,7 +32,7 @@ const FLAG_THEMES: Record<string, [string, string]> = {
 }
 
 /** Colores sugeridos para elegir a mano. */
-export const PRESETS = ['#8b5cf6', '#ec4899', '#f97316', '#facc15', '#22c55e', '#14b8a6', '#3b82f6', '#ef4444']
+export const PRESETS = ['#f0603c', '#8b5cf6', '#ec4899', '#facc15', '#22c55e', '#14b8a6', '#3b82f6', '#ef4444']
 
 export function flagTheme(flag?: string): TripTheme | undefined {
   const pair = flag ? FLAG_THEMES[flag] : undefined

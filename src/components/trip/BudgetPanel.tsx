@@ -24,7 +24,7 @@ export default function BudgetPanel({ trip, mode, onTrip }: Props) {
   const [label, setLabel] = useState('')
   const [amount, setAmount] = useState('')
   const est = estimateTrip(trip, mode)
-  if (!est) return <p className="py-16 text-center text-sm text-slate-400">{t('pickFirst')}</p>
+  if (!est) return <p className="py-16 text-center text-sm text-ink-3">{t('pickFirst')}</p>
 
   const days = tripDays(trip)
   const overrides = trip.overrides ?? {}
@@ -55,13 +55,13 @@ export default function BudgetPanel({ trip, mode, onTrip }: Props) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {kpis.map(([k, value]) => (
           <GlassCard key={k} className="p-4">
-            <p className="text-2xl font-bold text-white">{value}</p>
-            <p className="text-xs tracking-wide text-slate-400 uppercase">{k}</p>
+            <p className="text-2xl font-bold text-ink">{value}</p>
+            <p className="text-xs tracking-wide text-ink-3 uppercase">{k}</p>
           </GlassCard>
         ))}
       </div>
       <GlassCard className="space-y-3 p-5">
-        <div className="flex h-3 overflow-hidden rounded-full bg-white/5">
+        <div className="flex h-3 overflow-hidden rounded-full bg-ink/5">
           {CATEGORIES.map((c) => (
             <div key={c} className={COLORS[c]} style={{ width: `${(est.breakdown[c] / Math.max(est.perPerson, 1)) * 100}%` }} />
           ))}
@@ -69,48 +69,48 @@ export default function BudgetPanel({ trip, mode, onTrip }: Props) {
         <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {BASE_CATEGORIES.map((c) => (
             <li key={c} className="flex items-center justify-between gap-2 text-sm">
-              <span className="flex items-center gap-2 text-slate-300">
+              <span className="flex items-center gap-2 text-ink-2">
                 <span className={`h-2.5 w-2.5 rounded-full ${COLORS[c]}`} /> {t(`c_${c}`)}
                 {overrides[c] !== undefined && (
                   <button type="button" onClick={() => setOverride(c, null)} title={t('reset')} aria-label={t('reset')}
-                    className="text-[10px] text-amber-300 hover:text-white">
+                    className="text-[10px] text-amber-600 dark:text-amber-300 hover:text-ink">
                     <RotateCcw className="inline h-3 w-3" /> {t('manual')}
                   </button>
                 )}
               </span>
               <InlineEdit type="number" label={`${t('edit')} ${t(`c_${c}`)}`} value={est.breakdown[c]}
-                display={<span className="font-medium text-white">{euros(est.breakdown[c], lang)}</span>}
+                display={<span className="font-medium text-ink">{euros(est.breakdown[c], lang)}</span>}
                 onCommit={(v) => { const n = parseEuros(v); if (n !== null) setOverride(c, n) }} />
             </li>
           ))}
         </ul>
 
         {/* Gastos añadidos por el grupo */}
-        <div className="space-y-2 border-t border-white/10 pt-3">
+        <div className="space-y-2 border-t border-ink/10 pt-3">
           {extras.map((x) => (
             <div key={x.id} className="flex items-center justify-between gap-2 text-sm">
-              <span className="flex min-w-0 items-center gap-2 text-slate-300">
+              <span className="flex min-w-0 items-center gap-2 text-ink-2">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLORS.extra}`} />
                 <span className="truncate">{x.label}</span>
               </span>
               <span className="flex items-center gap-2">
-                <span className="font-medium text-white">{euros(x.amount, lang)}</span>
+                <span className="font-medium text-ink">{euros(x.amount, lang)}</span>
                 <button type="button" aria-label={t('remove')} onClick={() => onTrip({ extras: extras.filter((e) => e.id !== x.id) })}
-                  className="text-slate-500 hover:text-rose-300"><X className="h-4 w-4" /></button>
+                  className="text-ink-4 hover:text-rose-600 dark:hover:text-rose-300"><X className="h-4 w-4" /></button>
               </span>
             </div>
           ))}
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addExtra() }}>
             <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t('expensePh')} aria-label={t('addExpense')} maxLength={60}
-              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950/50 px-3 py-1.5 text-sm text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none" />
+              className="min-w-0 flex-1 rounded-lg border border-ink/10 bg-inset px-3 py-1.5 text-sm text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none" />
             <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="€" aria-label={t('amount')} inputMode="decimal"
-              className="w-20 rounded-lg border border-white/10 bg-slate-950/50 px-3 py-1.5 text-right text-sm text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none" />
+              className="w-20 rounded-lg border border-ink/10 bg-inset px-3 py-1.5 text-right text-sm text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none" />
             <Button type="submit" variant="ghost" className="px-2.5 py-1.5" aria-label={t('addExpense')} title={t('addExpense')}>
               <Plus className="h-4 w-4" />
             </Button>
           </form>
         </div>
-        <p className="text-xs text-slate-500">{t('estimateNote')}</p>
+        <p className="text-xs text-ink-4">{t('estimateNote')}</p>
       </GlassCard>
     </div>
   )

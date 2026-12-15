@@ -47,24 +47,24 @@ export default function TripWizard({ room, initial = 'basics', onTrip, onMode, o
         {STEPS.map((s, n) => (
           <li key={s} className="flex flex-1 items-center gap-2">
             <button type="button" onClick={() => (n < i || canNext) && setStep(s)}
-              className={cx('flex items-center gap-2 text-sm', n <= i ? 'text-white' : 'text-slate-500')}>
+              className={cx('flex items-center gap-2 text-sm', n <= i ? 'text-ink' : 'text-ink-4')}>
               <span className={cx('grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold',
-                n < i ? 'bg-emerald-500 text-slate-950' : n === i ? 'bg-nest-500 text-white' : 'bg-white/10')}>
+                n < i ? 'bg-emerald-500 text-slate-950' : n === i ? 'bg-nest-500 text-white' : 'bg-ink/10')}>
                 {n < i ? <Check className="h-4 w-4" /> : n + 1}
               </span>
               <span className={cx('hidden sm:inline', n === i && 'font-semibold')}>{t(TITLES[s])}</span>
             </button>
-            {n < STEPS.length - 1 && <span className="h-px flex-1 bg-white/10" />}
+            {n < STEPS.length - 1 && <span className="h-px flex-1 bg-ink/10" />}
           </li>
         ))}
       </ol>
-      <h2 className="mb-4 text-xl font-bold text-white sm:hidden">{t(TITLES[step])}</h2>
+      <h2 className="mb-4 text-xl font-bold text-ink sm:hidden">{t(TITLES[step])}</h2>
 
       {step === 'basics' && <BasicsStep room={room} onTrip={onTrip} onMode={onMode} />}
       {step === 'destination' && <DestinationStep room={room} onTrip={onTrip} />}
       {step === 'stay' && <StayStep room={room} onTrip={onTrip} />}
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex gap-3 border-t border-white/10 bg-slate-950/80 p-4 backdrop-blur-lg sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="fixed inset-x-0 bottom-0 z-20 flex gap-3 border-t border-ink/10 bg-page/90 p-4 backdrop-blur-lg sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
         {i > 0 && (
           <Button variant="ghost" onClick={() => setStep(STEPS[i - 1])} className="flex-1 sm:flex-none">
             <ArrowLeft className="h-4 w-4" /> {t('prev')}

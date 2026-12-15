@@ -11,7 +11,7 @@ export default function Panel3D({ className, children }: { className?: string; c
   const { t } = useI18n()
   return (
     <GlassCard className={cx('relative overflow-hidden rounded-3xl', className)}>
-      <Suspense fallback={<div className="grid h-full place-items-center text-slate-400">{t('loading3d')}</div>}>
+      <Suspense fallback={<div className="grid h-full place-items-center text-ink-3">{t('loading3d')}</div>}>
         {children}
       </Suspense>
     </GlassCard>

@@ -28,7 +28,7 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
   const [draft, setDraft] = useState('')
   const pack = packs.get(me.id) ?? EMPTY_PACK
   const items = packingList(trip).filter((i) => !pack.removed.includes(i.id))
-  if (!trip.destination) return <p className="py-16 text-center text-sm text-slate-400">{t('pickFirst')}</p>
+  if (!trip.destination) return <p className="py-16 text-center text-sm text-ink-3">{t('pickFirst')}</p>
 
   const total = items.length + pack.custom.length
   const done = [...items.map((i) => i.id), ...pack.custom.map((c) => c.id)].filter((id) => pack.checked.includes(id)).length
@@ -48,27 +48,27 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
     const who = extra.shared ? claimers(id) : []
     return (
       <li key={id} className={cx('group flex items-center gap-2 rounded-xl border px-3 py-2 transition',
-        checked ? 'border-emerald-400/40 bg-emerald-400/10' : 'border-white/10 bg-white/5 hover:bg-white/10')}>
+        checked ? 'border-emerald-400/40 bg-emerald-400/10' : 'border-ink/10 bg-ink/5 hover:bg-ink/10')}>
         <button type="button" onClick={() => toggle('checked', id)} aria-pressed={checked} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
           <span className={cx('grid h-5 w-5 shrink-0 place-items-center rounded-full border',
-            checked ? 'border-emerald-400 bg-emerald-400 text-slate-950' : 'border-slate-500')}>
+            checked ? 'border-emerald-400 bg-emerald-400 text-slate-950' : 'border-ink-4')}>
             {checked && <Check className="h-3.5 w-3.5" />}
           </span>
-          <span className={cx('min-w-0 text-sm', checked ? 'text-slate-400 line-through' : 'text-white')}>
+          <span className={cx('min-w-0 text-sm', checked ? 'text-ink-3 line-through' : 'text-ink')}>
             {label}
-            {extra.qty && extra.qty > 1 && <span className="ml-1.5 rounded bg-white/10 px-1.5 text-xs text-slate-300">×{extra.qty}</span>}
+            {extra.qty && extra.qty > 1 && <span className="ml-1.5 rounded bg-ink/10 px-1.5 text-xs text-ink-2">×{extra.qty}</span>}
           </span>
         </button>
         {extra.shared && (
           <button type="button" onClick={() => toggle('claims', id)}
             className={cx('flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px]',
-              who.length ? 'bg-nest-500/25 text-nest-200' : 'bg-amber-400/15 text-amber-200')}>
+              who.length ? 'bg-nest-500/25 text-accent' : 'bg-amber-400/15 text-amber-600 dark:text-amber-300')}>
             <Users className="h-3 w-3" />
             {who.length ? who.map(nameOf).join(', ') : t('iBringIt')}
           </button>
         )}
         <button type="button" aria-label={`${t('remove')}: ${label}`} onClick={extra.onRemove}
-          className="shrink-0 text-slate-500 opacity-50 group-hover:opacity-100 hover:text-rose-300"><X className="h-4 w-4" /></button>
+          className="shrink-0 text-ink-4 opacity-50 group-hover:opacity-100 hover:text-rose-600 dark:hover:text-rose-300"><X className="h-4 w-4" /></button>
       </li>
     )
   }
@@ -78,15 +78,15 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
       <GlassCard className="flex items-center gap-4 p-5">
         <div className="relative grid h-16 w-16 shrink-0 place-items-center">
           <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90">
-            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" className="text-white/10" />
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" className="text-ink/10" />
             <circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
               className="text-emerald-400 transition-all" strokeDasharray={`${(done / Math.max(total, 1)) * 97.4} 97.4`} />
           </svg>
-          <Luggage className="h-6 w-6 text-white" />
+          <Luggage className="h-6 w-6 text-ink" />
         </div>
         <div>
-          <p className="text-lg font-semibold text-white">{t('myPack')} · {done}/{total}</p>
-          <p className="text-sm text-slate-400">{t('packNote')}</p>
+          <p className="text-lg font-semibold text-ink">{t('myPack')} · {done}/{total}</p>
+          <p className="text-sm text-ink-3">{t('packNote')}</p>
         </div>
       </GlassCard>
 
@@ -97,7 +97,7 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
           const Icon = ICONS[c]
           return (
             <GlassCard key={c} className="p-4">
-              <p className="mb-3 flex items-center gap-2 font-semibold text-white"><Icon className="h-4 w-4 text-nest-300" /> {t(`pk_${c}`)}</p>
+              <p className="mb-3 flex items-center gap-2 font-semibold text-ink"><Icon className="h-4 w-4 text-accent" /> {t(`pk_${c}`)}</p>
               <ul className="space-y-2">
                 {list.map((i) => tile(i.id, i.label[lang], { qty: i.qty, shared: i.shared, onRemove: () => onPack({ ...pack, removed: [...pack.removed, i.id] }) }))}
               </ul>
@@ -105,17 +105,17 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
           )
         })}
         <GlassCard className="p-4">
-          <p className="mb-3 flex items-center gap-2 font-semibold text-white"><Plus className="h-4 w-4 text-nest-300" /> {t('pk_mine')}</p>
+          <p className="mb-3 flex items-center gap-2 font-semibold text-ink"><Plus className="h-4 w-4 text-accent" /> {t('pk_mine')}</p>
           <ul className="space-y-2">
             {pack.custom.map((c) => tile(c.id, c.label, { onRemove: () => onPack({ ...pack, custom: pack.custom.filter((x) => x.id !== c.id) }) }))}
           </ul>
           <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); add() }}>
             <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t('packPh')} aria-label={t('addItem')} maxLength={60}
-              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950/50 px-3 py-1.5 text-sm text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none" />
+              className="min-w-0 flex-1 rounded-lg border border-ink/10 bg-inset px-3 py-1.5 text-sm text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none" />
             <Button type="submit" variant="ghost" className="px-2.5 py-1.5" aria-label={t('addItem')}><Plus className="h-4 w-4" /></Button>
           </form>
           {pack.removed.length > 0 && (
-            <button type="button" onClick={() => onPack({ ...pack, removed: [] })} className="mt-3 text-xs text-slate-400 hover:text-white">
+            <button type="button" onClick={() => onPack({ ...pack, removed: [] })} className="mt-3 text-xs text-ink-3 hover:text-ink">
               {t('restoreItems')} ({pack.removed.length})
             </button>
           )}

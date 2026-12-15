@@ -22,7 +22,7 @@ const ROUTE = '#facc15'
 /** Halo: esfera trasera con brillo de Fresnel (más intenso en el borde). */
 const atmosphere = {
   vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-  fragmentShader: `varying vec3 vN; void main(){ float i = pow(0.62 - dot(vN, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(0.55,0.45,1.0,1.0) * i; }`,
+  fragmentShader: `varying vec3 vN; void main(){ float i = pow(0.62 - dot(vN, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(0.45,0.68,1.0,1.0) * i; }`,
 }
 
 /** Planeta con halo. Por defecto usa la textura de tierra compartida; «Mi mundo» pasa su variante con países resaltados. */

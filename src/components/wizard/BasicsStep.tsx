@@ -45,13 +45,13 @@ export default function BasicsStep({ room, onTrip, onMode }: Props) {
             return (
               <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
                 className={cx('flex items-start gap-3 rounded-2xl border p-3 text-left transition',
-                  kind === k ? 'border-nest-400 bg-nest-500/20' : 'border-white/10 bg-white/5 hover:bg-white/10')}>
-                <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', kind === k ? 'bg-nest-500 text-white' : 'bg-white/10 text-slate-300')}>
+                  kind === k ? 'border-nest-400 bg-nest-500/20' : 'border-ink/10 bg-ink/5 hover:bg-ink/10')}>
+                <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', kind === k ? 'bg-nest-500 text-white' : 'bg-ink/10 text-ink-2')}>
                   <Icon className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block font-semibold text-white">{t(`k_${k}`)}</span>
-                  <span className="block text-xs text-slate-400">{t(`kb_${k}`)}</span>
+                  <span className="block font-semibold text-ink">{t(`k_${k}`)}</span>
+                  <span className="block text-xs text-ink-3">{t(`kb_${k}`)}</span>
                 </span>
               </button>
             )
@@ -69,9 +69,9 @@ export default function BasicsStep({ room, onTrip, onMode }: Props) {
         <label className="block">
           <FieldLabel>{t('airport')}</FieldLabel>
           <span className="relative block">
-            <Plane className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Plane className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-3" />
             <select value={trip.airport} onChange={(e) => onTrip({ airport: e.target.value })}
-              className="w-full appearance-none rounded-xl border border-white/10 bg-slate-950/50 py-2.5 pr-3 pl-9 text-white focus:border-nest-400 focus:outline-none">
+              className="w-full appearance-none rounded-xl border border-ink/10 bg-inset py-2.5 pr-3 pl-9 text-ink focus:border-nest-400 focus:outline-none">
               {AIRPORTS.map((a) => (
                 <option key={a.iata} value={a.iata}>{a.city} ({a.iata})</option>
               ))}

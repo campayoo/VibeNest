@@ -29,7 +29,7 @@ export interface EditEvents {
 
 /** Más de esto (px) entre pulsar y soltar = el usuario estaba girando la cámara, no tocando. */
 const DRAG_TOLERANCE = 6
-const ACTION_COLOR = '#a78bfa'
+const ACTION_COLOR = '#f0603c'
 const SELECT_COLOR = '#38bdf8'
 
 /** Halo en el suelo bajo los objetos interactivos: late suave y se ilumina al pasar por encima o al seleccionarlo. */

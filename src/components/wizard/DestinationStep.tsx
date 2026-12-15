@@ -88,16 +88,16 @@ export default function DestinationStep({ room, onTrip }: Props) {
       {view === 'list' ? (
         <>
           <label className="relative block">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-3" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('searchPh')} type="search"
-              className="w-full rounded-xl border border-white/10 bg-slate-950/50 py-2.5 pr-3 pl-9 text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none" />
+              className="w-full rounded-xl border border-ink/10 bg-inset py-2.5 pr-3 pl-9 text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none" />
           </label>
           <div className="flex flex-wrap gap-2">
             {(['all', ...REGIONS] as const).map((r) => (
               <Chip key={r} active={region === r} onClick={() => setRegion(r)}>{t(`r_${r}`)}</Chip>
             ))}
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-ink-3">
             {groups.length} {t('countries')} · {list.length} {t('destinations')}
           </p>
           <div className="space-y-2">
@@ -106,18 +106,18 @@ export default function DestinationStep({ room, onTrip }: Props) {
               return (
                 <GlassCard key={country} className="overflow-hidden">
                   <button type="button" aria-expanded={open} onClick={() => setOpenCountry(open ? null : country)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
-                    <span className="min-w-0 truncate font-semibold text-white">
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-ink/5">
+                    <span className="min-w-0 truncate font-semibold text-ink">
                       <span className="mr-2">{items[0].flag}</span>{country}
-                      <span className="ml-2 text-xs font-normal text-slate-400">{items.length} {t('destinations')}</span>
+                      <span className="ml-2 text-xs font-normal text-ink-3">{items.length} {t('destinations')}</span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-2 text-xs text-slate-400">
-                      {t('from')} <span className="font-semibold text-emerald-300">{euros(from, lang)}</span>
+                    <span className="flex shrink-0 items-center gap-2 text-xs text-ink-3">
+                      {t('from')} <span className="font-semibold text-emerald-600 dark:text-emerald-300">{euros(from, lang)}</span>
                       <ChevronDown className={cx('h-4 w-4 transition', open && 'rotate-180')} />
                     </span>
                   </button>
                   {open && (
-                    <div className="grid grid-cols-1 gap-3 border-t border-white/10 p-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 border-t border-ink/10 p-3 sm:grid-cols-2 lg:grid-cols-3">
                       {items.map((d) => (
                         <DestinationCard key={d.id} dest={d} cost={cost} selected={trip.destination?.id === d.id} onSelect={() => select(d)} />
                       ))}
@@ -145,8 +145,8 @@ export default function DestinationStep({ room, onTrip }: Props) {
             </Button>
           </form>
           {source && (
-            <p className="flex items-center gap-2 text-xs text-slate-400">
-              {source === 'ai' ? <Bot className="h-4 w-4 text-nest-300" /> : <Cpu className="h-4 w-4" />}
+            <p className="flex items-center gap-2 text-xs text-ink-3">
+              {source === 'ai' ? <Bot className="h-4 w-4 text-accent" /> : <Cpu className="h-4 w-4" />}
               {source === 'ai' ? t('byAi') : t('byLocal')}
             </p>
           )}
@@ -155,7 +155,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
               <DestinationCard key={d.id} dest={d} cost={cost} detailed selected={trip.destination?.id === d.id} onSelect={() => select(d)} />
             ))}
           </div>
-          {!trip.ideas?.length && !loading && <p className="py-8 text-center text-sm text-slate-400">{t('ideasEmpty')}</p>}
+          {!trip.ideas?.length && !loading && <p className="py-8 text-center text-sm text-ink-3">{t('ideasEmpty')}</p>}
         </>
       )}
     </div>

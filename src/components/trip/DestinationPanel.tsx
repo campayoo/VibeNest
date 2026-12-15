@@ -19,17 +19,17 @@ export default function DestinationPanel({ trip, onTrip }: { trip: Trip; onTrip:
   return (
     <GlassCard className="space-y-4 p-5">
       <div>
-        <p className="mb-2 text-xs font-medium tracking-wide text-slate-400 uppercase">{t('destDetails')}</p>
+        <p className="mb-2 text-xs font-medium tracking-wide text-ink-3 uppercase">{t('destDetails')}</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-          <dt className="text-slate-400">{t('city')}</dt>
-          <dd><InlineEdit label={t('city')} value={dest.city} onCommit={text('city', 60)} className="text-white" /></dd>
-          <dt className="text-slate-400">{t('country')}</dt>
-          <dd><InlineEdit label={t('country')} value={dest.country} onCommit={text('country', 60)} className="text-white" /></dd>
-          <dt className="text-slate-400">{t('flag')}</dt>
+          <dt className="text-ink-3">{t('city')}</dt>
+          <dd><InlineEdit label={t('city')} value={dest.city} onCommit={text('city', 60)} className="text-ink" /></dd>
+          <dt className="text-ink-3">{t('country')}</dt>
+          <dd><InlineEdit label={t('country')} value={dest.country} onCommit={text('country', 60)} className="text-ink" /></dd>
+          <dt className="text-ink-3">{t('flag')}</dt>
           <dd><InlineEdit label={t('flag')} value={dest.flag} onCommit={text('flag', 8)} /></dd>
-          <dt className="text-slate-400">{t('dailySpend')}</dt>
+          <dt className="text-ink-3">{t('dailySpend')}</dt>
           <dd>
-            <InlineEdit type="number" label={t('dailySpend')} value={dest.daily} display={<span className="text-white">{euros(dest.daily, lang)}</span>}
+            <InlineEdit type="number" label={t('dailySpend')} value={dest.daily} display={<span className="text-ink">{euros(dest.daily, lang)}</span>}
               onCommit={(v) => { const n = parseEuros(v); if (n) patch({ daily: Math.min(n, 2000) }) }} />
           </dd>
         </dl>

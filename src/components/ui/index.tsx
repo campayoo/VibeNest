@@ -28,7 +28,7 @@ export function Button({
         'focus-visible:ring-2 focus-visible:ring-nest-300 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         variant === 'primary'
           ? 'bg-nest-500 text-white shadow-lg shadow-nest-600/30 hover:bg-nest-600'
-          : 'glass text-slate-200 hover:bg-white/15',
+          : 'glass text-ink-2 hover:bg-ink/15',
         className,
       )}
     />
@@ -37,7 +37,7 @@ export function Button({
 
 /** Etiqueta pequeña en mayúsculas usada sobre campos y grupos. */
 export function FieldLabel({ children }: { children: ReactNode }) {
-  return <span className="mb-1 block text-xs font-medium tracking-wide text-slate-400 uppercase">{children}</span>
+  return <span className="mb-1 block text-xs font-medium tracking-wide text-ink-3 uppercase">{children}</span>
 }
 
 /** Botón conmutable tipo «píldora» (intereses, filtros). */
@@ -49,7 +49,7 @@ export function Chip({ active, onClick, children }: { active: boolean; onClick: 
       onClick={onClick}
       className={cx(
         'rounded-full border px-3 py-1 text-sm transition',
-        active ? 'border-nest-400 bg-nest-500/25 text-white' : 'border-white/10 text-slate-400 hover:text-white',
+        active ? 'border-nest-400 bg-nest-500/25 text-ink' : 'border-ink/10 text-ink-3 hover:text-ink',
       )}
     >
       {children}
@@ -70,7 +70,7 @@ export function TextField({
       <input
         {...props}
         className={cx(
-          'w-full rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2.5 text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none',
+          'w-full rounded-xl border border-ink/10 bg-inset px-3 py-2.5 text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none',
           inputClassName,
         )}
       />
@@ -91,7 +91,7 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div role="radiogroup" className={cx('flex rounded-xl bg-slate-950/50 p-1', className)}>
+    <div role="radiogroup" className={cx('flex rounded-xl bg-inset p-1', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -101,7 +101,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cx(
             'flex-1 rounded-lg px-2 py-1.5 text-sm font-medium whitespace-nowrap transition',
-            o.value === value ? 'bg-white/15 text-white shadow' : 'text-slate-400 hover:text-white',
+            o.value === value ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink',
           )}
         >
           {o.label}
@@ -116,7 +116,7 @@ export function Avatar({ name, color, emoji, size = 32 }: { name: string; color:
   return (
     <span
       title={name}
-      className="inline-grid place-items-center rounded-full font-semibold text-slate-950 ring-2 ring-slate-900"
+      className="inline-grid place-items-center rounded-full font-semibold text-slate-950 ring-2 ring-surface"
       style={{ background: color, width: size, height: size, fontSize: size * (emoji ? 0.55 : 0.42) }}
     >
       {emoji || name.charAt(0).toUpperCase()}
@@ -153,7 +153,7 @@ export function InlineEdit({
   if (draft === null) {
     return (
       <button type="button" onClick={() => setDraft(String(value))} aria-label={label} title={label}
-        className={cx('group inline-flex items-center gap-1.5 rounded-md text-left hover:text-nest-200', className)}>
+        className={cx('group inline-flex items-center gap-1.5 rounded-md text-left hover:text-accent', className)}>
         {display ?? value}
         <Pencil className="h-3 w-3 shrink-0 opacity-40 group-hover:opacity-100" />
       </button>
@@ -163,7 +163,7 @@ export function InlineEdit({
     <input autoFocus aria-label={label} type={type} inputMode={type === 'number' ? 'decimal' : undefined} min={0}
       value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit}
       onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setDraft(null) }}
-      className={cx('rounded-md border border-nest-400 bg-slate-950/70 px-2 py-0.5 text-white focus:outline-none',
+      className={cx('rounded-md border border-nest-400 bg-inset px-2 py-0.5 text-ink focus:outline-none',
         type === 'number' ? 'w-24 text-right' : 'w-full', className)} />
   )
 }

@@ -36,10 +36,10 @@ export default function AccountCard() {
   if (session) {
     return (
       <GlassCard className="flex items-center gap-3 p-4">
-        <Cloud className="h-5 w-5 shrink-0 text-emerald-300" />
+        <Cloud className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-white">{t('synced')}</p>
-          <p className="truncate text-xs text-slate-400">{session.user.email}</p>
+          <p className="text-sm font-medium text-ink">{t('synced')}</p>
+          <p className="truncate text-xs text-ink-3">{session.user.email}</p>
         </div>
         <Button variant="ghost" className="py-2" onClick={() => void signOut()}>
           <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">{t('signOut')}</span>
@@ -51,8 +51,8 @@ export default function AccountCard() {
   return (
     <GlassCard className="space-y-3 p-4">
       <div>
-        <p className="font-medium text-white">{t('accountTitle')}</p>
-        <p className="text-sm text-slate-400">{t('accountText')}</p>
+        <p className="font-medium text-ink">{t('accountTitle')}</p>
+        <p className="text-sm text-ink-3">{t('accountText')}</p>
       </div>
       {!sent ? (
         <form className="flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); void run(async () => { await sendMagicLink(email.trim()); setSent(true) })() }}>
@@ -63,13 +63,13 @@ export default function AccountCard() {
         </form>
       ) : (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void run(() => verifyCode(email.trim(), code.trim()))() }}>
-          <p className="text-sm text-emerald-300">{t('linkSent')}</p>
+          <p className="text-sm text-emerald-600 dark:text-emerald-300">{t('linkSent')}</p>
           <div className="flex items-end gap-2">
             <TextField className="flex-1" label={t('codeFromEmail')} inputMode="numeric" autoComplete="one-time-code" maxLength={10}
               value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
             <Button type="submit" disabled={busy || code.length < 6}>{t('enter')}</Button>
           </div>
-          <button type="button" className="text-xs text-slate-400 underline" onClick={() => { setSent(false); setCode('') }}>{t('changeEmail')}</button>
+          <button type="button" className="text-xs text-ink-3 underline" onClick={() => { setSent(false); setCode('') }}>{t('changeEmail')}</button>
         </form>
       )}
       {GOOGLE && (
@@ -77,7 +77,7 @@ export default function AccountCard() {
           <span className="font-bold">G</span> {t('withGoogle')}
         </Button>
       )}
-      {error && <p className="text-sm text-rose-300">{error}</p>}
+      {error && <p className="text-sm text-rose-600 dark:text-rose-300">{error}</p>}
     </GlassCard>
   )
 }

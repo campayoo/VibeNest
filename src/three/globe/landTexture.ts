@@ -68,7 +68,7 @@ export function planetCanvas(): HTMLCanvasElement {
   ctx.drawImage(mask, 0, 0)
   ctx.globalAlpha = 1
 
-  ctx.fillStyle = '#c4b5fd'
+  ctx.fillStyle = '#d6e2f2'
   const px = W / 360
   for (let lat = -90 + STEP / 2; lat < 90; lat += STEP) {
     // En latitudes altas la textura se estira: espaciamos más para que los puntos se vean regulares.

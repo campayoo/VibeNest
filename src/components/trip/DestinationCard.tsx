@@ -22,7 +22,7 @@ export default function DestinationCard({ dest, cost, selected, onSelect, detail
   const price = estimate(dest, { ...cost, people: 1 }).perPerson
   const photo = usePlacePhoto(dest.city, undefined, dest.id)
   return (
-    <GlassCard className={cx('overflow-hidden transition hover:bg-white/12', selected && 'ring-2 ring-nest-400')}>
+    <GlassCard className={cx('overflow-hidden transition hover:bg-ink/12', selected && 'ring-2 ring-nest-400')}>
       <button type="button" onClick={onSelect} aria-pressed={selected} className="flex h-full w-full flex-col text-left">
         <div className="relative h-28 w-full overflow-hidden bg-gradient-to-br from-nest-600/40 to-alt-500/20">
           {photo && <img src={photo} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} className="h-full w-full object-cover transition duration-500 hover:scale-105" />}
@@ -31,19 +31,19 @@ export default function DestinationCard({ dest, cost, selected, onSelect, detail
         <div className="flex flex-1 flex-col p-4">
         <div className="flex w-full items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate font-semibold text-white">{dest.city}</p>
-            <p className="flex items-center gap-1 text-xs text-slate-400">
+            <p className="truncate font-semibold text-ink">{dest.city}</p>
+            <p className="flex items-center gap-1 text-xs text-ink-3">
               <MapPin className="h-3 w-3" /> {dest.country}
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="font-semibold text-emerald-300">{euros(price, lang)}</p>
-            <p className="text-[10px] text-slate-400">{t('perPerson')}</p>
+            <p className="font-semibold text-emerald-600 dark:text-emerald-300">{euros(price, lang)}</p>
+            <p className="text-[10px] text-ink-3">{t('perPerson')}</p>
           </div>
         </div>
-        {detailed && dest.why && <p className="mt-2 text-xs text-nest-300">{dest.why}</p>}
+        {detailed && dest.why && <p className="mt-2 text-xs text-accent">{dest.why}</p>}
         {detailed ? (
-          <ul className="mt-2 flex-1 space-y-1 text-sm text-slate-300">
+          <ul className="mt-2 flex-1 space-y-1 text-sm text-ink-2">
             {dest.ideas.map((i) => (
               <li key={i} className="flex gap-2">
                 <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-nest-400" />
@@ -52,7 +52,7 @@ export default function DestinationCard({ dest, cost, selected, onSelect, detail
             ))}
           </ul>
         ) : (
-          <p className="mt-2 line-clamp-1 text-xs text-slate-400">{dest.tags.map((x) => t(`i_${x}`)).join(' · ')}</p>
+          <p className="mt-2 line-clamp-1 text-xs text-ink-3">{dest.tags.map((x) => t(`i_${x}`)).join(' · ')}</p>
         )}
         {selected && (
           <span className="mt-3 inline-flex items-center gap-1 self-start rounded-full bg-nest-500 px-2 py-0.5 text-xs text-white">

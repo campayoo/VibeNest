@@ -38,23 +38,23 @@ export default function VisitForm({ onAdded }: { onAdded?: () => void }) {
 
   return (
     <GlassCard className="space-y-3 p-4">
-      <p className="font-medium text-white">{t('addVisit')}</p>
+      <p className="font-medium text-ink">{t('addVisit')}</p>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <div className="relative">
           <label className="block">
             <span className="sr-only">{t('country')}</span>
-            <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-slate-500" />
+            <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-ink-4" />
             <input value={country ? `${flagOf(country)} ${countryName(country, lang)}` : query}
               onChange={(e) => { setCountry(null); setQuery(e.target.value) }}
               placeholder={t('searchCountry')}
-              className="w-full rounded-xl border border-white/10 bg-slate-950/50 py-2.5 pr-3 pl-9 text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none" />
+              className="w-full rounded-xl border border-ink/10 bg-inset py-2.5 pr-3 pl-9 text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none" />
           </label>
           {matches.length > 0 && (
-            <ul className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-white/10 bg-slate-900/95 shadow-xl backdrop-blur">
+            <ul className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-ink/10 bg-surface shadow-xl backdrop-blur">
               {matches.map(([code]) => (
                 <li key={code}>
                   <button type="button" onClick={() => setCountry(code)}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-slate-200 hover:bg-white/10">
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-ink-2 hover:bg-ink/10">
                     <span className="text-lg">{flagOf(code)}</span> {countryName(code, lang)}
                   </button>
                 </li>

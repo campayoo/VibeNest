@@ -54,42 +54,42 @@ export default function StopsPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: P
 
   return (
     <GlassCard className="space-y-3 p-5">
-      <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-slate-400 uppercase"><Route className="h-3.5 w-3.5" /> {t('route')}</p>
+      <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-ink-3 uppercase"><Route className="h-3.5 w-3.5" /> {t('route')}</p>
       <ol className="space-y-2">
         {legs.map((leg, i) => (
-          <li key={`${leg.dest.id}-${i}`} className="flex items-center gap-2 rounded-xl bg-white/5 px-2.5 py-2 sm:px-3">
+          <li key={`${leg.dest.id}-${i}`} className="flex items-center gap-2 rounded-xl bg-ink/5 px-2.5 py-2 sm:px-3">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-nest-500 text-xs font-bold text-white">{i + 1}</span>
-            <span className="min-w-0 flex-1 truncate text-sm text-white">{leg.dest.flag} {leg.dest.city}</span>
+            <span className="min-w-0 flex-1 truncate text-sm text-ink">{leg.dest.flag} {leg.dest.city}</span>
             {i === 0 ? (
-              <span className="text-xs text-slate-400">{leg.nights} {leg.nights === 1 ? t('night') : t('nights')}</span>
+              <span className="text-xs text-ink-3">{leg.nights} {leg.nights === 1 ? t('night') : t('nights')}</span>
             ) : (
               <>
-                <span className="flex items-center gap-1 text-xs text-slate-300">
-                  <button type="button" aria-label="−" onClick={() => setNights(i - 1, leg.nights - 1)} className="grid h-6 w-6 place-items-center rounded-md bg-white/10 hover:bg-white/20"><Minus className="h-3 w-3" /></button>
+                <span className="flex items-center gap-1 text-xs text-ink-2">
+                  <button type="button" aria-label="−" onClick={() => setNights(i - 1, leg.nights - 1)} className="grid h-6 w-6 place-items-center rounded-md bg-ink/10 hover:bg-ink/20"><Minus className="h-3 w-3" /></button>
                   <span className="w-6 text-center sm:w-14">{leg.nights}<span className="hidden sm:inline"> {leg.nights === 1 ? t('night') : t('nights')}</span></span>
-                  <button type="button" aria-label="+" onClick={() => setNights(i - 1, leg.nights + 1)} className="grid h-6 w-6 place-items-center rounded-md bg-white/10 hover:bg-white/20"><Plus className="h-3 w-3" /></button>
+                  <button type="button" aria-label="+" onClick={() => setNights(i - 1, leg.nights + 1)} className="grid h-6 w-6 place-items-center rounded-md bg-ink/10 hover:bg-ink/20"><Plus className="h-3 w-3" /></button>
                 </span>
                 <span className="flex">
-                  <button type="button" aria-label={t('moveUp')} disabled={i === 1} onClick={() => move(i - 1, -1)} className="p-1 text-slate-400 hover:text-white disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
-                  <button type="button" aria-label={t('moveDown')} disabled={i === legs.length - 1} onClick={() => move(i - 1, 1)} className="p-1 text-slate-400 hover:text-white disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
-                  <button type="button" aria-label={t('remove')} onClick={() => save(stops.filter((_, j) => j !== i - 1))} className="p-1 text-slate-500 hover:text-rose-300"><X className="h-4 w-4" /></button>
+                  <button type="button" aria-label={t('moveUp')} disabled={i === 1} onClick={() => move(i - 1, -1)} className="p-1 text-ink-3 hover:text-ink disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+                  <button type="button" aria-label={t('moveDown')} disabled={i === legs.length - 1} onClick={() => move(i - 1, 1)} className="p-1 text-ink-3 hover:text-ink disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+                  <button type="button" aria-label={t('remove')} onClick={() => save(stops.filter((_, j) => j !== i - 1))} className="p-1 text-ink-4 hover:text-rose-600 dark:hover:text-rose-300"><X className="h-4 w-4" /></button>
                 </span>
               </>
             )}
           </li>
         ))}
       </ol>
-      {overbooked && <p className="text-xs text-amber-300">{t('overbooked')}</p>}
+      {overbooked && <p className="text-xs text-amber-600 dark:text-amber-300">{t('overbooked')}</p>}
 
       <div className="relative">
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('stopSearch')} aria-label={t('addStop')}
-          className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none" />
+          className="w-full rounded-lg border border-ink/10 bg-inset px-3 py-2 text-sm text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none" />
         {query.trim() && (
           <div className="mt-2 space-y-1">
             {matches.map((d) => (
               <button key={d.id} type="button" onClick={() => add(toSuggestion(d, lang))}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm text-slate-200 hover:bg-white/10">
-                <Plus className="h-3.5 w-3.5 text-nest-300" /> {d.flag} {d.city} <span className="text-xs text-slate-500">{d.country[lang]}</span>
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm text-ink-2 hover:bg-ink/10">
+                <Plus className="h-3.5 w-3.5 text-accent" /> {d.flag} {d.city} <span className="text-xs text-ink-4">{d.country[lang]}</span>
               </button>
             ))}
             <Button variant="ghost" onClick={() => void addCustom()} disabled={loading} className="w-full py-1.5 text-sm">

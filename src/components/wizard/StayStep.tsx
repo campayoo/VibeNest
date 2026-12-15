@@ -33,17 +33,17 @@ export default function StayStep({ room, onTrip }: { room: Room; onTrip: (p: Par
           <GlassCard key={type} className={cx('flex flex-col p-4', selected && 'ring-2 ring-nest-400')}>
             <button type="button" onClick={() => onTrip({ stay: type })} aria-pressed={selected} className="text-left">
               <div className="flex items-start justify-between gap-3">
-                <p className="flex items-center gap-2 font-semibold text-white">
-                  <Icon className="h-5 w-5 text-nest-300" /> {info.title[lang]}
+                <p className="flex items-center gap-2 font-semibold text-ink">
+                  <Icon className="h-5 w-5 text-accent" /> {info.title[lang]}
                 </p>
                 {type === recommended && (
-                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-300">{t('recommended')}</span>
+                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-600 dark:text-emerald-300">{t('recommended')}</span>
                 )}
               </div>
-              <p className="mt-1 text-sm text-slate-400">{info.blurb[lang]}</p>
-              <p className="mt-3 text-sm text-slate-300">
-                <span className="text-xl font-bold text-white">{euros(nightly, lang)}</span> {t('perNight')}
-                <span className="block text-xs text-slate-400">
+              <p className="mt-1 text-sm text-ink-3">{info.blurb[lang]}</p>
+              <p className="mt-3 text-sm text-ink-2">
+                <span className="text-xl font-bold text-ink">{euros(nightly, lang)}</span> {t('perNight')}
+                <span className="block text-xs text-ink-3">
                   ≈ {euros(nightly * nights, lang)} {t('perPerson')} · {nights} {t('nights')}
                 </span>
               </p>
@@ -53,10 +53,10 @@ export default function StayStep({ room, onTrip }: { room: Room; onTrip: (p: Par
                 </span>
               )}
             </button>
-            <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 pt-3">
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-ink/10 pt-3">
               {info.providers.map((p) => (
                 <a key={p} href={providerUrl(p, dest.city, trip.start, trip.end, trip.travelers)} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/15 hover:text-white">
+                  className="inline-flex items-center gap-1 rounded-lg bg-ink/5 px-2.5 py-1 text-xs text-ink-2 hover:bg-ink/15 hover:text-ink">
                   {PROVIDER_NAME[p]} <ExternalLink className="h-3 w-3" />
                 </a>
               ))}
@@ -65,7 +65,7 @@ export default function StayStep({ room, onTrip }: { room: Room; onTrip: (p: Par
         )
       })}
       <CustomStayCard room={room} onTrip={onTrip} nights={nights} />
-      <p className="text-xs text-slate-500 sm:col-span-2">{t('stayNote')}</p>
+      <p className="text-xs text-ink-4 sm:col-span-2">{t('stayNote')}</p>
     </div>
   )
 }
@@ -89,15 +89,15 @@ function CustomStayCard({ room, onTrip, nights }: { room: Room; onTrip: (p: Part
 
   return (
     <GlassCard className={cx('p-4 sm:col-span-2', selected && 'ring-2 ring-nest-400')}>
-      <p className="flex items-center gap-2 font-semibold text-white">
-        <MapPinned className="h-5 w-5 text-nest-300" /> {t('customStay')}
+      <p className="flex items-center gap-2 font-semibold text-ink">
+        <MapPinned className="h-5 w-5 text-accent" /> {t('customStay')}
         {selected && (
           <span className="inline-flex items-center gap-1 rounded-full bg-nest-500 px-2 py-0.5 text-xs font-normal text-white">
             <Check className="h-3 w-3" /> {t('chosen')}
           </span>
         )}
       </p>
-      <p className="mt-1 text-sm text-slate-400">{t('customStayBlurb')}</p>
+      <p className="mt-1 text-sm text-ink-3">{t('customStayBlurb')}</p>
       <form className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_10rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); save() }}>
         <TextField label={t('stayName')} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Casa Lola" />
         <TextField label={t('stayUrl')} value={url} onChange={(e) => setUrl(e.target.value)} type="url" placeholder="https://…" />
@@ -105,10 +105,10 @@ function CustomStayCard({ room, onTrip, nights }: { room: Room; onTrip: (p: Part
         <Button type="submit" disabled={!valid}>{t('save')}</Button>
       </form>
       {valid && (
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-ink-3">
           ≈ {euros(nightly * nights, lang)} {t('perPerson')} · {nights} {t('nights')}
           {safeUrl && (
-            <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-1 text-nest-300 hover:text-white">
+            <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-1 text-accent hover:text-ink">
               {t('stayUrl').split(' ')[0]} <ExternalLink className="h-3 w-3" />
             </a>
           )}
@@ -132,15 +132,15 @@ function StayHousing({ room }: { room: Room }) {
   const m = monthlyCost(dest.daily, room.mode)
   return (
     <GlassCard className="space-y-3 p-5">
-      <p className="flex items-center gap-2 font-semibold text-white"><Home className="h-5 w-5 text-nest-300" /> {t('sharedFlat')}</p>
-      <p className="text-sm text-slate-300">
-        <span className="text-2xl font-bold text-white">{euros(m.lodging, lang)}</span> {t('perMonthRoom')}
+      <p className="flex items-center gap-2 font-semibold text-ink"><Home className="h-5 w-5 text-accent" /> {t('sharedFlat')}</p>
+      <p className="text-sm text-ink-2">
+        <span className="text-2xl font-bold text-ink">{euros(m.lodging, lang)}</span> {t('perMonthRoom')}
       </p>
-      <p className="text-xs text-slate-400">{t('sharedFlatNote')}</p>
-      <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
+      <p className="text-xs text-ink-3">{t('sharedFlatNote')}</p>
+      <div className="flex flex-wrap gap-2 border-t border-ink/10 pt-3">
         {LONG_STAY_SITES.map(([name, url]) => (
           <a key={name} href={url(dest.city)} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/15 hover:text-white">
+            className="inline-flex items-center gap-1 rounded-lg bg-ink/5 px-2.5 py-1 text-xs text-ink-2 hover:bg-ink/15 hover:text-ink">
             {name} <ExternalLink className="h-3 w-3" />
           </a>
         ))}
