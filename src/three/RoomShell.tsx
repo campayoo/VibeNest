@@ -1,8 +1,7 @@
 /**
- * Carcasa de la habitación: suelo de tarima, dos paredes, rodapiés y ventana.
+ * Carcasa de la habitación: suelo de tarima, dos paredes, rodapiés y ventana, con la paleta del modo de viaje.
  * Las paredes son las del fondo (−z y −x) para que la vista isométrica quede abierta.
  */
-import { Grid } from '@react-three/drei'
 import { material } from './materials'
 import { DEFAULT_THEME, type RoomTheme } from './theme'
 
@@ -14,11 +13,9 @@ interface Props {
   width?: number
   depth?: number
   theme?: RoomTheme
-  /** Muestra la cuadrícula de colocación (snap-to-grid). */
-  showGrid?: boolean
 }
 
-export default function RoomShell({ width = 6, depth = 6, theme = DEFAULT_THEME, showGrid = false }: Props) {
+export default function RoomShell({ width = 6, depth = 6, theme = DEFAULT_THEME }: Props) {
   const hw = width / 2
   const hd = depth / 2
   return (
@@ -49,19 +46,6 @@ export default function RoomShell({ width = 6, depth = 6, theme = DEFAULT_THEME,
         <boxGeometry args={[0.02, 0.1, depth]} />
       </mesh>
 
-      {showGrid && (
-        <Grid
-          position={[0, 0.002, 0]}
-          args={[width, depth]}
-          cellSize={0.5}
-          cellThickness={0.5}
-          cellColor="#7a644c"
-          sectionSize={1}
-          sectionThickness={0.8}
-          sectionColor="#5b4632"
-          fadeDistance={40}
-        />
-      )}
     </group>
   )
 }

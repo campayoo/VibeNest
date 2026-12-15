@@ -34,6 +34,28 @@ export function Button({
   )
 }
 
+/** Etiqueta pequeña en mayúsculas usada sobre campos y grupos. */
+export function FieldLabel({ children }: { children: ReactNode }) {
+  return <span className="mb-1 block text-xs font-medium tracking-wide text-slate-400 uppercase">{children}</span>
+}
+
+/** Botón conmutable tipo «píldora» (intereses, filtros). */
+export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cx(
+        'rounded-full border px-3 py-1 text-sm transition',
+        active ? 'border-nest-400 bg-nest-500/25 text-white' : 'border-white/10 text-slate-400 hover:text-white',
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
 /** Campo de texto con etiqueta accesible. */
 export function TextField({
   label,
@@ -43,7 +65,7 @@ export function TextField({
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; inputClassName?: string }) {
   return (
     <label className={cx('block', className)}>
-      <span className="mb-1 block text-xs font-medium tracking-wide text-slate-400 uppercase">{label}</span>
+      <FieldLabel>{label}</FieldLabel>
       <input
         {...props}
         className={cx(

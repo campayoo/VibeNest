@@ -1,4 +1,5 @@
-import { defaultLayout, type Item } from './layout'
+import type { Interest } from '../data/destinations'
+import type { Suggestion } from '../ai/types'
 
 export type TripMode = 'low' | 'mid' | 'high'
 
@@ -14,9 +15,35 @@ export interface Room {
   mode: TripMode
   createdAt: number
   members: Profile[]
-  /** Muebles colocados en la habitación 3D. */
-  layout: Item[]
+  trip: Trip
 }
+
+/** Datos del viaje que alimentan a la IA, al presupuesto y a la habitación. */
+export interface Trip {
+  origin: string
+  /** Fechas ISO (yyyy-mm-dd). */
+  start: string
+  end: string
+  travelers: number
+  interests: Interest[]
+  /** Presupuesto máximo por persona (€), opcional. */
+  budget?: number
+  /** Destino elegido entre las ideas. */
+  destination?: Suggestion
+  /** Últimas ideas generadas (para no perderlas al recargar). */
+  ideas?: Suggestion[]
+}
+
+/** Viaje por defecto: un fin de semana largo dentro de un mes. */
+export function defaultTrip(): Trip {
+  const day = 86_400_000
+  const iso = (d: number) => new Date(Date.now() + d * day).toISOString().slice(0, 10)
+  return { origin: 'Madrid', start: iso(30), end: iso(34), travelers: 4, interests: ['culture', 'food'] }
+}
+
+/** Número de días del viaje (mínimo 1). */
+export const tripDays = (t: Pick<Trip, 'start' | 'end'>) =>
+  Math.max(1, Math.round((Date.parse(t.end) - Date.parse(t.start)) / 86_400_000) + 1)
 
 const PROFILE_KEY = 'vn.profile'
 const ROOMS_KEY = 'vn.rooms'
@@ -72,9 +99,9 @@ export function joinRoom(code: string, me: Profile, hint?: { name?: string; mode
     mode: hint?.mode ?? 'mid',
     createdAt: Date.now(),
     members: [],
-    layout: defaultLayout(),
+    trip: defaultTrip(),
   }
-  room.layout ??= defaultLayout() // salas creadas antes del Sprint 4
+  room.trip ??= defaultTrip() // salas creadas antes del Sprint 5
   if (!room.members.some((m) => m.id === me.id)) room.members.push(me)
   else room.members = room.members.map((m) => (m.id === me.id ? me : m))
   saveRoom(room)

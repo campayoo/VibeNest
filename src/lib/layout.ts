@@ -64,17 +64,3 @@ export function fromSpec(spec: Array<[FurnitureType, number, number, number?]>):
     return { id: crypto.randomUUID(), type, x: sx, z: sz, rot, color: SPECS[type].color }
   })
 }
-
-/** Distribución inicial de una sala nueva: habitación de estudiantes con hucha y pizarra. */
-export const defaultLayout = () =>
-  fromSpec([
-    ['rug', 0.5, 0.5],
-    ['bed', -2, -1.8],
-    ['desk', 1.6, -2.6],
-    ['chair', 1.6, -1.8, 2],
-    ['plant', 2.7, 2.7],
-    ['lamp', -2.7, 0.3],
-    ['whiteboard', -0.4, -2.7],
-    ['piggy', 2.7, -0.7],
-    ['suitcase', 1.3, 1.3],
-  ])

@@ -1,4 +1,4 @@
-import { Armchair, Backpack, Map, PiggyBank, Sparkles } from 'lucide-react'
+import { Bot, Box, Map, PiggyBank, Sparkles } from 'lucide-react'
 import AccessPanel from '../components/AccessPanel'
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
@@ -6,14 +6,14 @@ import { GlassCard } from '../components/ui'
 import { useI18n, type TKey } from '../lib/i18n'
 import type { Invite } from '../lib/rooms'
 
-const FEATURES: ReadonlyArray<{ icon: typeof Armchair; title: TKey; text: TKey }> = [
-  { icon: Armchair, title: 'f1t', text: 'f1d' },
+const FEATURES: ReadonlyArray<{ icon: typeof Bot; title: TKey; text: TKey }> = [
+  { icon: Bot, title: 'f1t', text: 'f1d' },
   { icon: PiggyBank, title: 'f2t', text: 'f2d' },
   { icon: Map, title: 'f3t', text: 'f3d' },
-  { icon: Backpack, title: 'f4t', text: 'f4d' },
+  { icon: Box, title: 'f4t', text: 'f4d' },
 ]
 
-/** Pantalla de inicio: propuesta de valor, acceso a salas y vista previa 3D. */
+/** Pantalla de inicio: propuesta de valor, acceso a viajes y vista previa del campamento 3D. */
 export default function Landing({ invite }: { invite?: Invite | null }) {
   const { t } = useI18n()
   return (

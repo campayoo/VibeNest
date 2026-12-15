@@ -4,7 +4,7 @@ import { useI18n } from '../lib/i18n'
 import { CODE_RE, joinRoom, loadProfile, loadRooms, newCode, saveProfile, type Invite, type TripMode } from '../lib/rooms'
 import { navigate } from '../lib/useHashRoute'
 import TripModePicker from './TripModePicker'
-import { Avatar, Button, GlassCard, Segmented, TextField } from './ui'
+import { Avatar, Button, FieldLabel, GlassCard, Segmented, TextField } from './ui'
 
 type Tab = 'create' | 'join'
 
@@ -57,7 +57,7 @@ export default function AccessPanel({ invite }: { invite?: Invite | null }) {
             <TextField label={t('roomName')} placeholder={t('roomNamePh')} value={tripName} maxLength={40}
               onChange={(e) => setTripName(e.target.value)} />
             <div>
-              <span className="mb-1 block text-xs font-medium tracking-wide text-slate-400 uppercase">{t('tripMode')}</span>
+              <FieldLabel>{t('tripMode')}</FieldLabel>
               <TripModePicker value={mode} onChange={setMode} />
             </div>
           </>
