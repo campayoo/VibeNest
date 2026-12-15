@@ -12,6 +12,10 @@ const TITLE_FOR = {
   reykjavik: 'Reikiavik', petra: 'Petra', costarica: 'Volcán Arenal', athens: 'Acrópolis de Atenas', cappadocia: 'Göreme',
   phuket: 'Islas Phi Phi', sanfrancisco: 'Puente Golden Gate', albania: 'Ksamil', azores: 'Sete Cidades', cologne: 'Catedral de Colonia',
   lapland: 'Rovaniemi', tromso: 'Tromsø', madeira: 'Funchal', asturias: 'Lagos de Covadonga', puglia: 'Polignano a Mare',
+  faroe: 'Gásadalur', madagascar: 'Avenida de los Baobabs', namibia: 'Sossusvlei', seychelles: 'La Digue', bahamas: 'Exuma',
+  jamaica: 'Negril', mauritius: 'Le Morne Brabant', kyrgyzstan: 'Lago Song-Kul', belize: 'Gran Agujero Azul', puertorico: 'Viejo San Juan',
+  senegal: 'Isla de Gorée', mongolia: 'Desierto de Gobi', fiji: 'Islas Yasawa', prishtina: 'Prizren', nicaragua: 'Granada (Nicaragua)',
+  galway: 'Acantilados de Moher', dolomites: 'Tre Cime di Lavaredo', zagreb: 'Parque nacional de los Lagos de Plitvice', banff: 'Lago Moraine',
 }
 const rows = [...src.matchAll(/^ {2}\['([a-z-]+)', '([^']+)'/gm)]
   .map(([, id, city]) => ({ id, title: TITLE_FOR[id] ?? city.split(/ y | e | and |\(|\/|,/)[0].trim() }))
