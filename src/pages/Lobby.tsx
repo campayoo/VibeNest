@@ -61,7 +61,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const [autoOpened, setAutoOpened] = useState(false)
   if (room && !room.trip.destination && !autoOpened) {
     setAutoOpened(true)
-    setEditing('basics')
+    setEditing('kind')
   }
 
   // Aspecto del viaje: color (bandera o elegido) y foto de portada. Hooks antes de cualquier return.

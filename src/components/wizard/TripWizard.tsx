@@ -5,13 +5,17 @@ import { cx } from '../../lib/cx'
 import { useI18n, type TKey } from '../../lib/i18n'
 import type { Room, Trip, TripMode } from '../../lib/rooms'
 import { Button } from '../ui'
-import BasicsStep from './BasicsStep'
+import BasicsStep, { type BasicsPart } from './BasicsStep'
 import DestinationStep from './DestinationStep'
 import StayStep from './StayStep'
 
-export type Step = 'basics' | 'destination' | 'stay'
-const STEPS: Step[] = ['basics', 'destination', 'stay']
-const TITLES: Record<Step, TKey> = { basics: 'stepBasics', destination: 'stepDestination', stay: 'stepStay' }
+/** Una pregunta por pantalla: tipo de viaje, cuándo, quiénes, qué os apetece, a dónde y dónde dormís. */
+export type Step = BasicsPart | 'destination' | 'stay'
+const STEPS: Step[] = ['kind', 'when', 'who', 'likes', 'destination', 'stay']
+const QUESTION: Record<Step, TKey> = {
+  kind: 'q_kind', when: 'q_when', who: 'q_who', likes: 'q_likes', destination: 'q_destination', stay: 'q_stay',
+}
+const isBasics = (s: Step): s is BasicsPart => s !== 'destination' && s !== 'stay'
 
 interface Props {
   room: Room
@@ -22,10 +26,10 @@ interface Props {
 }
 
 /**
- * Asistente de 3 pasos para crear o editar el viaje.
- * En móvil los botones quedan fijos abajo, al alcance del pulgar.
+ * Asistente para crear o editar el viaje, con una sola pregunta en cada pantalla.
+ * Al editar un viaje ya hecho se puede cerrar en cualquier momento. En móvil los botones quedan abajo, al alcance del pulgar.
  */
-export default function TripWizard({ room, initial = 'basics', onTrip, onMode, onDone }: Props) {
+export default function TripWizard({ room, initial = 'kind', onTrip, onMode, onDone }: Props) {
   const { t } = useI18n()
   const [step, setStep] = useState<Step>(initial)
   const i = STEPS.indexOf(step)
@@ -43,24 +47,23 @@ export default function TripWizard({ room, initial = 'basics', onTrip, onMode, o
 
   return (
     <div className="pb-28 sm:pb-0">
-      <ol className="mb-5 flex items-center gap-2">
-        {STEPS.map((s, n) => (
-          <li key={s} className="flex flex-1 items-center gap-2">
-            <button type="button" onClick={() => (n < i || canNext) && setStep(s)}
-              className={cx('flex items-center gap-2 text-sm', n <= i ? 'text-ink' : 'text-ink-4')}>
-              <span className={cx('grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold',
-                n < i ? 'bg-emerald-500 text-slate-950' : n === i ? 'bg-nest-500 text-white' : 'bg-ink/10')}>
-                {n < i ? <Check className="h-4 w-4" /> : n + 1}
-              </span>
-              <span className={cx('hidden sm:inline', n === i && 'font-semibold')}>{t(TITLES[s])}</span>
-            </button>
-            {n < STEPS.length - 1 && <span className="h-px flex-1 bg-ink/10" />}
-          </li>
-        ))}
-      </ol>
-      <h2 className="mb-4 text-xl font-bold text-ink sm:hidden">{t(TITLES[step])}</h2>
+      <div className="mb-6 flex items-center gap-3">
+        <div className="flex flex-1 gap-1.5" aria-label={`${i + 1}/${STEPS.length}`}>
+          {STEPS.map((s, n) => (
+            <button key={s} type="button" aria-label={t(QUESTION[s])} onClick={() => (n < i || canNext) && setStep(s)}
+              className={cx('h-1.5 flex-1 rounded-full transition', n < i ? 'bg-nest-500' : n === i ? 'bg-nest-400' : 'bg-ink/10')} />
+          ))}
+        </div>
+        {room.trip.destination && (
+          <button type="button" onClick={onDone} className="flex items-center gap-1 text-sm font-medium text-accent">
+            <Check className="h-4 w-4" /> {t('done')}
+          </button>
+        )}
+      </div>
+      <p className="mb-1 text-sm text-ink-3">{i + 1}/{STEPS.length}</p>
+      <h2 className="mb-5 font-display text-3xl font-semibold text-ink">{t(QUESTION[step])}</h2>
 
-      {step === 'basics' && <BasicsStep room={room} onTrip={onTrip} onMode={onMode} />}
+      {isBasics(step) && <BasicsStep room={room} part={step} onTrip={onTrip} onMode={onMode} />}
       {step === 'destination' && <DestinationStep room={room} onTrip={onTrip} />}
       {step === 'stay' && <StayStep room={room} onTrip={onTrip} />}
 

@@ -50,7 +50,7 @@ export default function TripSettings({ room, me, onBack, onTrip, onRename, onEdi
   const { trip } = room
   const rows: Array<[TKey, ReactNode, Step]> = [
     ['stepDestination', trip.destination ? `${trip.destination.flag} ${trip.destination.city}` : t('notChosen'), 'destination'],
-    ['datesPeople', `${dates(trip)} · ${trip.travelers} ${t('people')} · ${trip.airport}`, 'basics'],
+    ['datesPeople', `${dates(trip)} · ${trip.travelers} ${t('people')} · ${trip.airport}`, 'when'],
     ['stayLabel', trip.stay ? stayTitle(trip.stay, trip.customStay, lang) : t('notChosen'), 'stay'],
   ]
   const leave = () => {

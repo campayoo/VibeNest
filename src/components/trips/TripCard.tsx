@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { ChevronRight, Plane, Users } from 'lucide-react'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import { usePlacePhoto } from '../../lib/photos'
+import { flagTheme } from '../../lib/theme'
 import { displayName, type RecentTrip } from '../../lib/rooms'
 import { tripPhase } from '../../lib/tripInfo'
 import { useTripDates } from '../../lib/useTripDates'
@@ -20,14 +22,22 @@ export default function TripCard({ trip, big = false }: { trip: RecentTrip; big?
     : when.phase === 'before' ? (when.left === 1 ? t('tomorrow') : `${t('countdown')} ${when.left} ${t('days')}`)
       : when.phase === 'during' ? `${t('onTrip')} · ${t('dayN')} ${when.day}/${when.total}` : null
   const href = `#/sala/${trip.code}`
-  const thumb = (cls: string) => photo
-    ? <img src={photo} alt="" loading="lazy" className={cx('object-cover', cls)} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
-    : <div className={cx('grid place-items-center bg-inset text-3xl', cls)} aria-hidden="true">{trip.flag ?? <Plane className="h-6 w-6 text-ink-4" />}</div>
+  // Si no hay foto o no carga, la bandera sobre un degradado con sus colores (nunca un hueco en blanco).
+  const [broken, setBroken] = useState(false)
+  const flagColors = flagTheme(trip.flag)
+  const thumb = (cls: string) => photo && !broken
+    ? <img src={photo} alt="" loading="lazy" className={cx('object-cover', cls)} onError={() => setBroken(true)} />
+    : (
+      <div className={cx('grid place-items-center bg-inset', cls)} aria-hidden="true"
+        style={flagColors && { background: `linear-gradient(135deg, ${flagColors.accent}40, ${flagColors.alt}55)` }}>
+        {trip.flag ?? <Plane className="h-6 w-6 text-ink-4" />}
+      </div>
+    )
 
   if (!big) {
     return (
       <a href={href} className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 pr-4 shadow-sm transition hover:shadow-md">
-        {thumb('h-14 w-14 shrink-0 rounded-xl')}
+        {thumb('h-14 w-14 shrink-0 rounded-xl text-3xl')}
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-ink">{name}</p>
           <p className="truncate text-sm text-ink-3">{trip.flag} {trip.city ?? ''}{trip.city ? ' · ' : ''}{dates(trip)}</p>
@@ -40,7 +50,7 @@ export default function TripCard({ trip, big = false }: { trip: RecentTrip; big?
   return (
     <a href={href} className="block overflow-hidden rounded-3xl bg-surface shadow-sm transition hover:shadow-md">
       <div className="relative">
-        {thumb('h-48 w-full sm:h-60')}
+        {thumb('h-48 w-full text-7xl sm:h-60')}
         {badge && (
           <span className="absolute top-3 left-3 rounded-full bg-surface px-3 py-1 text-sm font-semibold text-ink shadow-sm">{badge}</span>
         )}

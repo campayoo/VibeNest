@@ -1,4 +1,4 @@
-import { GraduationCap, Plane, Route, Zap, type LucideIcon } from 'lucide-react'
+import { GraduationCap, Minus, Plane, Plus, Route, Zap, type LucideIcon } from 'lucide-react'
 import { AIRPORTS } from '../../data/airports'
 import { INTERESTS } from '../../data/destinations'
 import { useI18n } from '../../lib/i18n'
@@ -7,8 +7,12 @@ import { plusDays, TRIP_KINDS, tripDays, weekendAfter, type Room, type Trip, typ
 import TripModePicker from '../TripModePicker'
 import { Chip, FieldLabel, TextField } from '../ui'
 
+/** Pantallas de los datos básicos: una pregunta en cada una. */
+export type BasicsPart = 'kind' | 'when' | 'who' | 'likes'
+
 interface Props {
   room: Room
+  part: BasicsPart
   onTrip: (patch: Partial<Trip>) => void
   onMode: (m: TripMode) => void
 }
@@ -18,14 +22,15 @@ const QUICK_WEEKENDS = [['nextWeekend', 1], ['weekendIn2w', 14], ['weekendIn1m',
 
 const KIND_ICON: Record<TripKind, LucideIcon> = { getaway: Zap, tour: Route, stay: GraduationCap }
 
-/** Paso 1: cuándo, cuántos, desde dónde, estilo, presupuesto y gustos del grupo. */
-export default function BasicsStep({ room, onTrip, onMode }: Props) {
+/** Datos básicos del viaje, repartidos en pantallas de una sola pregunta: tipo, cuándo, quiénes y gustos. */
+export default function BasicsStep({ room, part, onTrip, onMode }: Props) {
   const { t } = useI18n()
   const { trip } = room
   const toggle = (i: (typeof INTERESTS)[number]) =>
     onTrip({ interests: trip.interests.includes(i) ? trip.interests.filter((x) => x !== i) : [...trip.interests, i] })
 
   const kind = trip.kind ?? 'getaway'
+  const setPeople = (n: number) => onTrip({ travelers: Math.min(20, Math.max(1, n)) })
   /** Cambiar de modalidad ajusta las fechas a algo razonable (estancia ≈ 5 meses, escapada ≈ 5 días). */
   const setKind = (k: TripKind) => {
     const days = tripDays(trip)
@@ -36,45 +41,65 @@ export default function BasicsStep({ room, onTrip, onMode }: Props) {
     onTrip({ kind: k, end })
   }
 
-  return (
-    <div className="space-y-5">
-      <div>
-        <FieldLabel>{t('kind')}</FieldLabel>
-        <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
-          {TRIP_KINDS.map((k) => {
-            const Icon = KIND_ICON[k]
-            return (
-              <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-                className={cx('flex items-start gap-3 rounded-2xl border p-3 text-left transition',
-                  kind === k ? 'border-nest-400 bg-nest-500/20' : 'border-ink/10 bg-ink/5 hover:bg-ink/10')}>
-                <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', kind === k ? 'bg-nest-500 text-white' : 'bg-ink/10 text-ink-2')}>
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold text-ink">{t(`k_${k}`)}</span>
-                  <span className="block text-xs text-ink-3">{t(`kb_${k}`)}</span>
-                </span>
-              </button>
-            )
-          })}
+  if (part === 'kind') {
+    return (
+      <div role="radiogroup" className="grid gap-3">
+        {TRIP_KINDS.map((k) => {
+          const Icon = KIND_ICON[k]
+          return (
+            <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
+              className={cx('flex items-start gap-3 rounded-2xl border p-4 text-left transition',
+                kind === k ? 'border-nest-400 bg-nest-500/20' : 'border-ink/10 bg-ink/5 hover:bg-ink/10')}>
+              <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', kind === k ? 'bg-nest-500 text-white' : 'bg-ink/10 text-ink-2')}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block font-semibold text-ink">{t(`k_${k}`)}</span>
+                <span className="block text-xs text-ink-3">{t(`kb_${k}`)}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
+
+  if (part === 'when') {
+    return (
+      <div className="space-y-5">
+        {kind !== 'stay' && (
+          <div className="flex flex-wrap gap-2">
+            {QUICK_WEEKENDS.map(([key, days]) => {
+              const w = weekendAfter(days)
+              return <Chip key={key} active={trip.start === w.start && trip.end === w.end} onClick={() => onTrip(w)}>{t(key)}</Chip>
+            })}
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <TextField label={t('start')} type="date" value={trip.start}
+            onChange={(e) => onTrip({ start: e.target.value, end: e.target.value > trip.end ? e.target.value : trip.end })} />
+          <TextField label={t('end')} type="date" value={trip.end} min={trip.start}
+            onChange={(e) => onTrip({ end: e.target.value })} />
         </div>
       </div>
+    )
+  }
 
-      {kind !== 'stay' && (
-        <div className="flex flex-wrap gap-2">
-          {QUICK_WEEKENDS.map(([key, days]) => {
-            const w = weekendAfter(days)
-            return <Chip key={key} active={trip.start === w.start && trip.end === w.end} onClick={() => onTrip(w)}>{t(key)}</Chip>
-          })}
+  if (part === 'who') {
+    return (
+      <div className="grid gap-4">
+        <div>
+          <FieldLabel>{kind === 'stay' ? t('flatmates') : t('travelers')}</FieldLabel>
+          <div className="flex items-center justify-center gap-6 rounded-2xl bg-inset p-4">
+            {[-1, 1].map((d) => (
+              <button key={d} type="button" aria-label={d < 0 ? '−' : '+'} onClick={() => setPeople(trip.travelers + d)}
+                className={cx('grid h-12 w-12 place-items-center rounded-full bg-surface text-ink shadow-sm', d > 0 && 'order-last')}>
+                {d < 0 ? <Minus className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+              </button>
+            ))}
+            <span className="font-display min-w-12 text-center text-4xl font-semibold text-ink">{trip.travelers}</span>
+          </div>
         </div>
-      )}
-      <div className="grid grid-cols-2 gap-3">
-        <TextField label={t('start')} type="date" value={trip.start}
-          onChange={(e) => onTrip({ start: e.target.value, end: e.target.value > trip.end ? e.target.value : trip.end })} />
-        <TextField label={t('end')} type="date" value={trip.end} min={trip.start}
-          onChange={(e) => onTrip({ end: e.target.value })} />
-        <TextField label={kind === 'stay' ? t('flatmates') : t('travelers')} type="number" inputMode="numeric" min={1} max={20} value={trip.travelers}
-          onChange={(e) => onTrip({ travelers: Math.min(20, Math.max(1, Number(e.target.value) || 1)) })} />
         <label className="block">
           <FieldLabel>{t('airport')}</FieldLabel>
           <span className="relative block">
@@ -88,7 +113,18 @@ export default function BasicsStep({ room, onTrip, onMode }: Props) {
           </span>
         </label>
       </div>
+    )
+  }
 
+  return (
+    <div className="space-y-5">
+      <div>
+        <div className="flex flex-wrap gap-2 text-base">
+          {INTERESTS.map((i) => (
+            <Chip key={i} active={trip.interests.includes(i)} onClick={() => toggle(i)}>{t(`i_${i}`)}</Chip>
+          ))}
+        </div>
+      </div>
       <div>
         <FieldLabel>{t('tripMode')}</FieldLabel>
         <TripModePicker value={room.mode} onChange={onMode} />
@@ -97,14 +133,6 @@ export default function BasicsStep({ room, onTrip, onMode }: Props) {
       <TextField label={t('budget')} type="number" inputMode="numeric" min={0} step={50} placeholder={t('budgetPh')}
         value={trip.budget ?? ''} onChange={(e) => onTrip({ budget: e.target.value ? Number(e.target.value) : undefined })} />
 
-      <div>
-        <FieldLabel>{t('interests')}</FieldLabel>
-        <div className="flex flex-wrap gap-2">
-          {INTERESTS.map((i) => (
-            <Chip key={i} active={trip.interests.includes(i)} onClick={() => toggle(i)}>{t(`i_${i}`)}</Chip>
-          ))}
-        </div>
-      </div>
     </div>
   )
 }
