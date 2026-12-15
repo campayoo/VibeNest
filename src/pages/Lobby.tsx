@@ -11,26 +11,26 @@ import { estimateTrip } from '../lib/budget'
 import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
 import Summary from '../components/trip/Summary'
-import TripHero from '../components/trip/TripHero'
+import HouseHero, { type HouseAction } from '../components/trip/HouseHero'
 import TripNav, { type Section } from '../components/trip/TripNav'
 import TripSettings from '../components/trip/TripSettings'
 import DatesPanel from '../components/trip/DatesPanel'
-import { Button, Segmented } from '../components/ui'
+import { BackHeader, Button, Segmented } from '../components/ui'
 import type { RoomAction } from '../three/furniture/specs'
 import { useI18n } from '../lib/i18n'
-import { usePlacePhoto } from '../lib/photos'
 import { recentDetails, rememberTrip, updateProfile, type Profile } from '../lib/rooms'
 import { resolveTheme, useApplyTheme } from '../lib/theme'
 import { EMPTY_PACK, useTripDoc } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
 import { pushProfile, pushTrip, useSession } from '../sync/auth'
 
-const ROOM_TARGET: Record<Exclude<RoomAction, 'sleep'>, Section> = { pack: 'pack', money: 'money', plan: 'plan', route: 'summary' }
+/** Secciones que abren los objetos de la casa (las camas y el mapa se tratan aparte). */
+const ROOM_TARGET: Record<'pack' | 'money' | 'plan', Section> = { pack: 'pack', money: 'money', plan: 'plan' }
 
 /**
  * Página de un viaje sincronizado.
- * Sin destino (viaje nuevo) abre el asistente; después, el resumen con «qué falta» y las secciones
- * Plan, Dinero y Maleta. La casa 3D y los ajustes se abren desde el resumen.
+ * Sin destino (viaje nuevo) abre el asistente. Después, el inicio es la casa 3D del viaje: cada objeto
+ * abre su parte (Plan, Dinero, Maleta, camas, ruta, invitar) y debajo va el resumen con «qué falta».
  */
 export default function Lobby({ code, me: initialMe }: { code: string; me: Profile }) {
   const { t } = useI18n()
@@ -43,6 +43,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('summary')
   const [moneyTab, setMoneyTab] = useState<'expenses' | 'budget'>('expenses')
+  /** Cómo se abrió la casa grande: para decorar o para ver las camas. */
+  const [homeFocus, setHomeFocus] = useState<'decorate' | 'beds' | null>(null)
 
   // Al abrir el viaje: entrar al grupo si aún no estamos y recordarlo en este dispositivo.
   useEffect(() => {
@@ -64,9 +66,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     setEditing('kind')
   }
 
-  // Aspecto del viaje: color (bandera o elegido) y foto de portada. Hooks antes de cualquier return.
+  // Color del viaje (bandera o elegido). Hook antes de cualquier return.
   useApplyTheme(resolveTheme(room?.trip.theme, room?.trip.destination?.flag))
-  const photo = usePlacePhoto(room?.trip.destination?.city, room?.trip.cover, room?.trip.destination?.id)
 
   const header = (
     <AppHeader>
@@ -100,8 +101,21 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     setSection(s)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  /** Tocar un objeto de la habitación abre su parte del viaje (las camas las gestiona la propia casa). */
-  const onRoomAction = (action: Exclude<RoomAction, 'sleep'>) => go(ROOM_TARGET[action])
+  /** Desde la casa decorable, los objetos abren su sección; el mapa vuelve al inicio, a la ruta. */
+  const onRoomAction = (action: Exclude<RoomAction, 'sleep'>) => (action === 'route' ? showRoute() : go(ROOM_TARGET[action]))
+  const showRoute = () => {
+    setSection('summary')
+    requestAnimationFrame(() => document.getElementById('trip-route')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+  }
+  /** Objetos y botones de la casa de inicio. */
+  const onHouse = (a: Exclude<HouseAction, 'invite'>) => {
+    if (a === 'route') return showRoute()
+    if (a === 'sleep' || a === 'decorate') {
+      setHomeFocus(a === 'sleep' ? 'beds' : 'decorate')
+      return go('home')
+    }
+    go(ROOM_TARGET[a])
+  }
 
   // Lo que se escribe en la pizarra 3D: primero lo que tiene día, luego lo más votado.
   const board = [...activities]
@@ -128,7 +142,10 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
             onUse={(d) => { setTrip(d); go('summary') }} onBack={() => go('summary')} />
         ) : (
           <>
-            {section === 'summary' && <TripHero room={room} photo={photo} onSettings={() => go('settings')} />}
+            {section === 'summary' && (
+              <HouseHero room={room} decor={decor} board={board} onSettings={() => go('settings')}
+                onAction={(a) => a !== 'invite' && onHouse(a)} />
+            )}
             <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6">
               <TripNav value={section} onChange={go} />
               <div className="space-y-5">
@@ -156,8 +173,11 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                 )}
                 {section === 'pack' && <PackingPanel trip={trip} me={me} members={room.members} packs={packs} onPack={setPack} />}
                 {section === 'home' && (
-                  <HomeSection trip={trip} mode={room.mode} members={room.members} decor={decor} onDecor={setDecor}
-                    board={board} onAction={onRoomAction} />
+                  <>
+                    <BackHeader title={t('houseCard')} backLabel={t('nav_summary')} onBack={() => go('summary')} />
+                    <HomeSection key={homeFocus ?? ''} trip={trip} mode={room.mode} members={room.members} decor={decor} onDecor={setDecor}
+                      board={board} onAction={onRoomAction} startEditing={homeFocus === 'decorate'} focusBeds={homeFocus === 'beds'} />
+                  </>
                 )}
               </div>
             </div>

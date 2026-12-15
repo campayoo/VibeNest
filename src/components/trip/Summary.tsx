@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BedDouble, Box, CalendarHeart, Check, ChevronRight, Eye } from 'lucide-react'
+import { BedDouble, CalendarHeart, Check, ChevronRight, Eye } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import type { Activity } from '../../lib/activities'
 import { cx } from '../../lib/cx'
@@ -139,18 +139,13 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
             </button>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <button type="button" onClick={() => onEdit('stay')} className="glass flex min-h-28 flex-col gap-1.5 rounded-2xl p-4 text-left transition hover:shadow-md">
+            <button type="button" onClick={() => onEdit('stay')} className="glass col-span-2 flex min-h-28 flex-col gap-1.5 rounded-2xl p-4 text-left transition hover:shadow-md">
               <BedDouble className="h-5 w-5 text-accent" />
               <span className="text-xs font-medium tracking-wide text-ink-3 uppercase">{t('whereSleep')}</span>
               <span className="line-clamp-2 font-semibold text-ink">{trip.stay ? stayTitle(trip.stay, trip.customStay, lang) : t('notChosen')}</span>
             </button>
-            <button type="button" onClick={() => go('home')} className="glass flex min-h-28 flex-col gap-1.5 rounded-2xl p-4 text-left transition hover:shadow-md">
-              <Box className="h-5 w-5 text-accent" />
-              <span className="font-semibold text-ink">{t('houseCard')}</span>
-              <span className="text-sm text-ink-3">{t('houseCardText')}</span>
-            </button>
           </div>
-          {trip.destination && <RouteCard trip={trip} mode={room.mode} className="aspect-[4/3] w-full" />}
+          {trip.destination && <div id="trip-route" className="scroll-mt-24"><RouteCard trip={trip} mode={room.mode} className="aspect-[4/3] w-full" /></div>}
         </div>
       </div>
     </div>

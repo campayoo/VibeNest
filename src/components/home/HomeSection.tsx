@@ -1,14 +1,14 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Paintbrush, Plus, RotateCcw, RotateCw, Trash2 } from 'lucide-react'
 import {
-  ADDABLE, addDecor, applyDecor, canRemove, decorTheme, FLOOR_SWATCHES, ITEM_SWATCHES, placeItem, recolorItem,
+  ADDABLE, addDecor, canRemove, FLOOR_SWATCHES, ITEM_SWATCHES, placeItem, recolorItem,
   removeItem, rotateItem, WALL_SWATCHES, type RoomDecor,
 } from '../../lib/decor'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import type { Item } from '../../lib/layout'
-import { reflectTrip } from '../../lib/reflection'
-import { ROOM_STYLES, STYLE_IDS, styleFor, styleShell } from '../../lib/roomStyle'
+import { useRoomScene } from '../../lib/roomScene'
+import { ROOM_STYLES, STYLE_IDS } from '../../lib/roomStyle'
 import type { Profile, Trip, TripMode } from '../../lib/rooms'
 import type { RoomAction } from '../../three/furniture/specs'
 import ScenePanel from '../ScenePanel'
@@ -29,26 +29,30 @@ interface Props {
   board: string[]
   /** Objetos que abren otra sección del viaje. */
   onAction: (a: Exclude<RoomAction, 'sleep'>) => void
+  /** Abrir directamente en modo decorar (desde el botón de la casa de inicio). */
+  startEditing?: boolean
+  /** Se abrió desde las camas: bajar a «quién duerme dónde». */
+  focusBeds?: boolean
 }
 
 /**
  * La casa del viaje: habitación 3D que refleja el viaje (camas, maletas, pizarra…)
  * y que el grupo puede decorar: mover, girar, pintar, quitar y añadir muebles, y cambiar paredes y suelo.
  */
-export default function HomeSection({ trip, mode, members, decor, onDecor, board, onAction }: Props) {
+export default function HomeSection({ trip, mode, members, decor, onDecor, board, onAction, startEditing = false, focusBeds = false }: Props) {
   const { t } = useI18n()
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(startEditing)
   const [selected, setSelected] = useState<string | null>(null)
   const [blocked, setBlocked] = useState(false)
   const bedsRef = useRef<HTMLDivElement>(null)
   /** Las camas llevan a «quién duerme dónde», justo debajo; el resto, a su sección. */
   const act = (a: RoomAction) => (a === 'sleep' ? bedsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : onAction(a))
 
-  const countryStyle = styleFor(trip.destination)
-  const style = decor?.style ?? countryStyle
-  const base = useMemo(() => reflectTrip(trip, mode, style), [trip, mode, style])
-  const layout = useMemo(() => applyDecor(base, decor), [base, decor])
-  const shell = decorTheme(styleShell(style, mode), decor)
+  const { countryStyle, style, layout, shell } = useRoomScene(trip, mode, decor)
+  // Abierta desde las camas de la casa: bajar a «quién duerme dónde» una vez.
+  useEffect(() => {
+    if (focusBeds) bedsRef.current?.scrollIntoView({ block: 'center' })
+  }, [focusBeds])
   const item = layout.find((i) => i.id === selected)
   const d = decor ?? {}
 

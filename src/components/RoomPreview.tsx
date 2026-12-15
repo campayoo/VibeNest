@@ -34,10 +34,12 @@ export interface RoomPreviewProps {
   style?: RoomStyleId
   /** Muestra la pastilla «toca los objetos» (las guías estáticas ponen la suya). */
   hint?: boolean
+  /** Margen alrededor de la habitación (m): más = se ve más pequeña. Por defecto depende de `interactive`. */
+  margin?: number
 }
 
 /** Habitación 3D generada a partir del viaje (cargada en un chunk aparte por ScenePanel). */
-export default function RoomPreview({ mode = 'mid', travelers = 4, interactive = false, onAction, board, layout: decorated, shell, edit, place, style, hint = true }: RoomPreviewProps) {
+export default function RoomPreview({ mode = 'mid', travelers = 4, interactive = false, onAction, board, layout: decorated, shell, edit, place, style, hint = true, margin }: RoomPreviewProps) {
   const { t } = useI18n()
   const roomStyle = style ?? styleFor(place)
   const generated = useMemo(() => (decorated ? [] : reflectTrip({ travelers, destination: place }, mode, roomStyle)), [decorated, travelers, place, mode, roomStyle])
@@ -46,7 +48,7 @@ export default function RoomPreview({ mode = 'mid', travelers = 4, interactive =
   const [hover, setHover] = useState<RoomAction | null>(null)
   return (
     <div className="relative h-full w-full">
-      <Stage fit={Math.max(ROOM_W, ROOM_D) + (interactive ? -0.5 : 0.4)} autoRotate={!interactive}>
+      <Stage fit={Math.max(ROOM_W, ROOM_D) + (margin ?? (interactive ? -0.5 : 0.4))} autoRotate={!interactive}>
         <RoomShell width={ROOM_W} depth={ROOM_D} theme={shell ?? styleShell(roomStyle, mode)} />
         <RoomDataContext.Provider value={data}>
           <Furniture layout={layout} onAction={onAction} onHover={onAction ? setHover : undefined} edit={edit} />

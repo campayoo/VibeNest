@@ -1,0 +1,91 @@
+import { ArrowLeft, Check, Paintbrush, Settings2, Share2 } from 'lucide-react'
+import { cx } from '../../lib/cx'
+import type { RoomDecor } from '../../lib/decor'
+import { useI18n, type TKey } from '../../lib/i18n'
+import { useRoomScene } from '../../lib/roomScene'
+import { ROOM_STYLES } from '../../lib/roomStyle'
+import { displayName, tripPlace, type Room } from '../../lib/rooms'
+import { useTripDates } from '../../lib/useTripDates'
+import type { RoomAction } from '../../three/furniture/specs'
+import ScenePanel from '../ScenePanel'
+import { Avatar } from '../ui'
+import { useInvite } from './useInvite'
+
+/** Lo que se puede hacer desde la casa, también como botones (en el móvil los objetos son pequeños). */
+export type HouseAction = RoomAction | 'invite' | 'decorate'
+const DOCK: Array<[HouseAction, string, TKey]> = [
+  ['plan', '📋', 'dock_plan'], ['money', '🐷', 'dock_money'], ['pack', '🧳', 'dock_pack'], ['sleep', '🛏️', 'dock_sleep'],
+  ['route', '🗺️', 'dock_route'], ['invite', '🚪', 'dock_invite'],
+]
+
+const ROUND = 'grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface/90 text-ink shadow-sm backdrop-blur transition hover:bg-surface'
+
+interface Props {
+  room: Room
+  decor?: RoomDecor
+  board: string[]
+  onAction: (a: HouseAction) => void
+  onSettings: () => void
+}
+
+/**
+ * Inicio de un viaje: su casa 3D a lo grande. Cada objeto abre una parte del viaje (la maleta el
+ * equipaje, la hucha el dinero, la pizarra los planes…) y debajo van los mismos accesos como botones.
+ * Encima, el nombre del viaje, fechas, grupo, compartir y ajustes.
+ */
+export default function HouseHero({ room, decor, board, onAction, onSettings }: Props) {
+  const { t } = useI18n()
+  const dates = useTripDates()
+  const { invite, copied } = useInvite(room)
+  const { trip } = room
+  const { style, layout, shell } = useRoomScene(trip, room.mode, decor)
+  const dest = trip.destination
+  const name = displayName(room.name, room.code, tripPlace(trip))
+  const act = (a: HouseAction) => (a === 'invite' ? void invite() : onAction(a))
+
+  return (
+    <section className="relative -mx-4 overflow-hidden bg-gradient-to-b from-accent/15 via-page to-page sm:mx-0 sm:rounded-3xl sm:ring-1 sm:ring-line">
+      {/* La escena ocupa todo; cabecera y botones flotan encima sin tapar el centro de la habitación. */}
+      <ScenePanel interactive mode={room.mode} travelers={trip.travelers} onAction={act} board={board} place={dest}
+        layout={layout} shell={shell} hint={false} margin={0.9}
+        className="h-[58svh] min-h-[23rem] w-full rounded-none! border-0! bg-transparent! shadow-none! lg:h-[36rem]" />
+
+      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start gap-3 p-3 sm:p-4">
+        <a href="#/" className={cx(ROUND, 'pointer-events-auto')} aria-label={t('allTrips')} title={t('allTrips')}><ArrowLeft className="h-5 w-5" /></a>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h1 className="truncate font-display text-2xl leading-tight font-semibold text-ink sm:text-3xl">{name}</h1>
+          <p className="truncate text-sm text-ink-2">{dest ? `${dest.flag} ${dest.city} · ` : ''}{dates(trip)}</p>
+        </div>
+        <button type="button" onClick={() => void invite()} className={cx(ROUND, 'pointer-events-auto')} aria-label={t('copyLink')} title={copied ? t('copied') : t('copyLink')}>
+          {copied ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />}
+        </button>
+        <button type="button" onClick={onSettings} className={cx(ROUND, 'pointer-events-auto')} aria-label={t('settings')} title={t('settings')}>
+          <Settings2 className="h-5 w-5" />
+        </button>
+      </header>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 space-y-2 p-3 sm:p-4">
+        <div className="flex items-end justify-between gap-2">
+          <span className="rounded-full bg-surface/85 px-3 py-1 text-xs text-ink-2 shadow-sm backdrop-blur">
+            {ROOM_STYLES[style].icon} {t(`style_${style}`)} · {t('tapObjects')}
+          </span>
+          <span className="pointer-events-auto flex -space-x-2" title={t('members')}>
+            {room.members.slice(0, 5).map((m) => <Avatar key={m.id} {...m} size={30} />)}
+          </span>
+        </div>
+        <nav aria-label={t('tapObjects')} className="pointer-events-auto -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+          {DOCK.map(([a, icon, label]) => (
+            <button key={a} type="button" onClick={() => act(a)}
+              className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-surface/90 px-3.5 py-2.5 text-sm font-medium text-ink shadow-sm ring-1 ring-line backdrop-blur transition hover:bg-surface active:scale-95">
+              <span aria-hidden="true">{icon}</span> {t(label)}
+            </button>
+          ))}
+          <button type="button" onClick={() => act('decorate')}
+            className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-nest-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-nest-600 active:scale-95">
+            <Paintbrush className="h-4 w-4" /> {t('decorate')}
+          </button>
+        </nav>
+      </div>
+    </section>
+  )
+}

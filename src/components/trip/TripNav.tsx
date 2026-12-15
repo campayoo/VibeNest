@@ -1,4 +1,4 @@
-import { Luggage, NotebookPen, Plane, Wallet, type LucideIcon } from 'lucide-react'
+import { House, Luggage, NotebookPen, Wallet, type LucideIcon } from 'lucide-react'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 
@@ -6,7 +6,7 @@ import { useI18n } from '../../lib/i18n'
 export type Section = 'summary' | 'plan' | 'money' | 'pack' | 'home' | 'settings' | 'dates'
 type TabSection = Exclude<Section, 'home' | 'settings' | 'dates'>
 const SECTIONS: Array<[TabSection, LucideIcon]> = [
-  ['summary', Plane], ['plan', NotebookPen], ['money', Wallet], ['pack', Luggage],
+  ['summary', House], ['plan', NotebookPen], ['money', Wallet], ['pack', Luggage],
 ]
 
 /**
