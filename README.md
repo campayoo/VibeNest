@@ -85,6 +85,18 @@ Supabase (proyecto `VibeNest`):
 - Storage: bucket `album` (subida solo a viajes que existen).
 - Edge Function `trip-ai`: necesita el secreto `ANTHROPIC_API_KEY` (se pone en el panel de Supabase, nunca en el código).
 
+## Seguridad
+
+- **El código del viaje es la llave.** Las tablas tienen RLS sin políticas públicas: nadie lee ni escribe directamente.
+  Todo pasa por funciones (`get_trip`, `put_item`, `set_secret_budget`…) que solo actúan sobre el viaje cuyo código se pasa.
+  Los códigos son aleatorios de 6 caracteres (2.000 millones de combinaciones).
+- **Límites en la base de datos:** formato del código y del tipo, id ≤ 64 caracteres, cada elemento < 64 KB y como mucho
+  2.000 elementos por viaje.
+- **Presupuesto secreto:** cada cifra va con un token que solo guarda el dispositivo que la escribió; la función solo devuelve
+  el mínimo común y cuántos han respondido, nunca las cifras.
+- **Cuenta:** perfil, países y viajes guardados con RLS por usuario (`auth.uid()`).
+- **Cliente:** todo lo que llega de la red se valida antes de pintarlo, y un fallo de una pantalla nunca deja la web en blanco.
+
 ## Despliegue
 
 Cada push a `main` (o lanzar el workflow a mano) compila y publica en GitHub Pages con `.github/workflows/deploy.yml`:
