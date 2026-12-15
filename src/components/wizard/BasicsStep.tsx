@@ -1,8 +1,9 @@
-import { Plane } from 'lucide-react'
+import { GraduationCap, Plane, Route, Zap, type LucideIcon } from 'lucide-react'
 import { AIRPORTS } from '../../data/airports'
 import { INTERESTS } from '../../data/destinations'
 import { useI18n } from '../../lib/i18n'
-import type { Room, Trip, TripMode } from '../../lib/rooms'
+import { cx } from '../../lib/cx'
+import { TRIP_KINDS, tripDays, type Room, type Trip, type TripKind, type TripMode } from '../../lib/rooms'
 import TripModePicker from '../TripModePicker'
 import { Chip, FieldLabel, TextField } from '../ui'
 
@@ -12,6 +13,10 @@ interface Props {
   onMode: (m: TripMode) => void
 }
 
+const KIND_ICON: Record<TripKind, LucideIcon> = { getaway: Zap, tour: Route, stay: GraduationCap }
+const DAY = 86_400_000
+const plusDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10)
+
 /** Paso 1: cuándo, cuántos, desde dónde, estilo, presupuesto y gustos del grupo. */
 export default function BasicsStep({ room, onTrip, onMode }: Props) {
   const { t } = useI18n()
@@ -19,14 +24,47 @@ export default function BasicsStep({ room, onTrip, onMode }: Props) {
   const toggle = (i: (typeof INTERESTS)[number]) =>
     onTrip({ interests: trip.interests.includes(i) ? trip.interests.filter((x) => x !== i) : [...trip.interests, i] })
 
+  const kind = trip.kind ?? 'getaway'
+  /** Cambiar de modalidad ajusta las fechas a algo razonable (estancia ≈ 5 meses, escapada ≈ 5 días). */
+  const setKind = (k: TripKind) => {
+    const days = tripDays(trip)
+    const end = k === 'stay' && days < 30 ? plusDays(trip.start, 150)
+      : k === 'tour' && (days < 7 || days > 45) ? plusDays(trip.start, 9)
+      : k === 'getaway' && days > 45 ? plusDays(trip.start, 4)
+      : trip.end
+    onTrip({ kind: k, end })
+  }
+
   return (
     <div className="space-y-5">
+      <div>
+        <FieldLabel>{t('kind')}</FieldLabel>
+        <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
+          {TRIP_KINDS.map((k) => {
+            const Icon = KIND_ICON[k]
+            return (
+              <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
+                className={cx('flex items-start gap-3 rounded-2xl border p-3 text-left transition',
+                  kind === k ? 'border-nest-400 bg-nest-500/20' : 'border-white/10 bg-white/5 hover:bg-white/10')}>
+                <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', kind === k ? 'bg-nest-500 text-white' : 'bg-white/10 text-slate-300')}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block font-semibold text-white">{t(`k_${k}`)}</span>
+                  <span className="block text-xs text-slate-400">{t(`kb_${k}`)}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 gap-3">
         <TextField label={t('start')} type="date" value={trip.start}
           onChange={(e) => onTrip({ start: e.target.value, end: e.target.value > trip.end ? e.target.value : trip.end })} />
         <TextField label={t('end')} type="date" value={trip.end} min={trip.start}
           onChange={(e) => onTrip({ end: e.target.value })} />
-        <TextField label={t('travelers')} type="number" inputMode="numeric" min={1} max={20} value={trip.travelers}
+        <TextField label={kind === 'stay' ? t('flatmates') : t('travelers')} type="number" inputMode="numeric" min={1} max={20} value={trip.travelers}
           onChange={(e) => onTrip({ travelers: Math.min(20, Math.max(1, Number(e.target.value) || 1)) })} />
         <label className="block">
           <FieldLabel>{t('airport')}</FieldLabel>

@@ -6,8 +6,8 @@ import type { Suggestion } from '../ai/types'
 import type { L10n } from '../data/destinations'
 import { tripDays, type Trip } from './rooms'
 
-export type PackCategory = 'docs' | 'clothes' | 'toiletries' | 'tech' | 'extras'
-export const PACK_CATEGORIES: PackCategory[] = ['docs', 'clothes', 'toiletries', 'tech', 'extras']
+export type PackCategory = 'admin' | 'docs' | 'clothes' | 'toiletries' | 'tech' | 'home' | 'extras'
+export const PACK_CATEGORIES: PackCategory[] = ['admin', 'docs', 'clothes', 'toiletries', 'tech', 'home', 'extras']
 
 export interface PackItem {
   id: string
@@ -24,6 +24,7 @@ type Rule = [id: string, category: PackCategory, es: string, en: string, opts?: 
 /** Datos que influyen en la lista. */
 interface Context {
   days: number
+  stay: boolean
   dest: Suggestion
   cold: boolean
 }
@@ -83,6 +84,24 @@ const RULES: Array<[(c: Context) => boolean, (c: Context) => Rule[]]> = [
     ['outfit', 'clothes', 'Ropa para salir', 'Going-out outfit', { qty: Math.min(2, 3) }],
     ['earplugs', 'toiletries', 'Tapones para dormir', 'Earplugs'],
   ]],
+  // Estancia larga (Erasmus, prácticas): mudanza, piso y trámites al llegar.
+  [({ stay }) => stay, () => [
+    ['learning', 'admin', 'Learning Agreement y carta de aceptación', 'Learning Agreement and acceptance letter'],
+    ['contract', 'admin', 'Contrato del piso y justificante de la fianza', 'Rental contract and deposit receipt'],
+    ['register', 'admin', 'Registrarte en el ayuntamiento al llegar', 'Register with the town hall on arrival'],
+    ['bank', 'admin', 'Cuenta bancaria o tarjeta sin comisiones', 'Bank account or fee-free card'],
+    ['sim', 'admin', 'SIM o tarifa con datos en el país', 'Local SIM or data plan'],
+    ['transitpass', 'admin', 'Abono de transporte de estudiante', 'Student transport pass'],
+    ['unireg', 'admin', 'Matrícula y carné de la universidad', 'University enrolment and student card'],
+    ['copies', 'docs', 'Copias digitales del DNI/pasaporte', 'Digital copies of ID/passport'],
+    ['photos', 'docs', 'Fotos de carné', 'Passport photos'],
+    ['seasons', 'clothes', 'Ropa de todas las estaciones', 'Clothes for every season'],
+    ['bedding', 'home', 'Juego de sábanas y toallas', 'Bed sheets and towels'],
+    ['kitchen', 'home', 'Táper, sartén y utensilios básicos', 'Lunch boxes, pan and basic utensils', { shared: true }],
+    ['hanger', 'home', 'Perchas y bolsas de vacío', 'Hangers and vacuum bags'],
+    ['laptop', 'tech', 'Portátil y su cargador', 'Laptop and charger'],
+    ['strip', 'tech', 'Regleta', 'Power strip', { shared: true }],
+  ]],
   [({ cold }) => cold, () => [
     ['coat', 'clothes', 'Abrigo', 'Warm coat'],
     ['jumper', 'clothes', 'Jersey o sudadera', 'Jumper or hoodie', { qty: 2 }],
@@ -101,7 +120,9 @@ function isCold(dest: Suggestion, start: string): boolean {
 export function packingList(trip: Trip): PackItem[] {
   const dest = trip.destination
   if (!dest) return []
-  const ctx: Context = { days: tripDays(trip), dest, cold: isCold(dest, trip.start) }
+  const stay = trip.kind === 'stay'
+  // En una estancia la ropa no escala con los días: basta para una semana y media.
+  const ctx: Context = { days: stay ? 10 : tripDays(trip), stay, dest, cold: stay || isCold(dest, trip.start) }
   const seen = new Set<string>()
   const items: PackItem[] = []
   for (const [when, rules] of RULES) {

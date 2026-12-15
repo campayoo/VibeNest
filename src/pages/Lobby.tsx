@@ -10,6 +10,7 @@ import BedsPanel from '../components/trip/BedsPanel'
 import LookPanel from '../components/trip/LookPanel'
 import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
+import StopsPanel from '../components/trip/StopsPanel'
 import TripNav, { type Section } from '../components/trip/TripNav'
 import { Avatar, Button, GlassCard, InlineEdit } from '../components/ui'
 import type { RoomAction } from '../three/furniture/specs'
@@ -166,15 +167,16 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                       </Button>
                     ))}
                   </div>
-                  <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
                     <RouteCard trip={trip} mode={room.mode} className="aspect-square w-full lg:aspect-auto lg:h-[26rem]" />
                     <div className="space-y-4">
                       <p className="text-sm text-slate-300">
-                        {t('tripMode')}: <span className="font-medium text-white">{t(room.mode)}</span>
+                        {t(`k_${trip.kind ?? 'getaway'}`)} · {t('tripMode')}: <span className="font-medium text-white">{t(room.mode)}</span>
                         {trip.stay && (
                           <> · {t('stayLabel')}: <span className="font-medium text-white">{stayTitle(trip.stay, trip.customStay, lang)}</span></>
                         )}
                       </p>
+                      {trip.kind !== 'stay' && <StopsPanel trip={trip} onTrip={updateTrip} />}
                       <DestinationPanel trip={trip} onTrip={updateTrip} show="details" />
                       <LookPanel trip={trip} onTrip={updateTrip} />
                     </div>

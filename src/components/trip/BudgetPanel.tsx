@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, RotateCcw, X } from 'lucide-react'
-import { BASE_CATEGORIES, CATEGORIES, estimate, euros, parseEuros, type BaseCategory, type Category } from '../../lib/budget'
+import { BASE_CATEGORIES, CATEGORIES, estimateTrip, euros, parseEuros, type BaseCategory, type Category } from '../../lib/budget'
 import { useI18n } from '../../lib/i18n'
 import { tripDays, type Trip, type TripMode } from '../../lib/rooms'
 import { Button, GlassCard, InlineEdit } from '../ui'
@@ -23,15 +23,14 @@ export default function BudgetPanel({ trip, mode, onTrip }: Props) {
   const { t, lang } = useI18n()
   const [label, setLabel] = useState('')
   const [amount, setAmount] = useState('')
-  const dest = trip.destination
-  if (!dest) return <p className="py-16 text-center text-sm text-slate-400">{t('pickFirst')}</p>
+  const est = estimateTrip(trip, mode)
+  if (!est) return <p className="py-16 text-center text-sm text-slate-400">{t('pickFirst')}</p>
 
   const days = tripDays(trip)
-  const est = estimate(dest, { mode, days, people: trip.travelers, ...trip })
   const overrides = trip.overrides ?? {}
   const extras = trip.extras ?? []
   const kpis: Array<[string, string]> = [
-    [t('days'), String(days)],
+    est.monthly ? [t('perMonth'), euros(est.monthly, lang)] : [t('days'), String(days)],
     [t('people'), String(trip.travelers)],
     [t('perPerson'), euros(est.perPerson, lang)],
     [t('total'), euros(est.total, lang)],

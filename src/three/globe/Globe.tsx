@@ -11,8 +11,8 @@ import { flightArc, toVec3 } from './geo3d'
 import { landTexture } from './landTexture'
 
 export interface GlobeProps {
-  from: LatLon
-  to?: LatLon
+  /** Origen y paradas en orden (el primer punto es el aeropuerto de salida). */
+  points: LatLon[]
 }
 
 /** Colores de origen y ruta: iguales a sky-400 / yellow-400 de la leyenda de RouteCard. */
@@ -68,19 +68,20 @@ function Marker({ at, color }: { at: LatLon; color: string }) {
   )
 }
 
-/** Arco del vuelo y un «avión» (punto brillante) que lo recorre en bucle. */
-function Route({ from, to }: { from: LatLon; to: LatLon }) {
-  const { points } = useMemo(() => flightArc(from, to), [from, to])
+/** Arcos de vuelo entre puntos consecutivos y un «avión» (punto brillante) que recorre toda la ruta en bucle. */
+function Route({ points }: { points: LatLon[] }) {
+  const arcs = useMemo(() => points.slice(1).map((p, i) => flightArc(points[i], p).points), [points])
+  const path = useMemo(() => arcs.flat(), [arcs])
   const plane = useRef<Mesh>(null)
   useFrame(({ clock }) => {
-    if (!plane.current) return
-    const f = ((clock.elapsedTime * 0.25) % 1) * (points.length - 1)
+    if (!plane.current || path.length < 2) return
+    const f = ((clock.elapsedTime * 0.25) / Math.max(arcs.length, 1) % 1) * (path.length - 1)
     const i = Math.floor(f)
-    plane.current.position.lerpVectors(points[i], points[Math.min(i + 1, points.length - 1)], f - i)
+    plane.current.position.lerpVectors(path[i], path[Math.min(i + 1, path.length - 1)], f - i)
   })
   return (
     <>
-      <Line points={points} color={ROUTE} lineWidth={2.2} transparent opacity={0.9} />
+      {arcs.map((arc, i) => <Line key={i} points={arc} color={ROUTE} lineWidth={2.2} transparent opacity={0.9} />)}
       <mesh ref={plane}>
         <sphereGeometry args={[0.011, 12, 8]} />
         <meshBasicMaterial color="#fff7cc" />
@@ -90,43 +91,41 @@ function Route({ from, to }: { from: LatLon; to: LatLon }) {
 }
 
 /**
- * Coloca la cámara mirando al punto medio del trayecto, más cerca en rutas cortas.
+ * Coloca la cámara mirando al centro de la ruta, más lejos cuanto más abierta sea.
  * Solo se ejecuta cuando cambia la ruta; después el usuario puede girar libremente.
  */
-function FrameRoute({ from, to }: GlobeProps) {
+function FrameRoute({ points }: GlobeProps) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls) as { update?: () => void } | null
-  const [aLat, aLon, bLat, bLon] = [from.lat, from.lon, to?.lat ?? from.lat, to?.lon ?? from.lon]
+  const key = points.map((p) => `${p.lat},${p.lon}`).join('|')
   useLayoutEffect(() => {
-    const a = toVec3({ lat: aLat, lon: aLon })
-    const b = toVec3({ lat: bLat, lon: bLon })
-    const mid = a.clone().add(b)
-    if (mid.lengthSq() < 1e-6) mid.copy(a)
-    // Ligeramente por debajo del punto medio para que el arco no quede pegado al borde superior.
-    mid.normalize().y -= 0.12
-    camera.position.copy(mid.normalize().multiplyScalar(Math.min(2.7 + a.angleTo(b) * 1.4, 4)))
+    const vs = key.split('|').map((k) => { const [lat, lon] = k.split(',').map(Number); return toVec3({ lat, lon }) })
+    const mid = vs.reduce((a, v) => a.add(v), toVec3({ lat: 0, lon: 0 }).multiplyScalar(0))
+    if (mid.lengthSq() < 1e-6) mid.copy(vs[0])
+    mid.normalize()
+    const spread = Math.max(...vs.map((v) => v.angleTo(mid)))
+    // Ligeramente por debajo del centro para que los arcos no queden pegados al borde superior.
+    mid.y -= 0.12
+    camera.position.copy(mid.normalize().multiplyScalar(Math.min(2.7 + spread * 2.8, 4)))
     camera.lookAt(0, 0, 0)
     controls?.update?.()
-  }, [camera, controls, aLat, aLon, bLat, bLon])
+  }, [camera, controls, key])
   return null
 }
 
-export default function Globe({ from, to }: GlobeProps) {
+export default function Globe({ points }: GlobeProps) {
+  const [origin, ...stops] = points
   return (
     <Canvas dpr={[1, 2]} camera={{ fov: 38, near: 0.1, far: 20, position: [0, 0, 3] }} gl={{ antialias: true }}>
       <ambientLight intensity={1.1} />
       <directionalLight position={[3, 2, 4]} intensity={1.6} />
       <group>
         <Planet />
-        <Marker at={from} color={ORIGIN_COLOR} />
-        {to && (
-          <>
-            <Marker at={to} color={ROUTE} />
-            <Route from={from} to={to} />
-          </>
-        )}
+        <Marker at={origin} color={ORIGIN_COLOR} />
+        {stops.map((p, i) => <Marker key={i} at={p} color={ROUTE} />)}
+        {stops.length > 0 && <Route points={points} />}
       </group>
-      <FrameRoute from={from} to={to} />
+      <FrameRoute points={points} />
       <OrbitControls makeDefault enablePan={false} minDistance={1.6} maxDistance={4.5} rotateSpeed={0.5} zoomSpeed={0.6} />
     </Canvas>
   )

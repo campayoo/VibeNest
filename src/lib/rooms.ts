@@ -40,6 +40,16 @@ export interface Extra {
   amount: number
 }
 
+/** Modalidad: escapada corta, ruta con varias paradas o estancia larga (Erasmus, prácticas…). */
+export type TripKind = 'getaway' | 'tour' | 'stay'
+export const TRIP_KINDS: TripKind[] = ['getaway', 'tour', 'stay']
+
+/** Parada siguiente a la principal en un viaje en ruta. */
+export interface Stop {
+  dest: Suggestion
+  nights: number
+}
+
 /** Datos del viaje que alimentan a la IA, al presupuesto y a la habitación. */
 export interface Trip {
   /** Aeropuerto de salida (IATA). */
@@ -51,8 +61,12 @@ export interface Trip {
   interests: Interest[]
   /** Presupuesto máximo por persona (€), opcional. */
   budget?: number
-  /** Destino elegido (de la lista, de las ideas o escrito a mano). */
+  /** Modalidad del viaje (por defecto, escapada). */
+  kind?: TripKind
+  /** Destino elegido (de la lista, de las ideas o escrito a mano); en una ruta, la primera parada. */
   destination?: Suggestion
+  /** Paradas siguientes (viajes en ruta). */
+  stops?: Stop[]
   /** Tipo de alojamiento elegido ('custom' = uno que ha encontrado el grupo). */
   stay?: StayChoice
   /** Alojamiento propio del grupo (cuando stay === 'custom'). */
@@ -145,4 +159,19 @@ export function parseHash(hash: string): string | null {
   const m = hash.match(/^#\/sala\/([A-Z0-9-]+)/i)
   const code = m?.[1].toUpperCase()
   return code && CODE_RE.test(code) ? code : null
+}
+
+/** Noches totales del viaje. */
+export const tripNights = (t: Pick<Trip, 'start' | 'end'>) => Math.max(tripDays(t) - 1, 1)
+
+/**
+ * Itinerario completo: la parada principal se queda las noches que no usan las demás (mínimo 1).
+ * `overbooked` avisa si las paradas suman más noches que el viaje.
+ */
+export function itinerary(t: Trip): { legs: Stop[]; overbooked: boolean } {
+  if (!t.destination) return { legs: [], overbooked: false }
+  const stops = t.kind === 'stay' ? [] : t.stops ?? []
+  const used = stops.reduce((a, s) => a + s.nights, 0)
+  const total = tripNights(t)
+  return { legs: [{ dest: t.destination, nights: Math.max(total - used, 1) }, ...stops], overbooked: used >= total }
 }

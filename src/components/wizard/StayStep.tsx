@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BedDouble, Building2, Check, ExternalLink, Gem, Home, MapPinned, type LucideIcon } from 'lucide-react'
 import { STAY_FOR_MODE, STAY_TYPES, STAYS, providerUrl, stayNightly, type Provider } from '../../data/stays'
-import { euros, parseEuros } from '../../lib/budget'
+import { euros, monthlyCost, parseEuros } from '../../lib/budget'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import { tripDays, type Room, type Trip } from '../../lib/rooms'
@@ -18,6 +18,7 @@ export default function StayStep({ room, onTrip }: { room: Room; onTrip: (p: Par
   const { trip } = room
   const dest = trip.destination
   if (!dest) return null
+  if (trip.kind === 'stay') return <StayHousing room={room} />
   const nights = Math.max(tripDays(trip) - 1, 1)
   const recommended = STAY_FOR_MODE[room.mode]
 
@@ -113,6 +114,37 @@ function CustomStayCard({ room, onTrip, nights }: { room: Room; onTrip: (p: Part
           )}
         </p>
       )}
+    </GlassCard>
+  )
+}
+
+/** Buscadores de habitaciones para estancias largas, filtrados por ciudad. */
+const LONG_STAY_SITES = [
+  ['HousingAnywhere', (c: string) => `https://housinganywhere.com/s/${encodeURIComponent(c)}`],
+  ['Spotahome', (c: string) => `https://www.spotahome.com/s/${encodeURIComponent(c.toLowerCase())}`],
+  ['Airbnb', (c: string) => `https://www.airbnb.com/s/${encodeURIComponent(c)}/homes?monthly_stay=true`],
+] as const
+
+/** Estancia larga: precio orientativo de una habitación en piso compartido y dónde buscarla. */
+function StayHousing({ room }: { room: Room }) {
+  const { t, lang } = useI18n()
+  const dest = room.trip.destination!
+  const m = monthlyCost(dest.daily, room.mode)
+  return (
+    <GlassCard className="space-y-3 p-5">
+      <p className="flex items-center gap-2 font-semibold text-white"><Home className="h-5 w-5 text-nest-300" /> {t('sharedFlat')}</p>
+      <p className="text-sm text-slate-300">
+        <span className="text-2xl font-bold text-white">{euros(m.lodging, lang)}</span> {t('perMonthRoom')}
+      </p>
+      <p className="text-xs text-slate-400">{t('sharedFlatNote')}</p>
+      <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
+        {LONG_STAY_SITES.map(([name, url]) => (
+          <a key={name} href={url(dest.city)} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/15 hover:text-white">
+            {name} <ExternalLink className="h-3 w-3" />
+          </a>
+        ))}
+      </div>
     </GlassCard>
   )
 }
