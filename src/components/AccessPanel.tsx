@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { DoorOpen, LogIn, Plus } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
-import { CODE_RE, joinRoom, loadProfile, loadRooms, newCode, saveProfile, type Invite, type TripMode } from '../lib/rooms'
+import { CODE_RE, loadProfile, loadRecent, newCode, saveProfile, type TripMode } from '../lib/rooms'
+import { createTrip } from '../lib/tripDoc'
+import { tripExists } from '../sync/TripSync'
 import { navigate } from '../lib/useHashRoute'
 import TripModePicker from './TripModePicker'
-import { Avatar, Button, FieldLabel, GlassCard, Segmented, TextField } from './ui'
+import { Button, FieldLabel, GlassCard, Segmented, TextField } from './ui'
 
 type Tab = 'create' | 'join'
 
@@ -13,30 +15,45 @@ type Tab = 'create' | 'join'
  * Si llega una invitación (enlace de sala sin perfil), abre la pestaña "Unirme" con el código.
  * El login con Google (Supabase) se conectará aquí en un sprint posterior.
  */
-export default function AccessPanel({ invite }: { invite?: Invite | null }) {
+export default function AccessPanel({ invite }: { invite?: string | null }) {
   const { t } = useI18n()
   const [name, setName] = useState(() => loadProfile()?.name ?? '')
   const [tab, setTab] = useState<Tab>(invite ? 'join' : 'create')
   const [tripName, setTripName] = useState('')
   const [mode, setMode] = useState<TripMode>('mid')
-  const [code, setCode] = useState(invite?.code ?? '')
+  const [code, setCode] = useState(invite ?? '')
   const [error, setError] = useState('')
-  const recent = loadRooms()
+  const [busy, setBusy] = useState(false)
+  const recent = loadRecent()
 
-  /** Valida el nombre, guarda el perfil, une a la sala y navega a ella. */
-  const enter = (roomCode: string, hint?: { name?: string; mode?: TripMode }) => {
-    if (!name.trim()) return setError(t('needName'))
-    joinRoom(roomCode, saveProfile(name), hint)
-    navigate(`#/sala/${roomCode}`)
+  /** Valida el nombre y guarda el perfil; devuelve false si falta. */
+  const ensureProfile = () => {
+    if (!name.trim()) {
+      setError(t('needName'))
+      return null
+    }
+    return saveProfile(name)
   }
 
-  const onSubmit = (e: FormEvent) => {
+  const open = (c: string) => ensureProfile() && navigate(`#/sala/${c}`)
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
-    if (tab === 'create') return enter(newCode(), { name: tripName.trim(), mode })
+    const me = ensureProfile()
+    if (!me) return
+    if (tab === 'create') {
+      const c = newCode()
+      createTrip(c, tripName.trim(), mode, me)
+      return navigate(`#/sala/${c}`)
+    }
     const c = code.trim().toUpperCase()
     if (!CODE_RE.test(c)) return setError(t('badCode'))
-    enter(c, c === invite?.code ? invite : undefined)
+    setBusy(true)
+    const exists = await tripExists(c)
+    setBusy(false)
+    if (!exists) return setError(t('notFound'))
+    navigate(`#/sala/${c}`)
   }
 
   return (
@@ -62,13 +79,13 @@ export default function AccessPanel({ invite }: { invite?: Invite | null }) {
             </div>
           </>
         ) : (
-          <TextField label={t('code')} placeholder={t('codePh')} value={code} maxLength={8}
+          <TextField label={t('code')} placeholder={t('codePh')} value={code} maxLength={11}
             onChange={(e) => setCode(e.target.value.toUpperCase())} inputClassName="font-mono tracking-wider" />
         )}
 
         {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" disabled={busy} className="w-full">
           {tab === 'create' ? <Plus className="h-4 w-4" /> : <DoorOpen className="h-4 w-4" />}
           {tab === 'create' ? t('create') : t('join')}
         </Button>
@@ -80,12 +97,10 @@ export default function AccessPanel({ invite }: { invite?: Invite | null }) {
           <ul className="space-y-1.5">
             {recent.slice(0, 4).map((r) => (
               <li key={r.code}>
-                <button type="button" onClick={() => enter(r.code)}
+                <button type="button" onClick={() => open(r.code)}
                   className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm hover:bg-white/10">
                   <span className="truncate text-slate-200">{r.name}</span>
-                  <span className="flex -space-x-2">
-                    {r.members.slice(0, 3).map((m) => <Avatar key={m.id} {...m} size={22} />)}
-                  </span>
+                  <span className="font-mono text-xs text-slate-500">{r.code}</span>
                 </button>
               </li>
             ))}

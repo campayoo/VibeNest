@@ -9,6 +9,7 @@ export interface Profile {
   color: string
 }
 
+/** Vista completa de un viaje (meta + miembros) tal como la usa la interfaz. */
 export interface Room {
   code: string
   name: string
@@ -46,14 +47,15 @@ export const tripDays = (t: Pick<Trip, 'start' | 'end'>) =>
   Math.max(1, Math.round((Date.parse(t.end) - Date.parse(t.start)) / 86_400_000) + 1)
 
 const PROFILE_KEY = 'vn.profile'
-const ROOMS_KEY = 'vn.rooms'
+const RECENT_KEY = 'vn.recent'
 const COLORS = ['#a78bfa', '#34d399', '#f472b6', '#fbbf24', '#60a5fa', '#fb923c']
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
-export const CODE_RE = /^NEST-[A-Z0-9]{3}$/
+/** Códigos nuevos de 6 caracteres; se aceptan los antiguos de 3. */
+export const CODE_RE = /^NEST-[A-Z0-9]{3,6}$/
 
 export function newCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(3))
+  const bytes = crypto.getRandomValues(new Uint8Array(6))
   return 'NEST-' + Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('')
 }
 
@@ -76,61 +78,31 @@ export function saveProfile(name: string): Profile {
   return p
 }
 
-export function loadRooms(): Room[] {
+export interface RecentTrip {
+  code: string
+  name: string
+}
+
+/** Viajes abiertos recientemente en este dispositivo (solo código y nombre). */
+export function loadRecent(): RecentTrip[] {
   try {
-    const r = JSON.parse(localStorage.getItem(ROOMS_KEY) ?? '[]')
+    const r = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')
     return Array.isArray(r) ? r : []
   } catch {
     return []
   }
 }
 
-export function saveRoom(room: Room) {
-  const rooms = loadRooms().filter((r) => r.code !== room.code)
-  localStorage.setItem(ROOMS_KEY, JSON.stringify([room, ...rooms].slice(0, 12)))
+export function rememberTrip(code: string, name: string) {
+  const rest = loadRecent().filter((r) => r.code !== code)
+  localStorage.setItem(RECENT_KEY, JSON.stringify([{ code, name }, ...rest].slice(0, 8)))
 }
 
-/** Une al perfil a la sala (creándola en local si llega por enlace/código). */
-export function joinRoom(code: string, me: Profile, hint?: { name?: string; mode?: TripMode }): Room {
-  const existing = loadRooms().find((r) => r.code === code)
-  const room: Room = existing ?? {
-    code,
-    name: hint?.name || code,
-    mode: hint?.mode ?? 'mid',
-    createdAt: Date.now(),
-    members: [],
-    trip: defaultTrip(),
-  }
-  room.trip ??= defaultTrip() // salas creadas antes del Sprint 5
-  if (!room.members.some((m) => m.id === me.id)) room.members.push(me)
-  else room.members = room.members.map((m) => (m.id === me.id ? me : m))
-  saveRoom(room)
-  return room
-}
+export const shareLink = (code: string) => `${location.origin}${location.pathname}#/sala/${code}`
 
-export function shareLink(room: Room): string {
-  const q = new URLSearchParams({ n: room.name, m: room.mode })
-  return `${location.origin}${location.pathname}#/sala/${room.code}?${q}`
-}
-
-/** Datos de una invitación leídos del enlace compartido. */
-export interface Invite {
-  code: string
-  name?: string
-  mode?: TripMode
-}
-
-/** Lee la ruta hash: #/sala/CODE?n=..&m=.. */
-export function parseHash(hash: string): Invite | null {
-  const m = hash.match(/^#\/sala\/([A-Z0-9-]+)(?:\?(.*))?$/i)
-  if (!m) return null
-  const code = m[1].toUpperCase()
-  if (!CODE_RE.test(code)) return null
-  const q = new URLSearchParams(m[2] ?? '')
-  const mode = q.get('m')
-  return {
-    code,
-    name: q.get('n') ?? undefined,
-    mode: mode === 'low' || mode === 'mid' || mode === 'high' ? mode : undefined,
-  }
+/** Lee la ruta hash #/sala/CODIGO y devuelve el código si es válido. */
+export function parseHash(hash: string): string | null {
+  const m = hash.match(/^#\/sala\/([A-Z0-9-]+)/i)
+  const code = m?.[1].toUpperCase()
+  return code && CODE_RE.test(code) ? code : null
 }

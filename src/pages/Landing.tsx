@@ -4,7 +4,6 @@ import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
 import { GlassCard } from '../components/ui'
 import { useI18n, type TKey } from '../lib/i18n'
-import type { Invite } from '../lib/rooms'
 
 const FEATURES: ReadonlyArray<{ icon: typeof Bot; title: TKey; text: TKey }> = [
   { icon: Bot, title: 'f1t', text: 'f1d' },
@@ -14,7 +13,7 @@ const FEATURES: ReadonlyArray<{ icon: typeof Bot; title: TKey; text: TKey }> = [
 ]
 
 /** Pantalla de inicio: propuesta de valor, acceso a viajes y vista previa del campamento 3D. */
-export default function Landing({ invite }: { invite?: Invite | null }) {
+export default function Landing({ invite }: { invite?: string | null }) {
   const { t } = useI18n()
   return (
     <>
