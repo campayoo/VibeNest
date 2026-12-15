@@ -6,6 +6,7 @@ import { newCode, saveProfile } from '../lib/rooms'
 import { createTrip } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
 import { useProfile } from '../lib/useProfile'
+import InvitePreview from './InvitePreview'
 import { Button, GlassCard, TextField } from './ui'
 
 /**
@@ -41,12 +42,12 @@ export default function AccessPanel({ invite }: { invite?: string | null }) {
   return (
     <GlassCard className="p-5 sm:p-6">
       <form onSubmit={onSubmit} className="space-y-3">
-        {invite && <p className="font-semibold text-ink">{t('invitedTitle')}</p>}
+        {invite && <InvitePreview code={invite} />}
         {!me && (
           <TextField label={t('yourName')} placeholder={t('namePh')} value={name} maxLength={24}
             onChange={(e) => { setName(e.target.value); setError('') }} autoComplete="nickname" />
         )}
-        {joining && (
+        {joining && !invite && (
           <TextField label={t('code')} placeholder={t('codePh')} value={code} maxLength={11}
             onChange={(e) => { setCode(e.target.value.toUpperCase()); setError('') }} inputClassName="font-mono tracking-wider" />
         )}

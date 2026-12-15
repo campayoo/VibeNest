@@ -35,8 +35,10 @@ export default function Landing({ invite }: { invite?: string | null }) {
       <AppHeader />
       <main className="relative z-10 mx-auto max-w-6xl space-y-14 px-5 pb-16 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-          <section className="space-y-6">
-            <p className="inline-flex items-center gap-2 rounded-full bg-nest-500/10 px-3 py-1 text-sm font-medium text-accent">
+          <section className="flex flex-col gap-6">
+            {/* Con invitación, lo primero es a qué viaje te invitan y entrar; la promesa va debajo. */}
+            <div className={cx('max-w-md', invite ? 'order-first' : 'order-last')}><AccessPanel invite={invite} /></div>
+            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-nest-500/10 px-3 py-1 text-sm font-medium text-accent">
               <Users className="h-4 w-4" /> {t('tagline')}
             </p>
             <h1 className="text-5xl leading-[1.05] font-semibold text-ink sm:text-6xl">
@@ -45,7 +47,6 @@ export default function Landing({ invite }: { invite?: string | null }) {
               <span className="text-nest-500 italic">{t('heroB')}</span>
             </h1>
             <p className="max-w-lg text-lg text-ink-2">{t('heroText')}</p>
-            <div className="max-w-md"><AccessPanel invite={invite} /></div>
           </section>
 
           {/* La casa del país: se puede girar y cambiar de destino para ver que cada uno es distinto. */}

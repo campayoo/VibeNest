@@ -62,8 +62,8 @@ export default function ExpensesPanel({ me, members, expenses, onPut, onRemove }
           <h2 className="flex items-center gap-2 text-xl font-semibold text-ink"><Receipt className="h-5 w-5 text-accent" /> {t('groupExpenses')}</h2>
           <p className="text-sm text-ink-3">{t('groupExpensesText')}</p>
         </div>
-        <p className="text-right">
-          <span className="font-display text-2xl font-semibold text-ink">{eur(total)}</span><br />
+        <p className="ml-auto flex flex-col items-end">
+          <span className="font-display text-2xl font-semibold text-ink">{eur(total)}</span>
           <span className="text-xs text-ink-3">{t('spentSoFar')}</span>
         </p>
       </div>
