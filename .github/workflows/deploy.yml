@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Si el lint encuentra un error no se publica nada (la web en vivo se queda como estaba).
+      - run: npm run lint
       # Fotos de los destinos curados (si Wikipedia falla, se queda la versión guardada).
       - run: node scripts/fetch-photos.mjs
       - run: npm run build

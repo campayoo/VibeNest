@@ -1,11 +1,12 @@
 /**
  * Service worker de VibeNest: permite instalar la app y abrirla sin conexión.
- * - Páginas: primero red (siempre lo último) y, sin conexión, la copia guardada.
+ * - Páginas (la app y cada guía): primero red (siempre lo último) y, sin conexión, la copia guardada de esa
+ *   misma página (o la de la app si no hay copia).
  * - /assets/ (con hash en el nombre, nunca cambian): primero caché.
  * - Resto del mismo origen: caché al momento y se actualiza por detrás.
  * Las peticiones a otros dominios (Supabase, fotos, tiempo…) no se tocan.
  */
-const CACHE = 'vibenest-v2' // subir al cambiar iconos o archivos sin hash
+const CACHE = 'vibenest-v3' // subir al cambiar iconos o archivos sin hash
 
 self.addEventListener('install', () => self.skipWaiting())
 
@@ -25,13 +26,13 @@ self.addEventListener('fetch', (event) => {
   const put = (res) => {
     if (res.ok) {
       const copy = res.clone()
-      caches.open(CACHE).then((c) => c.put(req.mode === 'navigate' ? self.registration.scope : req, copy))
+      caches.open(CACHE).then((c) => c.put(req, copy))
     }
     return res
   }
 
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).then(put).catch(() => caches.match(self.registration.scope)))
+    event.respondWith(fetch(req).then(put).catch(async () => (await caches.match(req)) || caches.match(self.registration.scope)))
   } else if (url.pathname.includes('/assets/')) {
     event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then(put)))
   } else {
