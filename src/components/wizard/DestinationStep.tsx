@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Bot, ChevronDown, Cpu, Search, Sparkles, Vote, X } from 'lucide-react'
-import { describePlace, suggestDestinations, type IdeasResult, type Suggestion } from '../../ai'
+import { ChevronDown, Search, Sparkles, Vote, X } from 'lucide-react'
+import { describePlace, suggestDestinations, type Suggestion } from '../../ai'
 import { toSuggestion } from '../../ai/local'
 import { airportByIata } from '../../data/airports'
 import { DESTINATIONS, REGIONS, type Region } from '../../data/destinations'
@@ -33,7 +33,6 @@ export default function DestinationStep({ room, onTrip }: Props) {
   const [region, setRegion] = useState<Region | 'all'>('all')
   const [wish, setWish] = useState('')
   const [loading, setLoading] = useState(false)
-  const [source, setSource] = useState<IdeasResult['source'] | null>(null)
 
   const cost = { mode: room.mode, days: tripDays(trip), airport: trip.airport }
   const select = (dest: Suggestion) => onTrip({ destination: dest })
@@ -73,7 +72,6 @@ export default function DestinationStep({ room, onTrip }: Props) {
   const generate = async () => {
     setLoading(true)
     const res = await suggestDestinations({ ...trip, lang, mode: room.mode, wish: wish.trim() || undefined })
-    setSource(res.source)
     onTrip({ ideas: res.suggestions })
     setLoading(false)
   }
@@ -131,7 +129,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
                     className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-ink/5">
                     <span className="min-w-0 truncate font-semibold text-ink">
                       <span className="mr-2">{items[0].flag}</span>{country}
-                      <span className="ml-2 text-xs font-normal text-ink-3">{items.length} {t('destinations')}</span>
+                      <span className="ml-2 text-xs font-normal text-ink-3">{items.length} {t(items.length === 1 ? 'destinationOne' : 'destinations')}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2 text-xs text-ink-3">
                       {t('from')} <span className="font-semibold text-emerald-600 dark:text-emerald-300">{euros(from, lang)}</span>
@@ -166,12 +164,6 @@ export default function DestinationStep({ room, onTrip }: Props) {
               {loading ? t('generating') : t('generate')}
             </Button>
           </form>
-          {source && (
-            <p className="flex items-center gap-2 text-xs text-ink-3">
-              {source === 'ai' ? <Bot className="h-4 w-4 text-accent" /> : <Cpu className="h-4 w-4" />}
-              {source === 'ai' ? t('byAi') : t('byLocal')}
-            </p>
-          )}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(trip.ideas ?? []).map((d) => (
               <DestinationCard key={d.id} dest={d} cost={cost} detailed selected={trip.destination?.id === d.id} onSelect={() => select(d)} {...voteProps(d)} />

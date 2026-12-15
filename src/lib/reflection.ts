@@ -23,7 +23,7 @@ export type BedType = Extract<FurnitureType, 'bed' | 'single' | 'bunk'>
 export const BED_PLACES: Record<BedType, number> = { bed: 2, single: 1, bunk: 2 }
 
 /**
- * Camas que necesita el grupo: parejas de plazas en literas (Low-Cost) o camas dobles (resto)
+ * Camas que necesita el grupo: parejas de plazas en literas (estilo «Ahorro») o camas dobles (resto)
  * y, si sobra una persona (o se viaja solo), una cama individual. Nunca una litera para uno.
  */
 export function bedPlan(people: number, mode: TripMode): BedType[] {

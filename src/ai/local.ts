@@ -49,7 +49,7 @@ export function localIdeas(req: IdeasRequest, limit = 6): Suggestion[] {
     const fits = req.budget ? cost <= req.budget : true
     let score = matches.length * 3 + (inSeason ? 2 : 0) + (fits ? 2 : -4)
     if (avoidCold && d.tags.includes('snow')) score -= 5
-    // En Low-Cost se premian destinos baratos; en High-Cost, los más exclusivos.
+    // En «Ahorro» se premian destinos baratos; en «Capricho», los más exclusivos.
     score += req.mode === 'low' ? -cost / 200 : req.mode === 'high' ? cost / 800 : 0
     const why = [
       matches.length ? `${w.tags} ${matches.length}/${Math.max(wanted.size, 1)}` : '',
