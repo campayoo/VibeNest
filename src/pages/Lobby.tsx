@@ -6,12 +6,15 @@ import TripWizard, { type Step } from '../components/wizard/TripWizard'
 import HomeSection from '../components/home/HomeSection'
 import PlanBoard from '../components/plan/PlanBoard'
 import ExpensesPanel from '../components/money/ExpensesPanel'
+import SecretBudgetCard from '../components/money/SecretBudgetCard'
+import { estimateTrip } from '../lib/budget'
 import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
 import Summary from '../components/trip/Summary'
 import TripHero from '../components/trip/TripHero'
 import TripNav, { type Section } from '../components/trip/TripNav'
 import TripSettings from '../components/trip/TripSettings'
+import DatesPanel from '../components/trip/DatesPanel'
 import { Button, Segmented } from '../components/ui'
 import type { RoomAction } from '../three/furniture/specs'
 import { useI18n } from '../lib/i18n'
@@ -33,7 +36,10 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const { t } = useI18n()
   const [me, setMe] = useState(initialMe)
   const [editingProfile, setEditingProfile] = useState(false)
-  const { room, packs, activities, votes, expenses, decor, ready, status, isMember, setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, setDecor, join } = useTripDoc(code, me)
+  const {
+    room, packs, activities, votes, expenses, availability, decor, ready, status, isMember,
+    setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, setAvailability, setDecor, join,
+  } = useTripDoc(code, me)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('summary')
   const [moneyTab, setMoneyTab] = useState<'expenses' | 'budget'>('expenses')
@@ -117,6 +123,9 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
         ) : section === 'settings' ? (
           <TripSettings room={room} me={me} onBack={() => go('summary')} onTrip={updateTrip}
             onRename={(name) => setMeta({ name })} onEdit={setEditing} onEditProfile={() => setEditingProfile(true)} />
+        ) : section === 'dates' ? (
+          <DatesPanel trip={trip} me={me} members={room.members} availability={availability} onMine={setAvailability}
+            onUse={(d) => { setTrip(d); go('summary') }} onBack={() => go('summary')} />
         ) : (
           <>
             {section === 'summary' && <TripHero room={room} photo={photo} onSettings={() => go('settings')} />}
@@ -124,11 +133,11 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
               <TripNav value={section} onChange={go} />
               <div className="space-y-5">
                 {section === 'summary' && (
-                  <Summary room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} onEdit={setEditing} go={go} />
+                  <Summary room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} datesMarked={availability.size} onEdit={setEditing} go={go} />
                 )}
                 {section === 'plan' && (
                   <PlanBoard trip={trip} me={me} members={room.members} activities={activities} votes={votes}
-                    onPut={putActivity} onRemove={removeActivity} onVote={toggleVote} />
+                    onPut={putActivity} onRemove={removeActivity} onVote={toggleVote} onTrip={updateTrip} />
                 )}
                 {section === 'money' && (
                   <>
@@ -136,7 +145,12 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                       options={[{ value: 'expenses', label: t('expensesTab') }, { value: 'budget', label: t('budgetTab') }]} />
                     {moneyTab === 'expenses'
                       ? <ExpensesPanel me={me} members={room.members} expenses={expenses} onPut={putExpense} onRemove={removeExpense} />
-                      : <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />}
+                      : (
+                        <>
+                          <SecretBudgetCard code={code} me={me} members={room.members} planned={estimateTrip(trip, room.mode)?.perPerson} />
+                          <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />
+                        </>
+                      )}
                   </>
                 )}
                 {section === 'pack' && <PackingPanel trip={trip} me={me} members={room.members} packs={packs} onPack={setPack} />}

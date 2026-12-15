@@ -3,9 +3,8 @@
  * Centralizan estilos (glassmorphism, botones, segmentados) para no repetir clases.
  */
 import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
-import { Pencil } from 'lucide-react'
+import { ArrowLeft, Pencil } from 'lucide-react'
 import { cx } from '../../lib/cx'
-
 
 /** Panel translúcido base. */
 export function GlassCard({ className, children }: { className?: string; children: ReactNode }) {
@@ -165,5 +164,16 @@ export function InlineEdit({
       onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setDraft(null) }}
       className={cx('rounded-md border border-nest-400 bg-inset px-2 py-0.5 text-ink focus:outline-none',
         type === 'number' ? 'w-24 text-right' : 'w-full', className)} />
+  )
+}
+
+/** Cabecera de una pantalla secundaria: botón de volver y título. */
+export function BackHeader({ title, backLabel, onBack }: { title: string; backLabel: string; onBack: () => void }) {
+  return (
+    <div className="flex items-center gap-3">
+      <button type="button" onClick={onBack} aria-label={backLabel}
+        className="grid h-11 w-11 place-items-center rounded-full bg-surface text-ink shadow-sm"><ArrowLeft className="h-5 w-5" /></button>
+      <h1 className="text-2xl font-semibold text-ink">{title}</h1>
+    </div>
   )
 }

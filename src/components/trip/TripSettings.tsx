@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, Check, ChevronRight, MessageCircle, Trash2, UserPlus } from 'lucide-react'
+import { Check, ChevronRight, MessageCircle, Trash2, UserPlus } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import { useI18n, type TKey } from '../../lib/i18n'
 import { displayName, forgetTrip, type Profile, type Room, type Trip } from '../../lib/rooms'
 import { navigate } from '../../lib/useHashRoute'
-import { Avatar, Button, GlassCard, InlineEdit } from '../ui'
+import { Avatar, BackHeader, Button, GlassCard, InlineEdit } from '../ui'
 import type { Step } from '../wizard/TripWizard'
 import { useTripDates } from '../../lib/useTripDates'
 import DestinationPanel from './DestinationPanel'
@@ -60,11 +60,7 @@ export default function TripSettings({ room, me, onBack, onTrip, onRename, onEdi
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={onBack} aria-label={t('backToSummary')}
-          className="grid h-11 w-11 place-items-center rounded-full bg-surface text-ink shadow-sm"><ArrowLeft className="h-5 w-5" /></button>
-        <h1 className="text-2xl font-semibold text-ink">{t('settings')}</h1>
-      </div>
+      <BackHeader title={t('settings')} backLabel={t('backToSummary')} onBack={onBack} />
 
       <Group title={t('theTrip')}>
         <GlassCard className="overflow-hidden">

@@ -79,6 +79,8 @@ export interface Trip {
   cover?: string
   /** Gastos extra por persona añadidos por el grupo (entradas, festival, alquiler de coche…). */
   extras?: Extra[]
+  /** Cierre de la votación de planes (fecha y hora local, yyyy-mm-ddThh:mm). */
+  voteClose?: string
   /** Últimas ideas generadas (para no perderlas al recargar). */
   ideas?: Suggestion[]
 }

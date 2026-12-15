@@ -1,4 +1,5 @@
-import { BedDouble, Box, Check, ChevronRight } from 'lucide-react'
+import { useState } from 'react'
+import { BedDouble, Box, CalendarHeart, Check, ChevronRight, Eye } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import type { Activity } from '../../lib/activities'
 import { cx } from '../../lib/cx'
@@ -10,6 +11,7 @@ import { tripPhase } from '../../lib/tripInfo'
 import { GlassCard } from '../ui'
 import type { Step } from '../wizard/TripWizard'
 import RouteCard from './RouteCard'
+import TodayCard from './TodayCard'
 import TripInfo from './TripInfo'
 import type { Section } from './TripNav'
 import { useInvite } from './useInvite'
@@ -21,6 +23,8 @@ interface Props {
   room: Room
   activities: Activity[]
   pack: PackState
+  /** Cuántos han marcado sus días en «¿Cuándo podéis?». */
+  datesMarked: number
   /** Abre el asistente en un paso (destino, alojamiento…). */
   onEdit: (s: Step) => void
   /** Cambia de sección del viaje. */
@@ -31,13 +35,15 @@ interface Props {
  * Resumen del viaje: cuánto falta, qué queda por hacer (cada paso lleva a su sitio)
  * y tarjetas con lo práctico, el alojamiento, la casa 3D y la ruta.
  */
-export default function Summary({ room, activities, pack, onEdit, go }: Props) {
+export default function Summary({ room, activities, pack, datesMarked, onEdit, go }: Props) {
   const { t, lang } = useI18n()
   const { invite } = useInvite(room)
   const { trip } = room
   const steps = nextSteps(room, activities, pack)
   const doneCount = steps.filter((s) => s.done).length
   const when = tripPhase(trip.start, trip.end)
+  const [preview, setPreview] = useState(false)
+  const hasPlans = activities.some((a) => a.day !== undefined)
 
   const open: Record<StepId, () => void> = {
     dest: () => onEdit('destination'), invite, stay: () => onEdit('stay'), plans: () => go('plan'), pack: () => go('pack'),
@@ -71,6 +77,16 @@ export default function Summary({ room, activities, pack, onEdit, go }: Props) {
             </div>
           </div>
 
+          {/* Modo «Hoy viajamos»: durante el viaje lo primero es el día de hoy; antes, se puede ver cómo será. */}
+          {when.phase === 'during' && <TodayCard trip={trip} activities={activities} day={when.day - 1} go={go} />}
+          {when.phase === 'before' && hasPlans && (preview
+            ? <TodayCard trip={trip} activities={activities} day={0} preview go={go} />
+            : (
+              <button type="button" onClick={() => setPreview(true)} className="flex w-full items-center gap-2 rounded-2xl border border-dashed border-ink/15 p-3 text-sm text-ink-2 hover:bg-ink/5">
+                <Eye className="h-4 w-4 text-accent" /> {t('previewToday')}
+              </button>
+            ))}
+
           <GlassCard className="p-5">
             <div className="mb-3 flex items-baseline justify-between">
               <h2 className="text-xl font-semibold text-ink">{t('whatsLeft')}</h2>
@@ -101,6 +117,16 @@ export default function Summary({ room, activities, pack, onEdit, go }: Props) {
 
         <div className="space-y-5">
           <TripInfo trip={trip} countdown={false} />
+          {when.phase === 'before' && (
+            <button type="button" onClick={() => go('dates')} className="glass flex w-full items-center gap-3 rounded-2xl p-4 text-left transition hover:shadow-md">
+              <CalendarHeart className="h-6 w-6 shrink-0 text-accent" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-ink">{t('commonDates')}</span>
+                <span className="block text-sm text-ink-3">{datesMarked ? `${datesMarked}/${room.members.length} ${t('haveMarked')}` : t('commonDatesCta')}</span>
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-ink-4" />
+            </button>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <button type="button" onClick={() => onEdit('stay')} className="glass flex min-h-28 flex-col gap-1.5 rounded-2xl p-4 text-left transition hover:shadow-md">
               <BedDouble className="h-5 w-5 text-accent" />

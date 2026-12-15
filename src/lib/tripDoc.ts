@@ -78,6 +78,13 @@ export function useTripDoc(code: string, me: Profile) {
     return { activities: acts.sort((a, b) => a.created - b.created), votes: v, expenses: exps.sort((a, b) => b.created - a.created) }
   }, [snap])
 
+  // Fechas comunes: los días que puede cada miembro.
+  const availability = useMemo(() => {
+    const map = new Map<string, Set<string>>()
+    for (const i of snap.items.values()) if (i.kind === 'avail' && !i.deleted) map.set(i.id.slice(6), new Set(i.data as string[]))
+    return map
+  }, [snap])
+
   // Decoración de la habitación (compartida por el grupo).
   const decor = useMemo(() => {
     const d = snap.items.get(DECOR)
@@ -111,10 +118,12 @@ export function useTripDoc(code: string, me: Profile) {
       removeExpense: (id: string) => sync.remove('exp', `exp:${id}`),
       /** Guarda la decoración de la habitación (vacía = volver a la automática). */
       setDecor: (d: RoomDecor) => sync.put('decor', DECOR, d),
+      /** Guarda los días que puedo viajar. */
+      setAvailability: (days: string[]) => sync.put('avail', `avail:${me.id}`, [...days].sort()),
       /** Se añade (o actualiza) como miembro del grupo. */
       join: () => sync.put('member', me.id, me),
     }
   }, [sync, me])
 
-  return { room, packs, activities, votes, expenses, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
+  return { room, packs, activities, votes, expenses, availability, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
 }

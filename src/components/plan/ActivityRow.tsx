@@ -20,7 +20,8 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
   me: string
   onChange: (a: Activity) => void
   onRemove: () => void
-  onVote: () => void
+  /** Sin él, la votación está cerrada y el botón solo muestra los votos. */
+  onVote?: () => void
 }) {
   const { t, lang } = useI18n()
   const voted = voters.some((v) => v.id === me)
@@ -44,9 +45,9 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
             {a.city && <span>· {a.city}</span>}
           </p>
         </div>
-        <button type="button" onClick={onVote} aria-pressed={voted} title={t('vote')}
+        <button type="button" onClick={onVote} disabled={!onVote} aria-pressed={voted} title={t('vote')}
           className={cx('flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm ring-1 transition',
-            voted ? 'bg-nest-500/30 text-ink ring-nest-400' : 'text-ink-2 ring-ink/10 hover:ring-ink/30')}>
+            voted ? 'bg-nest-500/30 text-ink ring-nest-400' : 'text-ink-2 ring-ink/10 enabled:hover:ring-ink/30')}>
           <ThumbsUp className="h-3.5 w-3.5" /> {voters.length || ''}
         </button>
       </div>

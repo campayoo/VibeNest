@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, Lightbulb, Plus, Sparkles, Wand2 } from 'lucide-react'
+import { CalendarDays, Hourglass, Lightbulb, Plus, Sparkles, Trophy, Wand2 } from 'lucide-react'
 import {
   ACT_CATS, autoSchedule, bySlot, CAT_EMOJI, isWeekend, organizeTrip, plannedSpend, tripCalendar, tripSuggestions, type ActCat, type ActDraft,
   type Activity,
@@ -23,13 +23,14 @@ interface Props {
   onPut: (a: Activity) => void
   onRemove: (id: string) => void
   onVote: (id: string) => void
+  onTrip: (patch: Partial<Trip>) => void
 }
 
 /**
  * La pizarra del viaje: ideas por añadir para cada ciudad, planes propios,
  * itinerario por días (mañana/tarde/noche) y votos del grupo. Se sincroniza en tiempo real.
  */
-export default function PlanBoard({ trip, me, members, activities, votes, onPut, onRemove, onVote }: Props) {
+export default function PlanBoard({ trip, me, members, activities, votes, onPut, onRemove, onVote, onTrip }: Props) {
   const { t, lang } = useI18n()
   const [city, setCity] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
@@ -63,9 +64,14 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
     for (const a of organizeTrip(trip, activities, lang, me.id)) onPut(a)
   }
 
+  // Votación con cierre: pasada la fecha, los votos se congelan y ganan las más votadas.
+  const [now] = useState(() => Date.now())
+  const closed = !!trip.voteClose && Date.parse(trip.voteClose) <= now
+  const winners = unscheduled.filter((a) => voteCount(a.id) > 0)
+
   const row = (a: Activity) => (
     <ActivityRow key={a.id} a={a} days={dayLabels} voters={voters(a.id)} me={me.id}
-      onChange={onPut} onRemove={() => onRemove(a.id)} onVote={() => onVote(a.id)} />
+      onChange={onPut} onRemove={() => onRemove(a.id)} onVote={closed ? undefined : () => onVote(a.id)} />
   )
 
   const spend = plannedSpend(activities)
@@ -144,6 +150,16 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
         <GlassCard className="p-5">
           <p className="mb-1 flex items-center gap-2 font-semibold text-ink"><Sparkles className="h-4 w-4 text-accent" /> {t('unscheduled')}</p>
           <p className="mb-3 text-xs text-ink-3">{t('unscheduledHint')}</p>
+          <VoteDeadline value={trip.voteClose} closed={closed} onChange={(voteClose) => onTrip({ voteClose })} />
+          {closed && winners.length > 0 && (
+            <div className="mb-3 rounded-xl bg-accent/10 p-3">
+              <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Trophy className="h-4 w-4 text-accent" /> {t('voteWinners')}</p>
+              <p className="mt-1 text-sm text-ink-2">{winners.map((a) => `${a.title} (${voteCount(a.id)})`).join(' · ')}</p>
+              <Button className="mt-2 w-full py-2 text-sm" onClick={() => { for (const a of autoSchedule(winners, byDay, calendar)) onPut(a) }}>
+                <Wand2 className="h-4 w-4" /> {t('scheduleWinners')}
+              </Button>
+            </div>
+          )}
           <ul className="space-y-2">{unscheduled.map(row)}</ul>
           <Button variant="ghost" className="mt-3 w-full" onClick={autoPlan}><Wand2 className="h-4 w-4" /> {t('autoPlan')}</Button>
         </GlassCard>
@@ -198,6 +214,32 @@ function OwnPlanForm({ cities, days, onAdd }: { cities: string[]; days: string[]
         {days.map((d, i) => <option key={i} value={i}>{d}</option>)}
       </select>
       <Button type="submit" className="col-span-3 py-2 lg:col-span-1" disabled={!title.trim()}><Plus className="h-4 w-4" /> {t('addPlan')}</Button>
+    </form>
+  )
+}
+
+/** Fecha límite de la votación: ponerla, verla, quitarla o reabrir cuando ya ha cerrado. */
+function VoteDeadline({ value, closed, onChange }: { value?: string; closed: boolean; onChange: (v?: string) => void }) {
+  const { t, lang } = useI18n()
+  const [draft, setDraft] = useState('')
+  const fmt = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const link = 'text-sm text-accent hover:underline'
+  if (value) {
+    return (
+      <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink-2">
+        <Hourglass className="h-4 w-4 text-accent" />
+        <span className="mr-auto">{closed ? t('voteClosed') : `${t('voteOpenUntil')} ${fmt.format(new Date(value))}`}</span>
+        <button type="button" className={link} onClick={() => onChange(undefined)}>{closed ? t('voteReopen') : t('voteNoLimit')}</button>
+      </p>
+    )
+  }
+  return (
+    <form className="mb-3 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (draft) onChange(draft) }}>
+      <Hourglass className="h-4 w-4 text-ink-3" />
+      <span className="text-sm text-ink-2">{t('voteDeadline')}</span>
+      <input type="datetime-local" value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={t('voteDeadline')}
+        className="min-w-[12rem] flex-1 rounded-lg border border-ink/10 bg-inset px-2 py-1.5 text-sm text-ink focus:border-nest-400 focus:outline-none" />
+      <Button type="submit" variant="ghost" className="py-1.5 text-sm" disabled={!draft}>{t('voteSetDeadline')}</Button>
     </form>
   )
 }
