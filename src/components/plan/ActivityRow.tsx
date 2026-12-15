@@ -1,4 +1,5 @@
-import { Check, ExternalLink, MapPin, ThumbsUp, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Check, ChevronDown, ExternalLink, MapPin, ThumbsUp, Trash2 } from 'lucide-react'
 import { CAT_EMOJI, mapsUrl, SLOTS, ticketsUrl, type Activity } from '../../lib/activities'
 import { euros, parseEuros } from '../../lib/budget'
 import { cx } from '../../lib/cx'
@@ -11,6 +12,7 @@ const selectCls = 'rounded-lg border border-ink/10 bg-inset px-2 py-1 text-xs te
 /**
  * Una actividad de la pizarra: título y precio editables, día y momento, votos del grupo,
  * hecha/no hecha y enlaces a mapa y entradas.
+ * Ya colocada en un día se ve limpia (momento del día y votos); los ajustes se abren con la flecha.
  */
 export default function ActivityRow({ a, days, voters, me, onChange, onRemove, onVote }: {
   a: Activity
@@ -26,6 +28,8 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
   const { t, lang } = useI18n()
   const voted = voters.some((v) => v.id === me)
   const set = (p: Partial<Activity>) => onChange({ ...a, ...p })
+  const [open, setOpen] = useState(false)
+  const tools = open || a.day === undefined
   return (
     <li className={cx('rounded-xl bg-ink/5 p-3 transition', a.done && 'opacity-60')}>
       <div className="flex items-start gap-3">
@@ -41,6 +45,7 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
             <InlineEdit type="number" label={t('pricePP')} value={a.price ?? 0}
               display={<span>{a.price ? `${euros(a.price, lang)} ${t('pp')}` : a.price === 0 ? t('freeEntry') : t('addPrice')}</span>}
               onCommit={(v) => set({ price: Math.min(parseEuros(v) ?? 0, 5000) })} />
+            {a.day !== undefined && <span className="rounded-full bg-ink/5 px-1.5 font-medium text-ink-2">{t(`slot_${a.slot ?? 'pm'}`)}</span>}
             {a.hours ? <span>· ~{a.hours} h</span> : null}
             {a.city && <span>· {a.city}</span>}
           </p>
@@ -50,8 +55,14 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
             voted ? 'bg-nest-500/30 text-ink ring-nest-400' : 'text-ink-2 ring-ink/10 enabled:hover:ring-ink/30')}>
           <ThumbsUp className="h-3.5 w-3.5" /> {voters.length || ''}
         </button>
+        {a.day !== undefined && (
+          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t('settings')} title={t('settings')}
+            className="-mr-1 grid h-8 w-7 shrink-0 place-items-center rounded-md text-ink-3 hover:bg-ink/10 hover:text-ink">
+            <ChevronDown className={cx('h-4 w-4 transition', open && 'rotate-180')} />
+          </button>
+        )}
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2 pl-12">
+      {tools && <div className="mt-2 flex flex-wrap items-center gap-2 pl-12">
         <select aria-label={t('day')} className={selectCls} value={a.day ?? ''}
           onChange={(e) => set({ day: e.target.value === '' ? undefined : Number(e.target.value) })}>
           <option value="">{t('noDay')}</option>
@@ -77,7 +88,7 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
           <button type="button" onClick={onRemove} title={t('remove')} aria-label={t('remove')}
             className="rounded-md p-1.5 text-ink-4 hover:bg-ink/10 hover:text-rose-600 dark:hover:text-rose-300"><Trash2 className="h-4 w-4" /></button>
         </span>
-      </div>
+      </div>}
     </li>
   )
 }

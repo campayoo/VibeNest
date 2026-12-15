@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Check, ChevronRight, MessageCircle, Trash2, UserPlus } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
+import type { Photo } from '../../lib/album'
 import { useI18n, type TKey } from '../../lib/i18n'
 import { displayName, forgetTrip, type Profile, type Room, type Trip } from '../../lib/rooms'
 import { navigate } from '../../lib/useHashRoute'
@@ -20,6 +21,8 @@ interface Props {
   onRename: (name: string) => void
   onEdit: (s: Step) => void
   onEditProfile: () => void
+  /** Fotos del álbum, para elegir portada. */
+  photos: Photo[]
 }
 
 /** Título de grupo de ajustes. */
@@ -43,7 +46,7 @@ const Row = ({ label, value, onClick }: { label: string; value: ReactNode; onCli
  * Ajustes del viaje en una sola pantalla: datos (con acceso al asistente), ruta y destino,
  * aspecto, grupo e invitaciones. Así el resumen queda limpio y todo lo editable está en un sitio.
  */
-export default function TripSettings({ room, me, onBack, onTrip, onRename, onEdit, onEditProfile }: Props) {
+export default function TripSettings({ room, me, photos, onBack, onTrip, onRename, onEdit, onEditProfile }: Props) {
   const { t, lang } = useI18n()
   const dates = useTripDates()
   const { invite, copied, whatsapp } = useInvite(room)
@@ -78,7 +81,13 @@ export default function TripSettings({ room, me, onBack, onTrip, onRename, onEdi
           </div>
         </GlassCard>
         {trip.kind !== 'stay' && <StopsPanel trip={trip} onTrip={onTrip} />}
-        <DestinationPanel trip={trip} onTrip={onTrip} />
+        {/* Ciudad, país, bandera y gasto diario a mano: solo para quien lo necesite (destino propio, datos raros). */}
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-1 text-sm text-ink-3 hover:text-ink">
+            <ChevronRight className="h-4 w-4 transition group-open:rotate-90" /> {t('advancedDest')}
+          </summary>
+          <div className="mt-2"><DestinationPanel trip={trip} onTrip={onTrip} /></div>
+        </details>
       </Group>
 
       <Group title={t('members')}>
@@ -105,7 +114,7 @@ export default function TripSettings({ room, me, onBack, onTrip, onRename, onEdi
       </Group>
 
       <Group title={t('look')}>
-        <LookPanel trip={trip} onTrip={onTrip} />
+        <LookPanel trip={trip} photos={photos} onTrip={onTrip} />
       </Group>
 
       <button type="button" onClick={leave}

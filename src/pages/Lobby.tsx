@@ -163,7 +163,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
           <TripWizard key={editing} room={room} initial={editing} onTrip={updateTrip}
             onMode={(mode) => setMeta({ mode })} onDone={() => setEditing(null)} />
         ) : section === 'settings' ? (
-          <TripSettings room={room} me={me} onBack={() => go('summary')} onTrip={updateTrip}
+          <TripSettings room={room} me={me} photos={photos} onBack={() => go('summary')} onTrip={updateTrip}
             onRename={(name) => setMeta({ name })} onEdit={setEditing} onEditProfile={() => setEditingProfile(true)} />
         ) : section === 'album' ? (
           <>

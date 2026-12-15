@@ -2,49 +2,34 @@ import { useState, type FormEvent } from 'react'
 import { DoorOpen, Plus } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
 import { openByCode } from '../lib/join'
-import { loadProfile, loadRecent, newCode, saveProfile, type TripMode } from '../lib/rooms'
+import { newCode, saveProfile } from '../lib/rooms'
 import { createTrip } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
-import TripModePicker from './TripModePicker'
-import { Button, FieldLabel, GlassCard, Segmented, TextField } from './ui'
-
-type Tab = 'create' | 'join'
+import { useProfile } from '../lib/useProfile'
+import { Button, GlassCard, TextField } from './ui'
 
 /**
- * Panel de acceso: perfil rápido (nombre) + crear sala o unirse por código.
- * Si llega una invitación (enlace de sala sin perfil), abre la pestaña "Unirme" con el código.
- * La cuenta (correo) es opcional y vive en «Mi mundo»: aquí basta un nombre para empezar.
+ * Empezar sin registro: tu nombre (solo la primera vez) y un botón. Crear abre el viaje y dentro el
+ * asistente pregunta destino, fechas y grupo, una cosa por pantalla. Con una invitación (enlace sin
+ * perfil) el código ya viene puesto y el botón es «Unirme». La cuenta es opcional y vive en el perfil.
  */
 export default function AccessPanel({ invite }: { invite?: string | null }) {
   const { t } = useI18n()
-  const [name, setName] = useState(() => loadProfile()?.name ?? '')
-  const [tab, setTab] = useState<Tab>(invite ? 'join' : 'create')
-  const [tripName, setTripName] = useState('')
-  const [mode, setMode] = useState<TripMode>('mid')
+  const me = useProfile()
+  const [name, setName] = useState('')
+  const [joining, setJoining] = useState(!!invite)
   const [code, setCode] = useState(invite ?? '')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const recent = loadRecent()
-
-  /** Valida el nombre y guarda el perfil; devuelve false si falta. */
-  const ensureProfile = () => {
-    if (!name.trim()) {
-      setError(t('needName'))
-      return null
-    }
-    return saveProfile(name)
-  }
-
-  const open = (c: string) => ensureProfile() && navigate(`#/sala/${c}`)
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
-    const me = ensureProfile()
-    if (!me) return
-    if (tab === 'create') {
+    const profile = me ?? (name.trim() ? saveProfile(name) : null)
+    if (!profile) return setError(t('needName'))
+    if (!joining) {
       const c = newCode()
-      createTrip(c, tripName.trim(), mode, me)
+      createTrip(c, '', 'mid', profile)
       return navigate(`#/sala/${c}`)
     }
     setBusy(true)
@@ -55,52 +40,27 @@ export default function AccessPanel({ invite }: { invite?: string | null }) {
 
   return (
     <GlassCard className="p-5 sm:p-6">
-      <form onSubmit={onSubmit} className="space-y-4">
-        <h2 className="text-lg font-semibold text-ink">{t('profileTitle')}</h2>
-        <TextField label={t('yourName')} placeholder={t('namePh')} value={name} maxLength={24}
-          onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
-
-        <Segmented value={tab} onChange={setTab}
-          options={[{ value: 'create', label: t('createTab') }, { value: 'join', label: t('joinTab') }]} />
-
-        {tab === 'create' ? (
-          <>
-            <TextField label={t('roomName')} placeholder={t('roomNamePh')} value={tripName} maxLength={40}
-              onChange={(e) => setTripName(e.target.value)} />
-            <div>
-              <FieldLabel>{t('tripMode')}</FieldLabel>
-              <TripModePicker value={mode} onChange={setMode} />
-            </div>
-          </>
-        ) : (
-          <TextField label={t('code')} placeholder={t('codePh')} value={code} maxLength={11}
-            onChange={(e) => setCode(e.target.value.toUpperCase())} inputClassName="font-mono tracking-wider" />
+      <form onSubmit={onSubmit} className="space-y-3">
+        {invite && <p className="font-semibold text-ink">{t('invitedTitle')}</p>}
+        {!me && (
+          <TextField label={t('yourName')} placeholder={t('namePh')} value={name} maxLength={24}
+            onChange={(e) => { setName(e.target.value); setError('') }} autoComplete="nickname" />
         )}
-
+        {joining && (
+          <TextField label={t('code')} placeholder={t('codePh')} value={code} maxLength={11}
+            onChange={(e) => { setCode(e.target.value.toUpperCase()); setError('') }} inputClassName="font-mono tracking-wider" />
+        )}
         {error && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{error}</p>}
-
-        <Button type="submit" disabled={busy} className="w-full">
-          {tab === 'create' ? <Plus className="h-4 w-4" /> : <DoorOpen className="h-4 w-4" />}
-          {tab === 'create' ? t('create') : t('join')}
+        <Button type="submit" disabled={busy || (joining && !code.trim())} className="w-full py-3 text-base">
+          {joining ? <DoorOpen className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+          {joining ? t('join') : t('startTrip')}
         </Button>
+        {!invite && (
+          <button type="button" onClick={() => { setJoining(!joining); setError('') }} className="w-full py-1 text-sm font-medium text-accent hover:underline">
+            {joining ? t('startTripInstead') : t('haveCode')}
+          </button>
+        )}
       </form>
-
-      {recent.length > 0 && (
-        <div className="mt-5 border-t border-ink/10 pt-4">
-          <p className="mb-2 text-xs font-medium tracking-wide text-ink-3 uppercase">{t('recent')}</p>
-          <ul className="space-y-1.5">
-            {recent.slice(0, 4).map((r) => (
-              <li key={r.code}>
-                <button type="button" onClick={() => open(r.code)}
-                  className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm hover:bg-ink/10">
-                  <span className="truncate text-ink-2">{r.name}</span>
-                  <span className="font-mono text-xs text-ink-4">{r.code}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </GlassCard>
   )
 }

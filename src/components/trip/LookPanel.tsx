@@ -1,22 +1,21 @@
-import { useState } from 'react'
 import { Check, Flag, ImageIcon, Palette } from 'lucide-react'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import type { Trip } from '../../lib/rooms'
 import { flagTheme, PRESETS, resolveTheme } from '../../lib/theme'
-import { Button, GlassCard } from '../ui'
+import { mediaUrl, type Photo } from '../../lib/album'
+import { GlassCard } from '../ui'
 
 /**
  * Aspecto del viaje: color (el de la bandera por defecto, uno sugerido o cualquiera) y foto de portada
- * (la del destino o una URL propia). Lo ve todo el grupo.
+ * (la del destino o una del álbum del grupo). Lo ve todo el grupo.
  */
-export default function LookPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: Partial<Trip>) => void }) {
+export default function LookPanel({ trip, photos, onTrip }: { trip: Trip; photos: Photo[]; onTrip: (p: Partial<Trip>) => void }) {
   const { t } = useI18n()
-  const [cover, setCover] = useState(trip.cover ?? '')
+  const covers = photos.filter((p) => p.type === 'image').slice(-12).reverse()
   const flag = flagTheme(trip.destination?.flag)
   const current = resolveTheme(trip.theme, trip.destination?.flag).accent
   const pick = (accent: string) => onTrip({ theme: { accent, alt: trip.theme?.alt ?? flag?.alt ?? '#10b981' } })
-  const validCover = /^https:\/\/\S+$/i.test(cover.trim())
 
   return (
     <GlassCard className="space-y-4 p-5">
@@ -43,15 +42,25 @@ export default function LookPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: Pa
           </label>
         </div>
       </div>
-      <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (validCover || !cover.trim()) onTrip({ cover: cover.trim() || undefined }) }}>
+      {/* Portada: la foto del destino o una del álbum del grupo (nada de pegar enlaces). */}
+      <div className="space-y-2">
         <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-ink-3 uppercase"><ImageIcon className="h-3.5 w-3.5" /> {t('coverPhoto')}</p>
-        <div className="flex gap-2">
-          <input value={cover} onChange={(e) => setCover(e.target.value)} placeholder={t('coverPh')} type="url" aria-label={t('coverPhoto')}
-            className="min-w-0 flex-1 rounded-lg border border-ink/10 bg-inset px-3 py-1.5 text-sm text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none" />
-          <Button type="submit" variant="ghost" className="py-1.5 text-sm" disabled={!!cover.trim() && !validCover}>{t('save')}</Button>
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+          <button type="button" onClick={() => onTrip({ cover: undefined })}
+            className={cx('grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-inset text-2xl ring-2', !trip.cover ? 'ring-ink' : 'ring-transparent')}
+            title={t('coverDest')} aria-label={t('coverDest')}>{trip.destination?.flag ?? '🌍'}</button>
+          {covers.map((p) => {
+            const url = mediaUrl(p.path)
+            return (
+              <button key={p.id} type="button" onClick={() => onTrip({ cover: url })} aria-label={p.caption || t('coverPhoto')}
+                className={cx('h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-2', trip.cover === url ? 'ring-ink' : 'ring-transparent')}>
+                <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            )
+          })}
         </div>
-        <p className="text-xs text-ink-4">{t('coverNote')}</p>
-      </form>
+        <p className="text-xs text-ink-4">{covers.length ? t('coverNote') : t('coverNoPhotos')}</p>
+      </div>
     </GlassCard>
   )
 }

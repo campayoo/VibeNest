@@ -1,12 +1,13 @@
 import { lazy, useEffect, useMemo, useState } from 'react'
-import { CalendarDays, Flag, Globe2, Pencil, Plane } from 'lucide-react'
+import { CalendarDays, Flag, Globe2, Moon, Pencil, Plane, Sun } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
 import Panel3D from '../components/Panel3D'
 import ProfileEditor from '../components/trip/ProfileEditor'
-import { Avatar, Button, GlassCard, TextField } from '../components/ui'
+import { Avatar, Button, GlassCard, Segmented, TextField } from '../components/ui'
 import AccountCard from '../components/world/AccountCard'
 import Stamps from '../components/world/Stamps'
 import VisitForm from '../components/world/VisitForm'
+import { setScheme, useScheme } from '../lib/colorScheme'
 import { useI18n, type TKey } from '../lib/i18n'
 import { loadRecent, saveProfile, updateProfile } from '../lib/rooms'
 import { useProfile } from '../lib/useProfile'
@@ -109,9 +110,24 @@ export default function Profile() {
               <Stamps visits={visits} color={color} />
             </div>
             <AccountCard />
+            <Preferences />
           </section>
         </div>
       </main>
     </>
+  )
+}
+
+/** Preferencias del dispositivo: tema claro u oscuro e idioma. */
+function Preferences() {
+  const { t, lang, setLang } = useI18n()
+  const scheme = useScheme()
+  return (
+    <GlassCard className="space-y-3 p-4">
+      <p className="font-medium text-ink">{t('preferences')}</p>
+      <Segmented value={scheme} onChange={setScheme}
+        options={[{ value: 'light', label: <span className="inline-flex items-center gap-1.5"><Sun className="h-4 w-4" /> {t('lightMode')}</span> }, { value: 'dark', label: <span className="inline-flex items-center gap-1.5"><Moon className="h-4 w-4" /> {t('darkMode')}</span> }]} />
+      <Segmented value={lang} onChange={setLang} options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />
+    </GlassCard>
   )
 }
