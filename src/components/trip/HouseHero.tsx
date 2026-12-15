@@ -12,9 +12,9 @@ import { Avatar } from '../ui'
 import { useInvite } from './useInvite'
 
 /** Lo que se puede hacer desde la casa, también como botones (en el móvil los objetos son pequeños). */
-export type HouseAction = RoomAction | 'invite' | 'decorate'
+export type HouseAction = RoomAction | 'invite' | 'decorate' | 'board'
 const DOCK: Array<[HouseAction, string, TKey]> = [
-  ['plan', '📋', 'dock_plan'], ['money', '🐷', 'dock_money'], ['pack', '🧳', 'dock_pack'], ['sleep', '🛏️', 'dock_sleep'],
+  ['board', '📌', 'tb_open'], ['plan', '📋', 'dock_plan'], ['money', '🐷', 'dock_money'], ['pack', '🧳', 'dock_pack'], ['sleep', '🛏️', 'dock_sleep'],
   ['route', '🗺️', 'dock_route'], ['invite', '🚪', 'dock_invite'],
 ]
 
@@ -30,7 +30,7 @@ interface Props {
 
 /**
  * Inicio de un viaje: su casa 3D a lo grande. Cada objeto abre una parte del viaje (la maleta el
- * equipaje, la hucha el dinero, la pizarra los planes…) y debajo van los mismos accesos como botones.
+ * equipaje, la hucha el dinero, la pizarra el tablero del plan…) y debajo van los mismos accesos como botones.
  * Encima, el nombre del viaje, fechas, grupo, compartir y ajustes.
  */
 export default function HouseHero({ room, decor, board, onAction, onSettings }: Props) {
@@ -46,7 +46,7 @@ export default function HouseHero({ room, decor, board, onAction, onSettings }: 
   return (
     <section className="relative -mx-4 overflow-hidden bg-gradient-to-b from-accent/15 via-page to-page sm:mx-0 sm:rounded-3xl sm:ring-1 sm:ring-line">
       {/* La escena ocupa todo; cabecera y botones flotan encima sin tapar el centro de la habitación. */}
-      <ScenePanel interactive mode={room.mode} travelers={trip.travelers} onAction={act} board={board} place={dest}
+      <ScenePanel interactive mode={room.mode} travelers={trip.travelers} onAction={(a) => act(a === 'plan' ? 'board' : a)} board={board} place={dest}
         layout={layout} shell={shell} hint={false} margin={0.9}
         className="h-[58svh] min-h-[23rem] w-full rounded-none! border-0! bg-transparent! shadow-none! lg:h-[36rem]" />
 

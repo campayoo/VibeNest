@@ -11,6 +11,7 @@ import { estimateTrip } from '../lib/budget'
 import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
 import Summary from '../components/trip/Summary'
+import TripBoard, { type BoardTarget } from '../components/board/TripBoard'
 import HouseHero, { type HouseAction } from '../components/trip/HouseHero'
 import TripNav, { type Section } from '../components/trip/TripNav'
 import TripSettings from '../components/trip/TripSettings'
@@ -45,6 +46,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const [moneyTab, setMoneyTab] = useState<'expenses' | 'budget'>('expenses')
   /** Cómo se abrió la casa grande: para decorar o para ver las camas. */
   const [homeFocus, setHomeFocus] = useState<'decorate' | 'beds' | null>(null)
+  /** Tablero del plan (se abre con la pizarra de la casa). */
+  const [boardOpen, setBoardOpen] = useState(false)
 
   // Al abrir el viaje: entrar al grupo si aún no estamos y recordarlo en este dispositivo.
   useEffect(() => {
@@ -109,6 +112,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   }
   /** Objetos y botones de la casa de inicio. */
   const onHouse = (a: Exclude<HouseAction, 'invite'>) => {
+    if (a === 'board') return setBoardOpen(true)
     if (a === 'route') return showRoute()
     if (a === 'sleep' || a === 'decorate') {
       setHomeFocus(a === 'sleep' ? 'beds' : 'decorate')
@@ -131,6 +135,15 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
             onSave={(p) => { setMe(updateProfile(p)); void pushProfile(p); setEditingProfile(false) }} />
         )}
 
+        {boardOpen && (
+          <TripBoard room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} onClose={() => setBoardOpen(false)}
+            onOpen={(target: BoardTarget) => {
+              setBoardOpen(false)
+              if (target === 'stay' || target === 'dest') return setEditing(target === 'dest' ? 'destination' : 'stay')
+              if (target === 'route') return showRoute()
+              go(target)
+            }} />
+        )}
         {editing ? (
           <TripWizard key={editing} room={room} initial={editing} onTrip={updateTrip}
             onMode={(mode) => setMeta({ mode })} onDone={() => setEditing(null)} />
