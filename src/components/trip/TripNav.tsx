@@ -1,10 +1,12 @@
-import { Home, Luggage, NotebookPen, Plane, Wallet, type LucideIcon } from 'lucide-react'
+import { Luggage, NotebookPen, Plane, Wallet, type LucideIcon } from 'lucide-react'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 
-export type Section = 'trip' | 'plan' | 'money' | 'pack' | 'home'
-const SECTIONS: Array<[Section, LucideIcon]> = [
-  ['trip', Plane], ['plan', NotebookPen], ['money', Wallet], ['pack', Luggage], ['home', Home],
+/** Secciones del viaje. La casa 3D y los ajustes se abren desde el resumen y cuelgan de él. */
+export type Section = 'summary' | 'plan' | 'money' | 'pack' | 'home' | 'settings'
+type TabSection = Exclude<Section, 'home' | 'settings'>
+const SECTIONS: Array<[TabSection, LucideIcon]> = [
+  ['summary', Plane], ['plan', NotebookPen], ['money', Wallet], ['pack', Luggage],
 ]
 
 /**
@@ -13,8 +15,9 @@ const SECTIONS: Array<[Section, LucideIcon]> = [
  */
 export default function TripNav({ value, onChange }: { value: Section; onChange: (s: Section) => void }) {
   const { t } = useI18n()
-  const item = (s: Section, Icon: LucideIcon, layout: 'bar' | 'side') => {
-    const active = s === value
+  const current: TabSection = value === 'home' || value === 'settings' ? 'summary' : value
+  const item = (s: TabSection, Icon: LucideIcon, layout: 'bar' | 'side') => {
+    const active = s === current
     return (
       <button key={s} type="button" onClick={() => onChange(s)} aria-current={active ? 'page' : undefined}
         className={cx('flex items-center transition',

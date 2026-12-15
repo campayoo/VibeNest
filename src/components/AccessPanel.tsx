@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { DoorOpen, Plus } from 'lucide-react'
 import { useI18n } from '../lib/i18n'
-import { CODE_RE, loadProfile, loadRecent, newCode, saveProfile, type TripMode } from '../lib/rooms'
+import { openByCode } from '../lib/join'
+import { loadProfile, loadRecent, newCode, saveProfile, type TripMode } from '../lib/rooms'
 import { createTrip } from '../lib/tripDoc'
-import { tripExists } from '../sync/TripSync'
 import { navigate } from '../lib/useHashRoute'
 import TripModePicker from './TripModePicker'
 import { Button, FieldLabel, GlassCard, Segmented, TextField } from './ui'
@@ -47,13 +47,10 @@ export default function AccessPanel({ invite }: { invite?: string | null }) {
       createTrip(c, tripName.trim(), mode, me)
       return navigate(`#/sala/${c}`)
     }
-    const c = code.trim().toUpperCase()
-    if (!CODE_RE.test(c)) return setError(t('badCode'))
     setBusy(true)
-    const exists = await tripExists(c)
+    const err = await openByCode(code)
     setBusy(false)
-    if (!exists) return setError(t('notFound'))
-    navigate(`#/sala/${c}`)
+    if (err) setError(t(err))
   }
 
   return (

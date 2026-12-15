@@ -135,3 +135,9 @@ export function packingList(trip: Trip): PackItem[] {
   }
   return items
 }
+
+/** Cuántas cosas de la maleta de alguien están marcadas (lista generada sin lo quitado, más lo añadido a mano). */
+export function packProgress(trip: Trip, pack: { checked: string[]; custom: Array<{ id: string }>; removed: string[] }) {
+  const ids = [...packingList(trip).filter((i) => !pack.removed.includes(i.id)).map((i) => i.id), ...pack.custom.map((c) => c.id)]
+  return { done: ids.filter((id) => pack.checked.includes(id)).length, total: ids.length }
+}

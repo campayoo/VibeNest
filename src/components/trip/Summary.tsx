@@ -1,0 +1,121 @@
+import { BedDouble, Box, Check, ChevronRight } from 'lucide-react'
+import { stayTitle } from '../../data/stays'
+import type { Activity } from '../../lib/activities'
+import { cx } from '../../lib/cx'
+import { useI18n, type TKey } from '../../lib/i18n'
+import { nextSteps, type NextStep, type StepId } from '../../lib/nextSteps'
+import type { Room } from '../../lib/rooms'
+import type { PackState } from '../../lib/tripDoc'
+import { tripPhase } from '../../lib/tripInfo'
+import { GlassCard } from '../ui'
+import type { Step } from '../wizard/TripWizard'
+import RouteCard from './RouteCard'
+import TripInfo from './TripInfo'
+import type { Section } from './TripNav'
+import { useInvite } from './useInvite'
+
+const STEP_TEXT: Record<StepId, TKey> = { dest: 'ns_dest', invite: 'ns_invite', stay: 'ns_stay', plans: 'ns_plans', pack: 'ns_pack' }
+const STEP_TODO: Record<StepId, TKey> = { dest: 'ns_dest_todo', invite: 'ns_invite_todo', stay: 'ns_stay_todo', plans: 'ns_plans_todo', pack: 'ns_pack_todo' }
+
+interface Props {
+  room: Room
+  activities: Activity[]
+  pack: PackState
+  /** Abre el asistente en un paso (destino, alojamiento…). */
+  onEdit: (s: Step) => void
+  /** Cambia de sección del viaje. */
+  go: (s: Section) => void
+}
+
+/**
+ * Resumen del viaje: cuánto falta, qué queda por hacer (cada paso lleva a su sitio)
+ * y tarjetas con lo práctico, el alojamiento, la casa 3D y la ruta.
+ */
+export default function Summary({ room, activities, pack, onEdit, go }: Props) {
+  const { t, lang } = useI18n()
+  const { invite } = useInvite(room)
+  const { trip } = room
+  const steps = nextSteps(room, activities, pack)
+  const doneCount = steps.filter((s) => s.done).length
+  const when = tripPhase(trip.start, trip.end)
+
+  const open: Record<StepId, () => void> = {
+    dest: () => onEdit('destination'), invite, stay: () => onEdit('stay'), plans: () => go('plan'), pack: () => go('pack'),
+  }
+  const detail = (s: NextStep) => {
+    if (!s.done) return t(STEP_TODO[s.id])
+    if (s.id === 'dest') return `${trip.destination?.flag} ${trip.destination?.city}`
+    if (s.id === 'invite') return `${s.count} ${t('inGroup')}`
+    if (s.id === 'stay') return trip.stay ? stayTitle(trip.stay, trip.customStay, lang) : ''
+    if (s.id === 'plans') return `${s.count} ${t('ns_plans_done')}`
+    return `${s.count}/${s.total} ${t('ns_pack_done')}`
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div className="space-y-5">
+          {/* Cuenta atrás: lo primero que quiere saber todo el grupo. */}
+          <div className="dark flex items-center gap-4 rounded-3xl bg-[#1f1a17]! p-5">
+            <p className="font-display text-5xl leading-none font-semibold text-ink">
+              {when.phase === 'before' ? when.left : when.phase === 'during' ? when.day : '✓'}
+            </p>
+            <div className="min-w-0">
+              <p className="font-semibold text-ink">
+                {when.phase === 'before' ? t(when.left === 1 ? 'dayToGo' : 'daysToGo')
+                  : when.phase === 'during' ? `${t('onTrip')} · ${t('dayN')} ${when.day}/${when.total}` : t('tripOver')}
+              </p>
+              <p className="truncate text-sm text-ink-3">
+                {trip.airport}{trip.destination?.iata ? ` → ${trip.destination.iata}` : trip.destination ? ` → ${trip.destination.city}` : ''}
+              </p>
+            </div>
+          </div>
+
+          <GlassCard className="p-5">
+            <div className="mb-3 flex items-baseline justify-between">
+              <h2 className="text-xl font-semibold text-ink">{t('whatsLeft')}</h2>
+              <span className="text-sm text-ink-3">{doneCount} {t('of')} {steps.length} {t('doneWord')}</span>
+            </div>
+            <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-inset">
+              <div className="h-full rounded-full bg-nest-500 transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+            </div>
+            <ul>
+              {steps.map((s) => (
+                <li key={s.id} className="border-t border-line first:border-0">
+                  <button type="button" onClick={open[s.id]} className="flex min-h-14 w-full items-center gap-3 py-2 text-left">
+                    <span className={cx('grid h-7 w-7 shrink-0 place-items-center rounded-full border-2',
+                      s.done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-ink/20')}>
+                      {s.done && <Check className="h-4 w-4" strokeWidth={3} />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cx('block font-medium', s.done ? 'text-ink-3' : 'text-ink')}>{t(STEP_TEXT[s.id])}</span>
+                      <span className="block truncate text-sm text-ink-3">{detail(s)}</span>
+                    </span>
+                    {!s.done && <ChevronRight className="h-5 w-5 shrink-0 text-ink-4" />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </GlassCard>
+        </div>
+
+        <div className="space-y-5">
+          <TripInfo trip={trip} countdown={false} />
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => onEdit('stay')} className="glass flex min-h-28 flex-col gap-1.5 rounded-2xl p-4 text-left transition hover:shadow-md">
+              <BedDouble className="h-5 w-5 text-accent" />
+              <span className="text-xs font-medium tracking-wide text-ink-3 uppercase">{t('whereSleep')}</span>
+              <span className="line-clamp-2 font-semibold text-ink">{trip.stay ? stayTitle(trip.stay, trip.customStay, lang) : t('notChosen')}</span>
+            </button>
+            <button type="button" onClick={() => go('home')} className="glass flex min-h-28 flex-col gap-1.5 rounded-2xl p-4 text-left transition hover:shadow-md">
+              <Box className="h-5 w-5 text-accent" />
+              <span className="font-semibold text-ink">{t('houseCard')}</span>
+              <span className="text-sm text-ink-3">{t('houseCardText')}</span>
+            </button>
+          </div>
+          {trip.destination && <RouteCard trip={trip} mode={room.mode} className="aspect-[4/3] w-full" />}
+        </div>
+      </div>
+    </div>
+  )
+}

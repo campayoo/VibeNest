@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, ClipboardList, FileText, Home, Luggage, Plus, Shirt, Smartphone, Sparkles, Users, X, type LucideIcon } from 'lucide-react'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
-import { PACK_CATEGORIES, packingList, type PackCategory } from '../../lib/packing'
+import { PACK_CATEGORIES, packingList, packProgress, type PackCategory } from '../../lib/packing'
 import type { Profile, Trip } from '../../lib/rooms'
 import { EMPTY_PACK, type PackState } from '../../lib/tripDoc'
 import { Button, GlassCard } from '../ui'
@@ -30,8 +30,7 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
   const items = packingList(trip).filter((i) => !pack.removed.includes(i.id))
   if (!trip.destination) return <p className="py-16 text-center text-sm text-ink-3">{t('pickFirst')}</p>
 
-  const total = items.length + pack.custom.length
-  const done = [...items.map((i) => i.id), ...pack.custom.map((c) => c.id)].filter((id) => pack.checked.includes(id)).length
+  const { done, total } = packProgress(trip, pack)
   const toggle = (list: 'checked' | 'claims', id: string) =>
     onPack({ ...pack, [list]: pack[list].includes(id) ? pack[list].filter((x) => x !== id) : [...pack[list], id] })
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? '?'

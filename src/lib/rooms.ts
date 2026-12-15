@@ -135,6 +135,14 @@ export function updateProfile(p: Profile): Profile {
 export interface RecentTrip {
   code: string
   name: string
+  /** Lo justo para pintar la tarjeta en «Tus viajes» sin descargar el viaje entero. */
+  city?: string
+  flag?: string
+  destId?: string
+  cover?: string
+  start?: string
+  end?: string
+  people?: number
 }
 
 /** Viajes abiertos recientemente en este dispositivo (solo código y nombre). */
@@ -147,10 +155,30 @@ export function loadRecent(): RecentTrip[] {
   }
 }
 
-export function rememberTrip(code: string, name: string) {
+/** Guarda (o actualiza) el viaje en la lista del dispositivo, el más reciente primero. */
+export function rememberTrip(code: string, name: string, details: Omit<RecentTrip, 'code' | 'name'> = {}) {
   const rest = loadRecent().filter((r) => r.code !== code)
-  localStorage.setItem(RECENT_KEY, JSON.stringify([{ code, name }, ...rest].slice(0, 8)))
+  localStorage.setItem(RECENT_KEY, JSON.stringify([{ code, name, ...details }, ...rest].slice(0, 20)))
 }
+
+/** Quita un viaje de la lista de este dispositivo (el viaje sigue existiendo para el grupo). */
+export function forgetTrip(code: string) {
+  localStorage.setItem(RECENT_KEY, JSON.stringify(loadRecent().filter((r) => r.code !== code)))
+}
+
+/** Resumen de un viaje para la lista del dispositivo. */
+export const recentDetails = (room: Room): Omit<RecentTrip, 'code' | 'name'> => ({
+  city: room.trip.destination?.city,
+  flag: room.trip.destination?.flag,
+  destId: room.trip.destination?.id,
+  cover: room.trip.cover,
+  start: room.trip.start,
+  end: room.trip.end,
+  people: room.members.length,
+})
+
+/** Nombre que se enseña: el que puso el grupo o, si no puso ninguno, el destino. */
+export const displayName = (name: string, code: string, city?: string) => (name && name !== code ? name : city ?? code)
 
 export const shareLink = (code: string) => `${location.origin}${location.pathname}#/sala/${code}`
 

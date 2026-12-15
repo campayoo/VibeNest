@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { CloudRain, Hourglass, Plug, Sun, Wallet } from 'lucide-react'
 import { COUNTRY_INFO, isoFromFlag, needsAdapter } from '../../data/countryInfo'
+import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
-import { tripDays, type Trip } from '../../lib/rooms'
-import { daysUntil, useRate, useWeather } from '../../lib/tripInfo'
+import type { Trip } from '../../lib/rooms'
+import { tripPhase, useRate, useWeather } from '../../lib/tripInfo'
 import { GlassCard } from '../ui'
 
 function Tile({ icon: Icon, title, children }: { icon: typeof Sun; title: string; children: React.ReactNode }) {
@@ -19,7 +20,7 @@ function Tile({ icon: Icon, title, children }: { icon: typeof Sun; title: string
  * Lo práctico del destino de un vistazo: cuenta atrás, tiempo esperado, cambio de moneda
  * (con conversor rápido) y si hace falta adaptador de enchufe.
  */
-export default function TripInfo({ trip }: { trip: Trip }) {
+export default function TripInfo({ trip, countdown: showCountdown = true }: { trip: Trip; countdown?: boolean }) {
   const { t, lang } = useI18n()
   const dest = trip.destination
   const wx = useWeather(dest?.lat, dest?.lon, trip.start, trip.end)
@@ -30,16 +31,16 @@ export default function TripInfo({ trip }: { trip: Trip }) {
   const [amount, setAmount] = useState('20')
   if (!dest) return null
 
-  const left = daysUntil(trip.start)
-  const total = tripDays(trip)
-  const countdown = left > 1 ? `${left} ${t('days')}` : left === 1 ? t('tomorrow') : -left < total ? `${t('dayN')} ${1 - left}/${total}` : t('tripOver')
+  const when = tripPhase(trip.start, trip.end)
+  const countdown = when.phase === 'before' ? (when.left > 1 ? `${when.left} ${t('days')}` : t('tomorrow'))
+    : when.phase === 'during' ? `${t('dayN')} ${when.day}/${when.total}` : t('tripOver')
   const nf = (n: number, d = 2) => n.toLocaleString(lang, { maximumFractionDigits: n >= 100 ? 0 : d })
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Tile icon={Hourglass} title={left > 0 ? t('countdown') : t('onTrip')}>
+    <div className={cx('grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2', showCountdown && 'lg:grid-cols-4 lg:[&>*:last-child:nth-child(odd)]:col-span-1')}>
+      {showCountdown && <Tile icon={Hourglass} title={when.phase === 'before' ? t('countdown') : t('onTrip')}>
         <p className="font-display text-2xl font-semibold text-ink">{countdown}</p>
-      </Tile>
+      </Tile>}
       <Tile icon={weather && weather.rainyDays > weather.days / 3 ? CloudRain : Sun} title={weather?.kind === 'forecast' ? t('forecast') : t('typicalWeather')}>
         {weather ? (
           <>

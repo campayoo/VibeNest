@@ -98,3 +98,13 @@ export function useRate(currency: string | undefined) {
 
 /** Días que faltan para salir (negativo = ya ha empezado). */
 export const daysUntil = (start: string) => Math.ceil((Date.parse(start + 'T00:00:00') - Date.now()) / DAY)
+
+/** Momento del viaje respecto a hoy: antes (faltan `left` días), durante (día `day` de `total`) o terminado. */
+export type TripPhase = { phase: 'before'; left: number } | { phase: 'during'; day: number; total: number } | { phase: 'after' }
+
+export function tripPhase(start: string, end: string): TripPhase {
+  const left = daysUntil(start)
+  if (left > 0) return { phase: 'before', left }
+  const total = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / DAY) + 1)
+  return 1 - left <= total ? { phase: 'during', day: 1 - left, total } : { phase: 'after' }
+}
