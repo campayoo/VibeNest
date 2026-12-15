@@ -4,8 +4,12 @@ import { defineConfig } from 'vite'
 
 // En GitHub Pages la app vive en /<nombre-del-repo>/. El workflow pasa BASE_PATH
 // con el nombre real del repo; en local se usa la raíz.
+const base = process.env.BASE_PATH ?? '/'
+// URL pública absoluta (vista previa al compartir, canonical). Con dominio propio, pasar SITE_URL en el workflow.
+process.env.VITE_SITE_URL ??= (process.env.SITE_URL ?? 'https://campayoo.github.io') + base
+
 export default defineConfig({
-  base: process.env.BASE_PATH ?? '/',
+  base,
   plugins: [react(), tailwindcss()],
   build: {
     chunkSizeWarningLimit: 1500,

@@ -8,13 +8,25 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="VibeNest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="VibeNest: organizad el viaje en grupo en un solo sitio. Destino, alojamiento, planes por días, presupuesto y maleta, sincronizado al momento." />
+    <meta name="description" content="El viaje con amigos, sin discutir: votad destino, fechas y planes, cada uno pone su presupuesto en secreto y el viaje se organiza solo. Gratis y sin registrarse." />
+    <!-- Vista previa al compartir el enlace (WhatsApp, Telegram, redes). %VITE_SITE_URL% lo pone vite.config.ts. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VibeNest" />
+    <meta property="og:title" content="VibeNest · El viaje con amigos, sin discutir" />
+    <meta property="og:description" content="Votad destino, fechas y planes. Presupuesto secreto, gastos claros y una casa 3D para cada país. Gratis y sin registrarse." />
+    <meta property="og:url" content="%VITE_SITE_URL%" />
+    <meta property="og:image" content="%VITE_SITE_URL%og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="%VITE_SITE_URL%" />
     <meta name="theme-color" content="#faf6f0" />
     <script>
       // Modo oscuro guardado: se aplica antes de pintar (sin parpadeo). Ver src/lib/colorScheme.ts.
       if (localStorage.getItem('vn.scheme') === 'dark') document.documentElement.classList.add('dark')
     </script>
-    <title>VibeNest</title>
+    <title>VibeNest · El viaje con amigos, sin discutir</title>
   </head>
   <body>
     <div id="root"></div>

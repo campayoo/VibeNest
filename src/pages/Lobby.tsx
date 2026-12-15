@@ -23,10 +23,11 @@ import DatesPanel from '../components/trip/DatesPanel'
 import { BackHeader, Button, Segmented } from '../components/ui'
 import type { RoomAction } from '../three/furniture/specs'
 import { useI18n } from '../lib/i18n'
-import { recentDetails, rememberTrip, updateProfile, type Profile } from '../lib/rooms'
+import { displayName, recentDetails, rememberTrip, tripPlace, updateProfile, type Profile } from '../lib/rooms'
 import { resolveTheme, useApplyTheme } from '../lib/theme'
 import { EMPTY_PACK, useTripDoc } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
+import { useTitle } from '../lib/useTitle'
 import { pushProfile, pushTrip, useSession } from '../sync/auth'
 
 /** Secciones que abren los objetos de la casa (las camas y el mapa se tratan aparte). */
@@ -45,6 +46,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     room, packs, activities, votes, expenses, photos, availability, destVotes, decor, ready, status, isMember,
     setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, putPhoto, removePhoto, setAvailability, voteDestination, setDecor, join,
   } = useTripDoc(code, me)
+  useTitle(room ? displayName(room.name, room.code, tripPlace(room.trip)) : null)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('summary')
   const [moneyTab, setMoneyTab] = useState<'expenses' | 'budget'>('expenses')

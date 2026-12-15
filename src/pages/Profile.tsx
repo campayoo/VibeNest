@@ -13,6 +13,7 @@ import { loadRecent, saveProfile, updateProfile } from '../lib/rooms'
 import { useProfile } from '../lib/useProfile'
 import { countryRow, syncVisits, useVisits, worldStats } from '../lib/world'
 import { pushProfile, useSession } from '../sync/auth'
+import { useTitle } from '../lib/useTitle'
 
 /** Dorado para «tus sitios» (igual que la ruta en el globo del viaje): contrasta con la trama violeta del planeta. */
 const VISITED = '#fbbf24'
@@ -26,6 +27,7 @@ const WorldGlobe = lazy(() => import('../three/globe/WorldGlobe'))
  */
 export default function Profile() {
   const { t, lang } = useI18n()
+  useTitle(t('profile'))
   const me = useProfile()
   const visits = useVisits()
   const session = useSession()

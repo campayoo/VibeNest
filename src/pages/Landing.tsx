@@ -7,6 +7,7 @@ import { GlassCard } from '../components/ui'
 import { cx } from '../lib/cx'
 import { DESTINATIONS } from '../data/destinations'
 import { useI18n, type TKey } from '../lib/i18n'
+import { useTitle } from '../lib/useTitle'
 
 /** Lo propio de VibeNest (no lo que tiene cualquier app de viajes): es lo que tiene que verse nada más entrar. */
 const UNIQUE: ReadonlyArray<{ icon: typeof HomeIcon; title: TKey; text: TKey }> = [
@@ -27,6 +28,7 @@ const SHOWCASE = ['kyoto', 'marrakech', 'santorini', 'stockholm', 'bali', 'innsb
  */
 export default function Landing({ invite }: { invite?: string | null }) {
   const { t } = useI18n()
+  useTitle()
   const [place, setPlace] = useState(SHOWCASE[0])
   return (
     <>

@@ -9,6 +9,7 @@ import { loadRecent, newCode, type Profile, type RecentTrip } from '../lib/rooms
 import { createTrip } from '../lib/tripDoc'
 import { tripPhase } from '../lib/tripInfo'
 import { navigate } from '../lib/useHashRoute'
+import { useTitle } from '../lib/useTitle'
 
 /** Reparte los viajes guardados: próximos o en curso (por fecha), sin fechas y ya hechos (el último primero). */
 function groupTrips(trips: RecentTrip[]) {
@@ -30,6 +31,7 @@ function groupTrips(trips: RecentTrip[]) {
  */
 export default function Home({ me }: { me: Profile }) {
   const { t } = useI18n()
+  useTitle(t('yourTrips'))
   const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
   const [error, setError] = useState('')

@@ -139,7 +139,7 @@ function shell({ base, site, path, title, description, image, body, jsonLd = [] 
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}">
-${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image">` : ''}
+<meta property="og:image" content="${esc(image ?? `${site}og.jpg`)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="VibeNest"><meta property="og:locale" content="es_ES">
 <meta name="theme-color" content="#faf6f0">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
