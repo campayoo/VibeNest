@@ -1,7 +1,8 @@
 import type { Suggestion } from '../ai/types'
 import { DEFAULT_AIRPORT } from '../data/airports'
 import type { Interest } from '../data/destinations'
-import type { StayType } from '../data/stays'
+import type { StayChoice } from '../data/stays'
+import type { BaseCategory } from './budget'
 
 export type TripMode = 'low' | 'mid' | 'high'
 
@@ -21,6 +22,21 @@ export interface Room {
   trip: Trip
 }
 
+/** Alojamiento concreto que ha encontrado el grupo. */
+export interface CustomStay {
+  name: string
+  url?: string
+  /** Precio por persona y noche (€). */
+  nightly: number
+}
+
+/** Gasto adicional por persona. */
+export interface Extra {
+  id: string
+  label: string
+  amount: number
+}
+
 /** Datos del viaje que alimentan a la IA, al presupuesto y a la habitación. */
 export interface Trip {
   /** Aeropuerto de salida (IATA). */
@@ -34,8 +50,14 @@ export interface Trip {
   budget?: number
   /** Destino elegido (de la lista, de las ideas o escrito a mano). */
   destination?: Suggestion
-  /** Tipo de alojamiento elegido. */
-  stay?: StayType
+  /** Tipo de alojamiento elegido ('custom' = uno que ha encontrado el grupo). */
+  stay?: StayChoice
+  /** Alojamiento propio del grupo (cuando stay === 'custom'). */
+  customStay?: CustomStay
+  /** Cifras del presupuesto por persona fijadas a mano (sustituyen al cálculo). */
+  overrides?: Partial<Record<BaseCategory, number>>
+  /** Gastos extra por persona añadidos por el grupo (entradas, festival, alquiler de coche…). */
+  extras?: Extra[]
   /** Últimas ideas generadas (para no perderlas al recargar). */
   ideas?: Suggestion[]
 }

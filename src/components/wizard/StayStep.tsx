@@ -1,10 +1,11 @@
-import { BedDouble, Building2, Check, ExternalLink, Gem, Home, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
+import { BedDouble, Building2, Check, ExternalLink, Gem, Home, MapPinned, type LucideIcon } from 'lucide-react'
 import { STAY_FOR_MODE, STAY_TYPES, STAYS, providerUrl, stayNightly, type Provider } from '../../data/stays'
-import { euros } from '../../lib/budget'
+import { euros, parseEuros } from '../../lib/budget'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import { tripDays, type Room, type Trip } from '../../lib/rooms'
-import { GlassCard } from '../ui'
+import { Button, GlassCard, TextField } from '../ui'
 
 const ICONS: Record<(typeof STAYS)[keyof typeof STAYS]['icon'], LucideIcon> = {
   bunk: BedDouble, home: Home, building: Building2, gem: Gem,
@@ -62,7 +63,56 @@ export default function StayStep({ room, onTrip }: { room: Room; onTrip: (p: Par
           </GlassCard>
         )
       })}
+      <CustomStayCard room={room} onTrip={onTrip} nights={nights} />
       <p className="text-xs text-slate-500 sm:col-span-2">{t('stayNote')}</p>
     </div>
+  )
+}
+
+/** Alojamiento propio: el grupo pega el sitio que ha encontrado con su precio real. */
+function CustomStayCard({ room, onTrip, nights }: { room: Room; onTrip: (p: Partial<Trip>) => void; nights: number }) {
+  const { t, lang } = useI18n()
+  const current = room.trip.customStay
+  const [name, setName] = useState(current?.name ?? '')
+  const [url, setUrl] = useState(current?.url ?? '')
+  const [price, setPrice] = useState(current ? String(current.nightly) : '')
+  const selected = room.trip.stay === 'custom'
+  const nightly = parseEuros(price)
+  const valid = name.trim() !== '' && nightly !== null
+  const safeUrl = /^https?:\/\//i.test(url.trim()) ? url.trim().slice(0, 400) : undefined
+
+  const save = () => {
+    if (!valid) return
+    onTrip({ stay: 'custom', customStay: { name: name.trim().slice(0, 80), url: safeUrl, nightly } })
+  }
+
+  return (
+    <GlassCard className={cx('p-4 sm:col-span-2', selected && 'ring-2 ring-nest-400')}>
+      <p className="flex items-center gap-2 font-semibold text-white">
+        <MapPinned className="h-5 w-5 text-nest-300" /> {t('customStay')}
+        {selected && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-nest-500 px-2 py-0.5 text-xs font-normal text-white">
+            <Check className="h-3 w-3" /> {t('chosen')}
+          </span>
+        )}
+      </p>
+      <p className="mt-1 text-sm text-slate-400">{t('customStayBlurb')}</p>
+      <form className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_10rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); save() }}>
+        <TextField label={t('stayName')} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Casa Lola" />
+        <TextField label={t('stayUrl')} value={url} onChange={(e) => setUrl(e.target.value)} type="url" placeholder="https://…" />
+        <TextField label={t('nightlyPp')} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder="35" />
+        <Button type="submit" disabled={!valid}>{t('save')}</Button>
+      </form>
+      {valid && (
+        <p className="mt-2 text-xs text-slate-400">
+          ≈ {euros(nightly * nights, lang)} {t('perPerson')} · {nights} {t('nights')}
+          {safeUrl && (
+            <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-1 text-nest-300 hover:text-white">
+              {t('stayUrl').split(' ')[0]} <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+        </p>
+      )}
+    </GlassCard>
   )
 }

@@ -2,7 +2,8 @@
  * Primitivas de UI reutilizables de VibeNest.
  * Centralizan estilos (glassmorphism, botones, segmentados) para no repetir clases.
  */
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Pencil } from 'lucide-react'
 import { cx } from '../../lib/cx'
 
 
@@ -120,5 +121,49 @@ export function Avatar({ name, color, size = 32 }: { name: string; color: string
     >
       {name.charAt(0).toUpperCase()}
     </span>
+  )
+}
+
+/**
+ * Texto o número editable en el sitio: se ve como texto con un lápiz y al pulsarlo se convierte en campo.
+ * Guarda con Intro o al salir del campo; Escape cancela. Base de «todo personalizable».
+ */
+export function InlineEdit({
+  value,
+  onCommit,
+  display,
+  label,
+  type = 'text',
+  className,
+}: {
+  value: string | number
+  onCommit: (v: string) => void
+  /** Cómo se muestra el valor sin editar (p. ej. formateado en euros). */
+  display?: ReactNode
+  /** Nombre accesible del campo. */
+  label: string
+  type?: 'text' | 'number'
+  className?: string
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const commit = () => {
+    if (draft !== null && draft.trim() !== '' && draft !== String(value)) onCommit(draft.trim())
+    setDraft(null)
+  }
+  if (draft === null) {
+    return (
+      <button type="button" onClick={() => setDraft(String(value))} aria-label={label} title={label}
+        className={cx('group inline-flex items-center gap-1.5 rounded-md text-left hover:text-nest-200', className)}>
+        {display ?? value}
+        <Pencil className="h-3 w-3 shrink-0 opacity-40 group-hover:opacity-100" />
+      </button>
+    )
+  }
+  return (
+    <input autoFocus aria-label={label} type={type} inputMode={type === 'number' ? 'decimal' : undefined} min={0}
+      value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setDraft(null) }}
+      className={cx('rounded-md border border-nest-400 bg-slate-950/70 px-2 py-0.5 text-white focus:outline-none',
+        type === 'number' ? 'w-24 text-right' : 'w-full', className)} />
   )
 }

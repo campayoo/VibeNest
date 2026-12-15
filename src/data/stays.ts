@@ -2,10 +2,13 @@
  * Tipos de alojamiento con precio orientativo derivado del coste de vida del destino
  * y enlaces a buscadores reales ya filtrados por ciudad, fechas y personas.
  */
+import type { CustomStay } from '../lib/rooms'
 import type { L10n } from './destinations'
 
 export type StayType = 'hostel' | 'apartment' | 'hotel' | 'boutique'
 export const STAY_TYPES: StayType[] = ['hostel', 'apartment', 'hotel', 'boutique']
+/** Elección del grupo: un tipo orientativo o su propio alojamiento. */
+export type StayChoice = StayType | 'custom'
 
 export interface StayInfo {
   /** Precio por persona y noche = gasto diario del destino × factor. */
@@ -58,4 +61,9 @@ export function providerUrl(p: Provider, city: string, start: string, end: strin
     case 'airbnb':
       return `https://www.airbnb.com/s/${q}/homes?checkin=${start}&checkout=${end}&adults=${people}`
   }
+}
+
+/** Nombre que se muestra del alojamiento elegido. */
+export function stayTitle(choice: StayChoice, custom: CustomStay | undefined, lang: keyof L10n): string {
+  return choice === 'custom' ? custom?.name ?? '' : STAYS[choice].title[lang]
 }

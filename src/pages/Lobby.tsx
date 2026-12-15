@@ -3,10 +3,11 @@ import { CalendarDays, Check, CloudOff, LogOut, Pencil, Plane, UserPlus } from '
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
 import BudgetPanel from '../components/trip/BudgetPanel'
+import DestinationPanel from '../components/trip/DestinationPanel'
 import RouteCard from '../components/trip/RouteCard'
 import TripWizard, { type Step } from '../components/wizard/TripWizard'
-import { Avatar, Button, GlassCard, Segmented } from '../components/ui'
-import { STAYS } from '../data/stays'
+import { Avatar, Button, GlassCard, InlineEdit, Segmented } from '../components/ui'
+import { stayTitle } from '../data/stays'
 import { useI18n } from '../lib/i18n'
 import { rememberTrip, shareLink, tripDays, type Profile } from '../lib/rooms'
 import { useTripDoc } from '../lib/tripDoc'
@@ -85,7 +86,7 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
         <GlassCard className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <p className="text-xs tracking-wide text-slate-400 uppercase">
-              {room.name} · <span className="font-mono text-nest-300">{code}</span>
+              <InlineEdit label={t('tripName')} value={room.name} onCommit={(name) => setMeta({ name: name.slice(0, 40) })} /> · <span className="font-mono text-nest-300">{code}</span>
             </p>
             <h1 className="truncate text-2xl font-bold text-white sm:text-3xl">
               {dest ? `${dest.flag} ${dest.city}${dest.country ? `, ${dest.country}` : ''}` : t('noDestination')}
@@ -129,15 +130,18 @@ export default function Lobby({ code, me }: { code: string; me: Profile }) {
 
             {tab === 'overview' ? (
               <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-                <RouteCard trip={trip} mode={room.mode} className="aspect-square w-full lg:aspect-auto lg:min-h-[26rem]" />
+                <div className="space-y-5">
+                  <RouteCard trip={trip} mode={room.mode} className="aspect-square w-full lg:aspect-auto lg:h-[26rem]" />
+                  <DestinationPanel trip={trip} onTrip={updateTrip} />
+                </div>
                 <div className="space-y-4">
                   <p className="text-sm text-slate-300">
                     {t('tripMode')}: <span className="font-medium text-white">{t(room.mode)}</span>
                     {trip.stay && (
-                      <> · {t('stayLabel')}: <span className="font-medium text-white">{STAYS[trip.stay].title[lang]}</span></>
+                      <> · {t('stayLabel')}: <span className="font-medium text-white">{stayTitle(trip.stay, trip.customStay, lang)}</span></>
                     )}
                   </p>
-                  <BudgetPanel trip={trip} mode={room.mode} />
+                  <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />
                 </div>
               </div>
             ) : (

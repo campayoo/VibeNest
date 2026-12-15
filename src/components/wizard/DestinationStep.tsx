@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Bot, Cpu, Search, Sparkles } from 'lucide-react'
+import { Bot, ChevronDown, Cpu, Search, Sparkles } from 'lucide-react'
 import { describePlace, suggestDestinations, type IdeasResult, type Suggestion } from '../../ai'
 import { toSuggestion } from '../../ai/local'
 import { airportByIata } from '../../data/airports'
 import { DESTINATIONS, REGIONS, type Region } from '../../data/destinations'
 import { distanceKm } from '../../lib/geo'
 import { useI18n } from '../../lib/i18n'
+import { estimate, euros } from '../../lib/budget'
+import { cx } from '../../lib/cx'
 import { tripDays, type Room, type Trip } from '../../lib/rooms'
 import DestinationCard from '../trip/DestinationCard'
-import { Button, Chip, Segmented, TextField } from '../ui'
+import { Button, Chip, GlassCard, Segmented, TextField } from '../ui'
 
 interface Props {
   room: Room
@@ -46,6 +48,19 @@ export default function DestinationStep({ room, onTrip }: Props) {
       .map(({ d }) => toSuggestion(d, lang))
   }, [query, region, trip.interests, trip.airport, lang])
 
+  // Agrupado por país (en el orden de relevancia del mejor destino de cada uno) con el precio más bajo.
+  // (≤ 110 destinos: calcularlo en cada render es despreciable y evita dependencias frágiles)
+  const byCountry = new Map<string, Suggestion[]>()
+  for (const d of list) byCountry.set(d.country, [...(byCountry.get(d.country) ?? []), d])
+  const groups = [...byCountry].map(([country, items]) => ({
+    country,
+    items,
+    from: Math.min(...items.map((d) => estimate(d, { ...cost, people: 1 }).perPerson)),
+  }))
+  // País abierto: por defecto el del destino elegido. Con búsqueda se abren todos.
+  const [openCountry, setOpenCountry] = useState<string | null>(trip.destination?.country ?? null)
+  const searching = query.trim() !== ''
+
   const generate = async () => {
     setLoading(true)
     const res = await suggestDestinations({ ...trip, lang, mode: room.mode, wish: wish.trim() || undefined })
@@ -82,10 +97,35 @@ export default function DestinationStep({ room, onTrip }: Props) {
               <Chip key={r} active={region === r} onClick={() => setRegion(r)}>{t(`r_${r}`)}</Chip>
             ))}
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((d) => (
-              <DestinationCard key={d.id} dest={d} cost={cost} selected={trip.destination?.id === d.id} onSelect={() => select(d)} />
-            ))}
+          <p className="text-xs text-slate-400">
+            {groups.length} {t('countries')} · {list.length} {t('destinations')}
+          </p>
+          <div className="space-y-2">
+            {groups.map(({ country, items, from }) => {
+              const open = searching || openCountry === country
+              return (
+                <GlassCard key={country} className="overflow-hidden">
+                  <button type="button" aria-expanded={open} onClick={() => setOpenCountry(open ? null : country)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
+                    <span className="min-w-0 truncate font-semibold text-white">
+                      <span className="mr-2">{items[0].flag}</span>{country}
+                      <span className="ml-2 text-xs font-normal text-slate-400">{items.length} {t('destinations')}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-xs text-slate-400">
+                      {t('from')} <span className="font-semibold text-emerald-300">{euros(from, lang)}</span>
+                      <ChevronDown className={cx('h-4 w-4 transition', open && 'rotate-180')} />
+                    </span>
+                  </button>
+                  {open && (
+                    <div className="grid grid-cols-1 gap-3 border-t border-white/10 p-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {items.map((d) => (
+                        <DestinationCard key={d.id} dest={d} cost={cost} selected={trip.destination?.id === d.id} onSelect={() => select(d)} />
+                      ))}
+                    </div>
+                  )}
+                </GlassCard>
+              )
+            })}
           </div>
           {query.trim() && (
             <Button variant="ghost" onClick={() => void custom()} disabled={loading} className="w-full">
