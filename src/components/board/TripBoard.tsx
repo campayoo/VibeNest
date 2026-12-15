@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { Share2, X } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import { bySlot, tripCalendar, type Activity } from '../../lib/activities'
@@ -18,6 +17,7 @@ import { useTripDates } from '../../lib/useTripDates'
 import { Avatar } from '../ui'
 import { useInvite } from '../trip/useInvite'
 import StorySheet from './StorySheet'
+import Dialog from '../Dialog'
 
 /** A dónde lleva cada nota del tablero al tocarla. */
 export type BoardTarget = 'plan' | 'money' | 'pack' | 'dates' | 'stay' | 'route' | 'dest' | 'album'
@@ -115,8 +115,8 @@ export default function TripBoard({ room, activities, expenses, photos, pack, on
   )
 
   // Portal al <body>: el tablero tapa toda la app (también la barra inferior).
-  return createPortal(
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={t('tb_title')}>
+  return (
+    <Dialog className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm" label={t('tb_title')} onClose={onClose}>
       <div className="mx-auto max-w-5xl px-3 pt-3 pb-10 sm:px-6 sm:pt-6">
         <div className="mb-3 flex items-center justify-between text-white">
           <p className="font-mono text-xs tracking-[.25em] uppercase opacity-80">{t('tb_title')} · {tripPlace(trip) ?? room.name}</p>
@@ -203,7 +203,6 @@ export default function TripBoard({ room, activities, expenses, photos, pack, on
         <p className="mt-3 text-center text-sm text-white/70">{t('tb_hint')}</p>
         {story && <StorySheet room={room} activities={activities} expenses={expenses} kind={phase.phase === 'after' ? 'wrapped' : 'plan'} onClose={() => setStory(false)} />}
       </div>
-    </div>,
-    document.body,
+    </Dialog>
   )
 }

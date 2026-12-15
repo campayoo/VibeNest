@@ -1,5 +1,4 @@
 import { useState, type PointerEvent } from 'react'
-import { createPortal } from 'react-dom'
 import { Heart, X } from 'lucide-react'
 import { CAT_EMOJI, tripSuggestions, type ActCat, type Activity, type ActDraft } from '../../lib/activities'
 import { euros } from '../../lib/budget'
@@ -7,6 +6,7 @@ import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import type { Profile, Trip } from '../../lib/rooms'
 import { Avatar, Button } from '../ui'
+import Dialog from '../Dialog'
 
 /** Fondo de cada carta según el tipo de plan. */
 const CAT_BG: Record<ActCat, string> = {
@@ -130,8 +130,8 @@ export default function SwipeDeck({ code, trip, me, members, activities, votes, 
   }
 
   // Portal al <body>: tapa toda la app (también la barra inferior).
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col bg-page" role="dialog" aria-modal="true" aria-label={t('sw_title')}>
+  return (
+    <Dialog className="fixed inset-0 z-50 flex flex-col bg-page" label={t('sw_title')} onClose={onClose}>
       <div className="flex items-center gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="font-display text-2xl font-semibold text-ink">{t('sw_title')}</p>
@@ -192,7 +192,6 @@ export default function SwipeDeck({ code, trip, me, members, activities, votes, 
           </span>
         </button>
       )}
-    </div>,
-    document.body,
+    </Dialog>
   )
 }

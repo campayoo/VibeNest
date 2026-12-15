@@ -1,11 +1,11 @@
 import { useState, type ChangeEvent } from 'react'
-import { createPortal } from 'react-dom'
 import { Camera, Download, Pin, PinOff, Play, Trash2, X } from 'lucide-react'
 import { mediaUrl, uploadMedia, type Photo, type UploadError } from '../../lib/album'
 import { cx } from '../../lib/cx'
 import { useI18n, type TKey } from '../../lib/i18n'
 import type { Profile } from '../../lib/rooms'
 import { Avatar, Button, GlassCard, Segmented } from '../ui'
+import Dialog from '../Dialog'
 
 interface Props {
   code: string
@@ -120,8 +120,8 @@ export default function AlbumSection({ code, me, members, photos, onPut, onRemov
         </div>
       )}
 
-      {current && createPortal(
-        <div className="fixed inset-0 z-[60] flex flex-col bg-black/90" role="dialog" aria-modal="true">
+      {current && (
+        <Dialog className="fixed inset-0 z-[60] flex flex-col bg-black/90" label={t('al_title')} onClose={() => setOpen(null)}>
           <div className="flex items-center gap-3 p-3 text-white">
             {member(current.by) && <Avatar {...member(current.by)!} size={30} />}
             <span className="min-w-0 flex-1 truncate text-sm text-white/80">{t('al_by')} {member(current.by)?.name ?? '—'} · {day(current.created)}</span>
@@ -152,8 +152,7 @@ export default function AlbumSection({ code, me, members, photos, onPut, onRemov
               )}
             </div>
           </div>
-        </div>,
-        document.body,
+        </Dialog>
       )}
     </div>
   )
