@@ -91,3 +91,13 @@ h2 {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
 }
+
+/* Fechas en iPhone: sin ancho mínimo propio, alineadas a la izquierda y con la altura del resto de campos. */
+input[type='date'],
+input[type='datetime-local'] {
+  min-width: 0;
+  min-height: 2.875rem;
+}
+input::-webkit-date-and-time-value {
+  text-align: left;
+}

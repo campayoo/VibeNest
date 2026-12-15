@@ -64,12 +64,13 @@ export function TextField({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; inputClassName?: string }) {
   return (
-    <label className={cx('block', className)}>
+    <label className={cx('block min-w-0', className)}>
       <FieldLabel>{label}</FieldLabel>
       <input
         {...props}
         className={cx(
-          'w-full rounded-xl border border-ink/10 bg-inset px-3 py-2.5 text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none',
+          // min-w-0 + appearance-none: en iPhone los campos de fecha tienen un ancho mínimo propio y se salen.
+          'block w-full min-w-0 appearance-none rounded-xl border border-ink/10 bg-inset px-3 py-2.5 text-ink placeholder:text-ink-4 focus:border-nest-400 focus:outline-none',
           inputClassName,
         )}
       />
