@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { Bot, Cpu, Search, Sparkles } from 'lucide-react'
 import { describePlace, suggestDestinations, type IdeasResult, type Suggestion } from '../../ai'
 import { toSuggestion } from '../../ai/local'
+import { airportByIata } from '../../data/airports'
 import { DESTINATIONS, REGIONS, type Region } from '../../data/destinations'
+import { distanceKm } from '../../lib/geo'
 import { useI18n } from '../../lib/i18n'
 import { tripDays, type Room, type Trip } from '../../lib/rooms'
 import DestinationCard from '../trip/DestinationCard'
@@ -15,6 +17,8 @@ interface Props {
 
 type View = 'list' | 'ai'
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+/** Por debajo de esta distancia el destino es "tu propia ciudad": se oculta salvo que se busque. */
+const HOME_RADIUS_KM = 60
 
 /** Paso 2: elegir destino de la lista (buscador + filtros) o pedir ideas a la IA. */
 export default function DestinationStep({ room, onTrip }: Props) {
@@ -33,12 +37,14 @@ export default function DestinationStep({ room, onTrip }: Props) {
   // Lista filtrada; los intereses del grupo suben arriba los destinos que encajan.
   const list = useMemo(() => {
     const q = normalize(query.trim())
+    const home = airportByIata(trip.airport)
     return DESTINATIONS.filter((d) => region === 'all' || d.region === region)
+      .filter((d) => q || distanceKm(home, d) > HOME_RADIUS_KM)
       .filter((d) => !q || normalize(`${d.city} ${d.country.es} ${d.country.en}`).includes(q))
       .map((d) => ({ d, score: d.tags.filter((x) => trip.interests.includes(x)).length }))
       .sort((a, b) => b.score - a.score)
       .map(({ d }) => toSuggestion(d, lang))
-  }, [query, region, trip.interests, lang])
+  }, [query, region, trip.interests, trip.airport, lang])
 
   const generate = async () => {
     setLoading(true)
