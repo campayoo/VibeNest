@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react'
-import { Globe2, Luggage, Moon, Sun } from 'lucide-react'
+import { Compass, Globe2, Luggage, Moon, Sun } from 'lucide-react'
 import { setScheme, useScheme } from '../lib/colorScheme'
 import { cx } from '../lib/cx'
 import { useI18n, type TKey } from '../lib/i18n'
 import { useHashRoute } from '../lib/useHashRoute'
 
-/** Zonas principales: tus viajes (grupos) y tu zona personal. */
+/** Zonas principales: guías (páginas públicas, fuera de la app), tus viajes (grupos) y tu zona personal. */
 const ZONES: ReadonlyArray<{ href: string; label: TKey; icon: typeof Globe2 }> = [
+  { href: `${import.meta.env.BASE_URL}guias/`, label: 'guidesZone', icon: Compass },
   { href: '#/', label: 'tripsZone', icon: Luggage },
   { href: '#/yo', label: 'myWorld', icon: Globe2 },
 ]
-
 
 /** Cabecera común: logo, zonas (Viajes / Mi mundo), contenido contextual opcional, modo claro/oscuro e idioma. */
 export default function AppHeader({ children }: { children?: ReactNode }) {
@@ -26,12 +26,12 @@ export default function AppHeader({ children }: { children?: ReactNode }) {
       </a>
       <nav className="flex rounded-xl bg-inset p-1">
         {ZONES.map(({ href, label, icon: Icon }) => {
-          const active = href === '#/yo' ? mine : !mine
+          const active = href === '#/yo' ? mine : href === '#/' && !mine
           return (
             <a key={href} href={href} aria-current={active ? 'page' : undefined}
               className={cx('flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition',
                 active ? 'bg-surface text-ink shadow-sm' : 'text-ink-3 hover:text-ink')}>
-              <Icon className="h-4 w-4" /> {t(label)}
+              <Icon className="hidden h-4 w-4 sm:block" /> {t(label)}
             </a>
           )
         })}

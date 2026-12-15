@@ -7,10 +7,12 @@ import Home from './pages/Home'
 import Landing from './pages/Landing'
 import Lobby from './pages/Lobby'
 import MyWorld from './pages/MyWorld'
+import Planner from './pages/Planner'
 import './sync/auth' // escucha la sesión (y el regreso del enlace mágico) desde el arranque
 
 /**
- * Decide la pantalla según el hash: #/yo es «Mi mundo», #/sala/CODIGO un viaje y el resto el inicio.
+ * Decide la pantalla según el hash: #/yo es «Mi mundo», #/planificar/DESTINO crea un viaje desde una guía,
+ * #/sala/CODIGO un viaje y el resto el inicio.
  * Con perfil, un enlace de viaje lo abre directamente; sin perfil, abre el acceso con el código ya puesto.
  * El inicio es «Tus viajes» si ya tienes alguno en este dispositivo; si no, la portada para empezar.
  */
@@ -19,6 +21,8 @@ function Router() {
   const code = useMemo(() => parseHash(hash), [hash])
   const me = loadProfile() // el router solo se re-renderiza al cambiar de ruta
   if (hash.startsWith('#/yo')) return <MyWorld />
+  const planner = hash.match(/^#\/planificar\/([a-z0-9-]+)/)
+  if (planner) return <Planner key={planner[1]} destId={planner[1]} />
   if (code && me) return <Lobby key={code} code={code} me={me} />
   return me && !code && loadRecent().length > 0 ? <Home me={me} /> : <Landing invite={code} />
 }

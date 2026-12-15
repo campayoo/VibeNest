@@ -33,11 +33,15 @@ const actId = (id: string) => `act:${id}`
 /** Votos de cada miembro en su propio elemento, para que dos votos simultáneos no se pierdan. */
 const voteId = (memberId: string) => `vote:${memberId}`
 
-/** Crea un viaje nuevo (se ve al instante y se sube por detrás). */
-export function createTrip(code: string, name: string, mode: TripMode, me: Profile) {
+/**
+ * Crea un viaje nuevo (se ve al instante y se sube por detrás). Desde una guía llega ya montado:
+ * con destino, fechas y los planes repartidos.
+ */
+export function createTrip(code: string, name: string, mode: TripMode, me: Profile, trip: Trip = defaultTrip(), activities: Activity[] = []) {
   const sync = getSync(code)
-  sync.put<TripMeta>('meta', META, { name: name || code, mode, createdAt: Date.now(), trip: defaultTrip() })
+  sync.put<TripMeta>('meta', META, { name: name || code, mode, createdAt: Date.now(), trip })
   sync.put<Profile>('member', me.id, me)
+  for (const a of activities) sync.put('act', actId(a.id), a)
   rememberTrip(code, name || code)
 }
 

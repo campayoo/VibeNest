@@ -1,0 +1,284 @@
+/**
+ * Guías públicas de VibeNest: una página HTML estática por destino y listas temáticas
+ * («escapadas en enero», «destinos de playa», «escapadas baratas»…) más el sitemap.
+ *
+ * Se generan en el build (vite build --ssr + scripts/build-guides.mjs) a partir de los mismos datos
+ * y cálculos que la app, para que Google pueda leerlas: la app usa rutas con # que no se indexan.
+ * Son HTML plano con un poco de CSS: cargan al instante y cada una lleva al planificador del destino.
+ */
+import { toSuggestion } from '../ai/local'
+import { COUNTRY_INFO, isoFromFlag, needsAdapter } from '../data/countryInfo'
+import { DESTINATIONS, INTERESTS, type Destination, type Interest } from '../data/destinations'
+import { DEST_PHOTOS } from '../data/photos'
+import { stayNightly, STAYS, type StayType } from '../data/stays'
+import { CAT_EMOJI, organizeTrip, suggestionsFor, tripCalendar } from '../lib/activities'
+import { baseFlight, estimate } from '../lib/budget'
+import { defaultTrip, type Trip, type TripMode } from '../lib/rooms'
+
+export interface Page {
+  /** Ruta relativa a la base (sin barra inicial), p. ej. «guias/lisboa/». */
+  path: string
+  html: string
+}
+
+const ORIGIN = 'MAD'
+const DAYS = 3
+const PEOPLE = 4
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+const TAG: Record<Interest, { name: string; list: string; emoji: string }> = {
+  beach: { name: 'Playa', list: 'Destinos de playa para ir con amigos', emoji: '🏖️' },
+  culture: { name: 'Cultura', list: 'Escapadas culturales: museos y ciudades con historia', emoji: '🏛️' },
+  party: { name: 'Fiesta', list: 'Destinos para ir de fiesta con amigos', emoji: '🎉' },
+  nature: { name: 'Naturaleza', list: 'Escapadas de naturaleza y senderismo', emoji: '🥾' },
+  food: { name: 'Gastronomía', list: 'Destinos para comer de lujo', emoji: '🍽️' },
+  adventure: { name: 'Aventura', list: 'Viajes de aventura en grupo', emoji: '🧗' },
+  snow: { name: 'Nieve', list: 'Destinos de nieve y esquí', emoji: '⛷️' },
+  city: { name: 'Ciudad', list: 'Escapadas urbanas de fin de semana', emoji: '🏙️' },
+}
+const MODES: Array<[TripMode, string]> = [['low', 'Ahorrando'], ['mid', 'Equilibrado'], ['high', 'Con caprichos']]
+
+/** Texto seguro dentro de HTML. */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const eur = (n: number) => `${Math.round(n).toLocaleString('es-ES')} €`
+
+/** Dirección legible para cada destino («Nueva York» → «nueva-york»), única. */
+const slugs = new Map<string, string>()
+for (const d of DESTINATIONS) {
+  let s = d.city.split(/[(/]/)[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  if ([...slugs.values()].includes(s)) s = `${s}-${d.id}`
+  slugs.set(d.id, s)
+}
+const guidePath = (d: Destination) => `guias/${slugs.get(d.id)}/`
+
+/** Coste de una escapada de 3 días para 4 personas desde Madrid. */
+const cost = (d: Destination, mode: TripMode = 'mid') => estimate(d, { mode, days: DAYS, people: PEOPLE, airport: ORIGIN })
+
+/** «mar–jun · sep–oct»: meses recomendados agrupados en tramos. */
+function monthRanges(months: number[]): string {
+  if (months.length === 12) return 'todo el año'
+  const set = new Set(months)
+  const out: string[] = []
+  for (let m = 1; m <= 12; m++) {
+    if (!set.has(m) || set.has(((m + 10) % 12) + 1)) continue // solo inicios de tramo
+    let e = m
+    while (set.has((e % 12) + 1) && (e % 12) + 1 !== m) e = (e % 12) + 1
+    out.push(e === m ? MONTHS[m - 1].slice(0, 3) : `${MONTHS[m - 1].slice(0, 3)}–${MONTHS[e - 1].slice(0, 3)}`)
+  }
+  return out.join(' · ')
+}
+
+/* ——— Plantilla común ——— */
+
+const CSS = `
+*{box-sizing:border-box}body{margin:0;background:#faf6f0;color:#1f1a17;font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:inherit}main{max-width:760px;margin:0 auto;padding:0 20px 120px}
+.top{max-width:760px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;gap:8px;align-items:center;font-weight:700;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:16px;background:#c2410c;color:#fff;font-weight:600;text-decoration:none}
+.btn.ghost{background:#fff;color:#1f1a17;border:1px solid #ebe3d9}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15}h1{font-size:clamp(30px,6vw,44px);margin:.2em 0 .3em}h2{font-size:24px;margin:1.6em 0 .5em}
+.muted{color:#6b5f57}.small{font-size:13px}.crumbs{font-size:14px;color:#6b5f57}.crumbs a{text-decoration:none}
+.hero{position:relative;height:300px;border-radius:24px;overflow:hidden;background:#d9c9b6 center/cover;margin-top:8px}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(20,16,14,.65))}
+.hero .flag{position:absolute;right:18px;bottom:14px;font-size:44px;z-index:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(31,26,23,.06),0 8px 24px rgba(31,26,23,.05);padding:14px 16px}
+.label{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6b5f57}.big{font-weight:700;font-size:19px}
+.bar{display:flex;align-items:center;gap:10px;font-size:15px;margin:6px 0}.bar span{width:110px;color:#6b5f57}.bar i{flex:1;height:8px;border-radius:4px;background:#efe6da;position:relative}
+.bar i b{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#f0603c}.bar strong{width:64px;text-align:right}
+ul.list{list-style:none;padding:0;margin:0}ul.list li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #efe6da}
+.row{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:10px;margin:10px 0;text-decoration:none}
+.thumb{width:72px;height:72px;border-radius:14px;flex-shrink:0;background:#e9dccb center/cover;display:grid;place-items:center;font-size:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border-radius:999px;padding:7px 13px;background:#fff;border:1px solid #ebe3d9;font-size:14px;text-decoration:none;white-space:nowrap}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 20px 20px;background:rgba(250,246,240,.95);border-top:1px solid #ebe3d9;backdrop-filter:blur(8px)}
+.cta div{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}.cta .btn{flex:1}
+footer{max-width:760px;margin:40px auto 0;padding:0 20px;font-size:13px;color:#6b5f57}
+input.search{width:100%;min-height:50px;border-radius:16px;border:1px solid #ebe3d9;padding:0 16px;font:inherit;background:#fff}
+`
+
+interface Shell {
+  base: string
+  site: string
+  path: string
+  title: string
+  description: string
+  image?: string
+  body: string
+  jsonLd?: object[]
+}
+
+function shell({ base, site, path, title, description, image, body, jsonLd = [] }: Shell): string {
+  const url = site + path
+  return `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}">
+${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image">` : ''}
+<meta name="theme-color" content="#faf6f0">
+<link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap">
+<style>${CSS.replace(/\n/g, '')}</style>
+${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('')}
+</head>
+<body>
+<header class="top"><a class="logo" href="${base}guias/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f0603c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l7 2 2 7z"/><path d="M10 13l11-9"/></svg>VibeNest</a><a class="btn ghost" href="${base}">Mis viajes</a></header>
+<main>${body}</main>
+<footer><p>Precios orientativos para ${DAYS} días y ${PEOPLE} personas saliendo de Madrid (vuelo, alojamiento, comida y planes). Fotos: Wikimedia Commons. <a href="${base}guias/">Todas las guías</a></p></footer>
+</body>
+</html>`
+}
+
+const crumbs = (base: string, items: Array<[string, string?]>) =>
+  `<nav class="crumbs"><a href="${base}guias/">Guías</a>${items.map(([t, h]) => ` › ${h ? `<a href="${base}${h}">${esc(t)}</a>` : esc(t)}`).join('')}</nav>`
+
+const thumb = (d: Destination) => {
+  const p = DEST_PHOTOS[d.id]
+  return p ? `<span class="thumb" style="background-image:url('${esc(p)}')"></span>` : `<span class="thumb">${d.flag}</span>`
+}
+
+/** Fila de destino para las listas. */
+const destRow = (base: string, d: Destination, rank?: number) => {
+  const c = cost(d)
+  return `<a class="row" href="${base}${guidePath(d)}">${rank ? `<b class="muted" style="width:22px;text-align:center">${rank}</b>` : ''}${thumb(d)}
+<span style="flex:1"><b>${d.flag} ${esc(d.city)}</b><br><span class="muted small">${esc(d.country.es)} · ${d.tags.slice(0, 3).map((t) => TAG[t].name.toLowerCase()).join(', ')} · ${monthRanges(d.months)}</span></span>
+<span style="text-align:right"><b>≈ ${eur(c.perPerson)}</b><br><span class="muted small">${DAYS} días</span></span></a>`
+}
+
+/* ——— Guía de un destino ——— */
+
+function guidePage(base: string, site: string, d: Destination): Page {
+  const path = guidePath(d)
+  const s = toSuggestion(d, 'es')
+  const c = cost(d)
+  const flight = Math.round(baseFlight(d, ORIGIN))
+  const iso = isoFromFlag(d.flag)
+  const info = iso ? COUNTRY_INFO[iso] : undefined
+  const photo = DEST_PHOTOS[d.id]
+  const ideas = suggestionsFor(s, 'es').slice(0, 10)
+
+  // Plan de ejemplo para un fin de semana (viernes a domingo): el mismo reparto que usa la app.
+  const trip: Trip = { ...defaultTrip(), start: '2027-01-15', end: '2027-01-17', travelers: PEOPLE, destination: s }
+  const plan = organizeTrip(trip, [], 'es', 'guide')
+  const days = tripCalendar(trip).map((day, i) => ({
+    name: WEEKDAYS[day.date.getDay()],
+    acts: plan.filter((a) => a.day === i).sort((a, b) => ['am', 'pm', 'night'].indexOf(a.slot ?? 'pm') - ['am', 'pm', 'night'].indexOf(b.slot ?? 'pm')),
+  }))
+
+  const parts: Array<[string, number]> = [['Vuelo', c.breakdown.travel], ['Alojamiento', c.breakdown.lodging], ['Comida', c.breakdown.food], ['Planes y transporte', c.breakdown.leisure + c.breakdown.local]]
+  const maxPart = Math.max(...parts.map(([, v]) => v))
+  const related = DESTINATIONS.filter((o) => o.id !== d.id && (o.flag === d.flag || (o.region === d.region && o.tags.some((t) => d.tags.includes(t)))))
+    .sort((a, b) => Number(b.flag === d.flag) - Number(a.flag === d.flag) || cost(a).perPerson - cost(b).perPerson).slice(0, 4)
+  const plannerUrl = `${base}#/planificar/${d.id}`
+
+  const title = `${d.city} con amigos: qué hacer y cuánto cuesta (${eur(c.perPerson)} en ${DAYS} días)`
+  const description = `Guía de ${d.city} para ir en grupo: presupuesto de ${DAYS} días desde ${eur(cost(d, 'low').perPerson)}, mejores planes, plan de fin de semana, dónde dormir y mejor época (${monthRanges(d.months)}).`
+
+  const body = `
+${crumbs(base, [[d.country.es]])}
+<h1>${esc(d.city)} en grupo: qué hacer y cuánto cuesta</h1>
+<div class="hero" ${photo ? `style="background-image:url('${esc(photo)}')"` : ''} role="img" aria-label="${esc(d.city)}"><span class="flag">${d.flag}</span></div>
+<p class="muted">${esc(d.city)} (${esc(d.country.es)}) es un destino de ${d.tags.map((t) => TAG[t].name.toLowerCase()).join(', ')}. Aquí tienes lo que cuesta de verdad una escapada de ${DAYS} días con amigos desde Madrid, los mejores planes y un plan de fin de semana listo para usar.</p>
+<div class="grid">
+<div class="card"><div class="label">Gasto al día</div><div class="big">≈ ${eur(d.daily)}</div></div>
+<div class="card"><div class="label">Vuelo desde Madrid</div><div class="big">≈ ${eur(flight)} i/v</div></div>
+<div class="card"><div class="label">Mejor época</div><div class="big">${monthRanges(d.months)}</div></div>
+${info ? `<div class="card"><div class="label">Moneda y enchufes</div><div class="big">${info[0] === 'EUR' ? 'Euro' : info[0]} · ${needsAdapter(info[1]) ? 'adaptador' : 'como en España'}</div></div>` : ''}
+</div>
+
+<h2>¿Cuánto cuesta ${DAYS} días en ${esc(d.city)}?</h2>
+<div class="card">
+<p style="margin:0 0 6px"><span class="big">${eur(c.perPerson)}</span> <span class="muted">por persona · ${eur(c.total)} el grupo de ${PEOPLE}</span></p>
+${parts.map(([n, v]) => `<div class="bar"><span>${n}</span><i><b style="width:${Math.round((v / maxPart) * 100)}%"></b></i><strong>${eur(v)}</strong></div>`).join('')}
+<p class="muted small" style="margin:8px 0 0">${MODES.map(([m, n]) => `${n}: ${eur(cost(d, m).perPerson)}`).join(' · ')}</p>
+</div>
+
+<h2>Qué hacer en ${esc(d.city)}</h2>
+<ul class="list">${ideas.map((a) => `<li><span style="font-size:22px">${CAT_EMOJI[a.cat]}</span><span style="flex:1"><b>${esc(a.title)}</b><br><span class="muted small">${a.price ? `≈ ${eur(a.price)} por persona` : a.price === 0 ? 'Gratis' : 'Imprescindible'}${a.hours ? ` · ${a.hours} h` : ''}</span></span></li>`).join('')}</ul>
+
+<h2>Plan para un fin de semana</h2>
+<div class="card">${days.map((day) => `<p style="margin:6px 0"><b style="text-transform:capitalize">${day.name}</b> · ${day.acts.length ? day.acts.map((a) => esc(a.title)).join(' · ') : 'llegada y paseo libre'}</p>`).join('')}
+<p class="muted small" style="margin:10px 0 0">Repartido para no agobiar: lo fuerte en sábado, la fiesta viernes o sábado por la noche.</p></div>
+
+<h2>Dónde dormir en grupo</h2>
+${(['hostel', 'apartment', 'hotel'] as StayType[]).map((t) => `<div class="row" style="padding:14px 16px"><span style="flex:1"><b>${STAYS[t].title.es}</b><br><span class="muted small">${STAYS[t].blurb.es}</span></span><b>≈ ${eur(stayNightly(d.daily, t))}<span class="muted small"> /pers. y noche</span></b></div>`).join('')}
+
+${related.length ? `<h2>Si os gusta ${esc(d.city)}, mirad también</h2>${related.map((o) => destRow(base, o)).join('')}` : ''}
+
+<div class="card" style="margin-top:28px;background:#1f1a17;color:#fff"><h2 style="margin:.2em 0">Planificad ${esc(d.city)} con vuestro grupo</h2><p style="color:#d8cfc6">El viaje sale ya montado: plan por días, presupuesto y alojamiento. Mandadlo por WhatsApp y que cada uno vote fechas, planes y su presupuesto (en secreto). Sin registrarse.</p><a class="btn" href="${plannerUrl}">Planificar este viaje</a></div>
+<div class="cta"><div><span class="small"><b>${d.flag} ${esc(d.city)}</b><br><span class="muted">≈ ${eur(c.perPerson)} · ${DAYS} días</span></span><a class="btn" href="${plannerUrl}">Planificar con mi grupo</a></div></div>`
+
+  const jsonLd = [
+    { '@context': 'https://schema.org', '@type': 'TouristDestination', name: d.city, description, image: photo, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lon }, containedInPlace: { '@type': 'Country', name: d.country.es } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Guías', item: `${site}guias/` }, { '@type': 'ListItem', position: 2, name: d.city, item: site + path }] },
+  ]
+  return { path, html: shell({ base, site, path, title, description, image: photo, body, jsonLd }) }
+}
+
+/* ——— Listas ——— */
+
+interface ListDef { path: string; title: string; h1: string; intro: string; items: Destination[]; short: string }
+
+function lists(): ListDef[] {
+  const byCost = (a: Destination, b: Destination) => cost(a).perPerson - cost(b).perPerson
+  const out: ListDef[] = MONTHS.map((m, i) => {
+    const items = DESTINATIONS.filter((d) => d.months.includes(i + 1)).sort(byCost)
+    return { path: `guias/escapadas-${m}/`, short: `En ${m}`, items,
+      title: `${items.length} escapadas para ${m} desde España (con precios)`, h1: `Escapadas en ${m}: ${items.length} destinos en su mejor época`,
+      intro: `Destinos que están en su mejor momento en ${m}, ordenados por lo que cuesta un viaje de ${DAYS} días por persona.` }
+  })
+  for (const tag of INTERESTS) {
+    const items = DESTINATIONS.filter((d) => d.tags.includes(tag)).sort(byCost)
+    out.push({ path: `guias/${TAG[tag].name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')}/`, short: `${TAG[tag].emoji} ${TAG[tag].name}`, items,
+      title: `${TAG[tag].list} (${items.length} ideas con precios)`, h1: TAG[tag].list, intro: `${items.length} destinos ordenados de más barato a más caro, con su mejor época y lo que cuesta ir ${DAYS} días.` })
+  }
+  const cheap = DESTINATIONS.filter((d) => d.region !== 'world').sort(byCost).slice(0, 30)
+  out.push({ path: 'guias/escapadas-baratas/', short: '💸 Baratas', items: cheap, title: `Las ${cheap.length} escapadas más baratas desde España`,
+    h1: `Escapadas baratas: las ${cheap.length} más económicas desde España`, intro: `Vuelo, alojamiento, comida y planes incluidos: lo que cuesta de verdad una escapada de ${DAYS} días por persona.` })
+  const spain = DESTINATIONS.filter((d) => d.region === 'spain').sort(byCost)
+  out.push({ path: 'guias/escapadas-espana/', short: '🇪🇸 Por España', items: spain, title: `${spain.length} escapadas por España con amigos`,
+    h1: `Escapadas por España con amigos`, intro: `${spain.length} destinos nacionales con precios de ${DAYS} días, mejores planes y época.` })
+  return out
+}
+
+function listPage(base: string, site: string, l: ListDef, all: ListDef[]): Page {
+  const others = all.filter((o) => o !== l).slice(0, 12)
+  const body = `${crumbs(base, [[l.h1]])}
+<h1>${esc(l.h1)}</h1><p class="muted">${esc(l.intro)}</p>
+${l.items.map((d, i) => destRow(base, d, i + 1)).join('')}
+<h2>Más ideas</h2><div class="chips">${others.map((o) => `<a class="chip" href="${base}${o.path}">${esc(o.short)}</a>`).join('')}</div>`
+  const jsonLd = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: l.h1, itemListElement: l.items.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: site + guidePath(d), name: d.city })) }]
+  return { path: l.path, html: shell({ base, site, path: l.path, title: l.title, description: l.intro, body, jsonLd }) }
+}
+
+/** Portada de las guías: buscador, listas y todos los destinos por país. */
+function indexPage(base: string, site: string, all: ListDef[]): Page {
+  const month = all[new Date().getMonth()]
+  const byCountry = new Map<string, Destination[]>()
+  for (const d of DESTINATIONS) byCountry.set(`${d.flag} ${d.country.es}`, [...(byCountry.get(`${d.flag} ${d.country.es}`) ?? []), d])
+  const body = `<h1>¿A dónde os escapáis?</h1>
+<p class="muted">${DESTINATIONS.length} guías para viajar con amigos: qué hacer, cuánto cuesta de verdad y un plan listo para mandar al grupo.</p>
+<input class="search" type="search" placeholder="Busca ciudad o país" aria-label="Buscar destino" oninput="var q=this.value.toLowerCase();document.querySelectorAll('[data-q]').forEach(function(e){e.style.display=e.dataset.q.indexOf(q)<0?'none':''})">
+<h2>Ideas para empezar</h2><div class="chips">${all.map((l) => `<a class="chip" href="${base}${l.path}">${esc(l.short)}</a>`).join('')}</div>
+<h2>Buenas para ${MONTHS[new Date().getMonth()]}</h2>${month.items.slice(0, 5).map((d) => destRow(base, d)).join('')}
+<p><a href="${base}${month.path}">Ver las ${month.items.length} →</a></p>
+<h2>Todos los destinos</h2>
+${[...byCountry].sort(([a], [b]) => a.slice(5).localeCompare(b.slice(5), 'es')).map(([country, ds]) => `<div data-q="${esc(`${country} ${ds.map((d) => d.city).join(' ')}`.toLowerCase())}"><h3 style="margin:18px 0 6px">${esc(country)}</h3><div class="chips">${ds.map((d) => `<a class="chip" href="${base}${guidePath(d)}">${esc(d.city)}</a>`).join('')}</div></div>`).join('')}
+<div class="cta"><div><span class="small"><b>¿Ya sabéis a dónde?</b><br><span class="muted">Plan y grupo en 1 minuto</span></span><a class="btn" href="${base}">Planificar un viaje</a></div></div>`
+  return { path: 'guias/', html: shell({ base, site, path: 'guias/', title: 'Guías para viajar con amigos: destinos, precios y planes | VibeNest', description: `${DESTINATIONS.length} destinos con lo que cuesta de verdad ir con amigos, los mejores planes y un plan de fin de semana.`, body }) }
+}
+
+/** Todas las páginas y el sitemap (se envía a Google Search Console; robots.txt solo vale en la raíz del dominio). `base` es la ruta de la app («/VibeNest/»); `site`, la URL pública completa. */
+export function buildSite(base: string, site: string): Page[] {
+  const all = lists()
+  const pages = [indexPage(base, site, all), ...DESTINATIONS.map((d) => guidePage(base, site, d)), ...all.map((l) => listPage(base, site, l, all))]
+  const today = new Date().toISOString().slice(0, 10)
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[{ path: '' }, ...pages].map((p) => `<url><loc>${site}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`
+  return [...pages, { path: 'sitemap.xml', html: sitemap }]
+}
