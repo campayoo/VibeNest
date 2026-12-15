@@ -54,7 +54,10 @@ export default function Home({ me }: { me: Profile }) {
     <>
       <AppHeader />
       <main className="relative z-10 mx-auto max-w-3xl space-y-7 px-4 pb-40 sm:px-6">
-        <h1 className="text-4xl font-semibold text-ink">{t('yourTrips')}</h1>
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="text-4xl font-semibold text-ink">{t('yourTrips')}</h1>
+          <a href={`${import.meta.env.BASE_URL}guias/`} className="text-sm font-medium text-accent hover:underline">{t('allGuides')} →</a>
+        </div>
 
         {next && <TripCard trip={next} big />}
         {!next && more.length === 0 && <p className="text-ink-2">{t('noTripsYet')}</p>}

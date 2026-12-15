@@ -14,6 +14,7 @@ import { stayNightly, STAYS, type StayType } from '../data/stays'
 import { CAT_EMOJI, organizeTrip, suggestionsFor, tripCalendar } from '../lib/activities'
 import { baseFlight, estimate } from '../lib/budget'
 import { defaultTrip, type Trip, type TripMode } from '../lib/rooms'
+import { guidePath } from './slugs'
 
 export interface Page {
   /** Ruta relativa a la base (sin barra inicial), p. ej. «guias/lisboa/». */
@@ -42,14 +43,6 @@ const MODES: Array<[TripMode, string]> = [['low', 'Ahorrando'], ['mid', 'Equilib
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const eur = (n: number) => `${Math.round(n).toLocaleString('es-ES')} €`
 
-/** Dirección legible para cada destino («Nueva York» → «nueva-york»), única. */
-const slugs = new Map<string, string>()
-for (const d of DESTINATIONS) {
-  let s = d.city.split(/[(/]/)[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  if ([...slugs.values()].includes(s)) s = `${s}-${d.id}`
-  slugs.set(d.id, s)
-}
-const guidePath = (d: Destination) => `guias/${slugs.get(d.id)}/`
 
 /** Coste de una escapada de 3 días para 4 personas desde Madrid. */
 const cost = (d: Destination, mode: TripMode = 'mid') => estimate(d, { mode, days: DAYS, people: PEOPLE, airport: ORIGIN })

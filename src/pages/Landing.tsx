@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Box, CalendarDays, Map, PiggyBank, Users } from 'lucide-react'
+import { Box, CalendarDays, Compass, Map, PiggyBank, Users } from 'lucide-react'
 import AccessPanel from '../components/AccessPanel'
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
@@ -40,6 +40,17 @@ export default function Landing({ invite }: { invite?: string | null }) {
             <p className="mt-5 max-w-lg text-ink-2">{t('heroText')}</p>
           </div>
           <AccessPanel invite={invite} />
+          {!invite && (
+            <a href={`${import.meta.env.BASE_URL}guias/`} className="glass flex items-center gap-3 rounded-2xl p-4 transition hover:shadow-md">
+              <Compass className="h-6 w-6 shrink-0 text-accent" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-ink">{t('guidesCta')}</span>
+                <span className="flex flex-wrap gap-x-2 text-sm text-ink-3">
+                  {SHOWCASE.slice(0, 4).map((d) => <span key={d.id}>{d.flag} {d.city}</span>)}
+                </span>
+              </span>
+            </a>
+          )}
         </section>
 
         <section className="space-y-4 lg:sticky lg:top-6 lg:self-start">
