@@ -10,7 +10,7 @@ export const dict = {
     heroB: 'todos a la vez.',
     heroText:
       'Destino, alojamiento, planes por días, presupuesto y maleta en un solo sitio. Pasáis el enlace al grupo y cada cambio lo ve todo el mundo al momento. Gratis y sin registrarse.',
-    f1t: '160+ destinos', f1d: 'Con fotos, precios orientativos y alojamientos para comparar.',
+    f1t: '200+ destinos', f1d: 'Con fotos, precios orientativos y alojamientos para comparar.',
     f2t: 'Cuentas claras', f2d: 'Presupuesto por persona, editable cifra a cifra.',
     f3t: 'Planes por días', f3d: 'Ideas para cada ciudad, votos y reparto automático.',
     f4t: 'Vuestra casa 3D', f4d: 'Un cuarto que refleja el viaje y que decoráis a vuestro gusto.',
@@ -118,7 +118,7 @@ export const dict = {
     heroB: 'all at once.',
     heroText:
       'Destination, stay, day-by-day plans, budget and packing in one place. Share the link with the group and everyone sees every change instantly. Free, no sign-up.',
-    f1t: '160+ destinations', f1d: 'With photos, price guides and places to stay to compare.',
+    f1t: '200+ destinations', f1d: 'With photos, price guides and places to stay to compare.',
     f2t: 'Clear numbers', f2d: 'Budget per person, editable line by line.',
     f3t: 'Day-by-day plans', f3d: 'Ideas for every city, voting and auto-scheduling.',
     f4t: 'Your 3D home', f4d: 'A room that mirrors the trip and that you decorate your way.',

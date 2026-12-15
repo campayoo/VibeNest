@@ -18,6 +18,10 @@ export const COUNTRY_INFO: Record<string, readonly [currency: string, plugs: str
   LK: ['LKR', 'D/G'], MV: ['MVR', 'C/D/G/J/K/L'], PH: ['PHP', 'A/B/C'], SG: ['SGD', 'G'], HK: ['HKD', 'G'], CN: ['CNY', 'A/C/I'],
   TW: ['TWD', 'A/B'], MY: ['MYR', 'G'], KH: ['KHR', 'A/C/G'], NP: ['NPR', 'C/D/M'], OM: ['OMR', 'C/G'], UZ: ['UZS', 'C/F'],
   TZ: ['TZS', 'D/G'], KE: ['KES', 'G'], TN: ['TND', 'C/E'], CV: ['CVE', 'C/F'],
+  AM: ['AMD', 'C/F'], AZ: ['AZN', 'C/F'], MD: ['MDL', 'C/F'], FO: ['DKK', 'C/E/F/K'], GI: ['GBP', 'C/G'], XK: ['EUR', 'C/F'],
+  QA: ['QAR', 'D/G'], LA: ['LAK', 'A/B/C/E/F'], MU: ['MUR', 'C/G'], SC: ['SCR', 'G'], NA: ['NAD', 'D/M'], MG: ['MGA', 'C/D/E/J/K'],
+  SN: ['XOF', 'C/D/E/K'], PR: ['USD', 'A/B'], JM: ['JMD', 'A/B'], BS: ['BSD', 'A/B'], MN: ['MNT', 'C/E'], KG: ['KGS', 'C/F'],
+  KZ: ['KZT', 'C/F'], FJ: ['FJD', 'I'], PF: ['XPF', 'C/E'], HN: ['HNL', 'A/B'], BZ: ['BZD', 'A/B/G'], NI: ['NIO', 'A/B'],
 }
 
 /** España usa C/F: hace falta adaptador si el destino no admite ninguno de los dos. */

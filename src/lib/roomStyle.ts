@@ -97,15 +97,15 @@ export const STYLE_IDS = Object.keys(ROOM_STYLES) as RoomStyleId[]
 /** País (ISO) → estilo. Los que no aparecen usan el de su etiqueta o el clásico. */
 const BY_COUNTRY: Record<string, RoomStyleId> = Object.fromEntries(
   ([
-    ['nordic', 'SE NO DK FI IS EE LV LT'],
-    ['mediterranean', 'ES PT IT GR HR MT CY ME AL SI'],
+    ['nordic', 'SE NO DK FI IS EE LV LT FO'],
+    ['mediterranean', 'ES PT IT GR HR MT CY ME AL SI GI'],
     ['japanese', 'JP KR TW CN HK'],
-    ['moroccan', 'MA TN EG AE TR JO OM UZ GE'],
-    ['tropical', 'TH ID MX BR CU DO PH VN CR CO PA GT MV LK MY KH SG IN TZ KE CV EC ZA'],
-    ['alpine', 'AT CH AD NP'],
+    ['moroccan', 'MA TN EG AE TR JO OM UZ GE AM AZ QA SN'],
+    ['tropical', 'TH ID MX BR CU DO PH VN CR CO PA GT MV LK MY KH SG IN TZ KE CV EC ZA LA MU SC MG PR JM BS FJ PF HN BZ NI'],
+    ['alpine', 'AT CH AD NP KG KZ'],
     ['british', 'GB IE'],
-    ['parisian', 'FR BE NL LU DE CZ HU PL SK RO BG RS BA MK'],
-    ['loft', 'US CA AU NZ AR CL UY PE BO'],
+    ['parisian', 'FR BE NL LU DE CZ HU PL SK RO BG RS BA MK MD XK'],
+    ['loft', 'US CA AU NZ AR CL UY PE BO NA MN'],
   ] as const).flatMap(([style, isos]) => isos.split(' ').map((iso) => [iso, style])),
 )
 
