@@ -3,12 +3,13 @@
  * marcadores pulsantes en origen y destino y un avión que recorre el arco.
  */
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Line, OrbitControls } from '@react-three/drei'
 import { AdditiveBlending, BackSide, type Mesh, Quaternion, type Texture, Vector3 } from 'three'
 import type { LatLon } from '../../lib/geo'
 import { flightArc, toVec3 } from './geo3d'
 import { landTexture } from './landTexture'
+import ViewCanvas from '../ViewCanvas'
 
 export interface GlobeProps {
   /** Origen y paradas en orden (el primer punto es el aeropuerto de salida). */
@@ -117,7 +118,7 @@ function FrameRoute({ points }: GlobeProps) {
 export default function Globe({ points }: GlobeProps) {
   const [origin, ...stops] = points
   return (
-    <Canvas dpr={[1, 2]} camera={{ fov: 38, near: 0.1, far: 20, position: [0, 0, 3] }} gl={{ antialias: true }}>
+    <ViewCanvas dpr={[1, 2]} camera={{ fov: 38, near: 0.1, far: 20, position: [0, 0, 3] }} gl={{ antialias: true }}>
       <ambientLight intensity={1.1} />
       <directionalLight position={[3, 2, 4]} intensity={1.6} />
       <group>
@@ -128,6 +129,6 @@ export default function Globe({ points }: GlobeProps) {
       </group>
       <FrameRoute points={points} />
       <OrbitControls makeDefault enablePan={false} minDistance={1.6} maxDistance={4.5} rotateSpeed={0.5} zoomSpeed={0.6} />
-    </Canvas>
+    </ViewCanvas>
   )
 }

@@ -3,9 +3,10 @@
  * Todo lo que se pinte en VibeNest (vista previa, estudio, sala) se monta dentro.
  */
 import { useState, type ReactNode } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
 import { AdaptiveDpr, Environment, Lightformer, OrbitControls, OrthographicCamera, PerformanceMonitor, SoftShadows } from '@react-three/drei'
 import { ACESFilmicToneMapping } from 'three'
+import ViewCanvas from './ViewCanvas'
 
 interface StageProps {
   children: ReactNode
@@ -39,7 +40,7 @@ export default function Stage({ children, fit = 6, autoRotate = false }: StagePr
   // Si el dispositivo va justo de FPS, bajamos la resolución y las sombras suaves.
   const [degraded, setDegraded] = useState(false)
   return (
-    <Canvas
+    <ViewCanvas
       shadows="percentage"
       dpr={[1, degraded ? 1.25 : 2]}
       gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
@@ -83,6 +84,6 @@ export default function Stage({ children, fit = 6, autoRotate = false }: StagePr
         minAzimuthAngle={autoRotate ? -Infinity : -Math.PI / 16}
         maxAzimuthAngle={autoRotate ? Infinity : Math.PI / 2 + Math.PI / 16}
       />
-    </Canvas>
+    </ViewCanvas>
   )
 }
