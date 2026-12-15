@@ -1,7 +1,7 @@
 {
-  "name": "VibeNest · viajes en grupo",
+  "name": "VibeNest · El viaje con amigos, sin discutir",
   "short_name": "VibeNest",
-  "description": "Organizad el viaje en grupo: destino, alojamiento, planes, gastos y maleta, sincronizado al momento.",
+  "description": "Votad destino, fechas y planes, con presupuesto secreto, gastos claros y una casa 3D para cada país. Gratis y sin registrarse.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,8 +10,39 @@
   "theme_color": "#faf6f0",
   "lang": "es",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "travel",
+    "social"
+  ],
+  "shortcuts": [
+    {
+      "name": "Tus viajes",
+      "url": "./#/"
+    },
+    {
+      "name": "Guías",
+      "url": "./guias/"
+    },
+    {
+      "name": "Perfil",
+      "url": "./#/perfil"
+    }
   ]
 }

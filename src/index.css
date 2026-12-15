@@ -92,6 +92,12 @@ body,
   padding-bottom: var(--navh);
 }
 
+/* Foco visible al navegar con teclado (no al tocar): anillo del color del viaje. */
+:focus-visible {
+  outline: 2px solid var(--color-nest-500);
+  outline-offset: 2px;
+}
+
 body {
   margin: 0;
   background: var(--page);
