@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { Share2, X } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import { bySlot, tripCalendar, type Activity } from '../../lib/activities'
+import type { Expense } from '../../lib/expenses'
 import { euros, estimateTrip } from '../../lib/budget'
 import { cx } from '../../lib/cx'
 import { useI18n, type TKey } from '../../lib/i18n'
@@ -15,6 +16,7 @@ import { tripPhase } from '../../lib/tripInfo'
 import { useTripDates } from '../../lib/useTripDates'
 import { Avatar } from '../ui'
 import { useInvite } from '../trip/useInvite'
+import StorySheet from './StorySheet'
 
 /** A dónde lleva cada nota del tablero al tocarla. */
 export type BoardTarget = 'plan' | 'money' | 'pack' | 'dates' | 'stay' | 'route' | 'dest'
@@ -25,6 +27,7 @@ const WEEKDAY = { es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], en: [
 interface Props {
   room: Room
   activities: Activity[]
+  expenses: Expense[]
   pack: PackState
   /** Abre la parte del viaje de una nota (el equipo invita directamente). */
   onOpen: (t: BoardTarget) => void
@@ -40,7 +43,7 @@ interface Thread { id: string; d: string; delay: number }
  * Entra con una animación (acercamiento al corcho, notas que caen y se clavan, hilos que se tensan)
  * y cada nota abre su parte del viaje.
  */
-export default function TripBoard({ room, activities, pack, onOpen, onClose }: Props) {
+export default function TripBoard({ room, activities, expenses, pack, onOpen, onClose }: Props) {
   const { t, lang } = useI18n()
   const dates = useTripDates()
   const { invite } = useInvite(room)
@@ -51,6 +54,7 @@ export default function TripBoard({ room, activities, pack, onOpen, onClose }: P
   const phase = tripPhase(trip.start, trip.end)
   const packed = packProgress(trip, pack)
   const steps = nextSteps(room, activities, pack)
+  const [story, setStory] = useState(false)
   const days = tripCalendar(trip).slice(0, 4).map((day, i) => ({
     label: `${WEEKDAY[lang][day.date.getDay()]} ${day.date.getDate()}`,
     acts: activities.filter((a) => a.day === i).sort(bySlot).slice(0, 3),
@@ -113,9 +117,14 @@ export default function TripBoard({ room, activities, pack, onOpen, onClose }: P
       <div className="mx-auto max-w-5xl px-3 pt-3 pb-10 sm:px-6 sm:pt-6">
         <div className="mb-3 flex items-center justify-between text-white">
           <p className="font-mono text-xs tracking-[.25em] uppercase opacity-80">{t('tb_title')} · {tripPlace(trip) ?? room.name}</p>
-          <button type="button" onClick={onClose} className="grid h-11 w-11 place-items-center rounded-full bg-white/15 hover:bg-white/25" aria-label={t('done')}>
-            <X className="h-5 w-5" />
-          </button>
+          <span className="flex gap-2">
+            <button type="button" onClick={() => setStory(true)} className="flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-stone-900 hover:bg-white/90">
+              <Share2 className="h-4 w-4" /> {t('st_share')}
+            </button>
+            <button type="button" onClick={onClose} className="grid h-11 w-11 place-items-center rounded-full bg-white/15 hover:bg-white/25" aria-label={t('done')}>
+              <X className="h-5 w-5" />
+            </button>
+          </span>
         </div>
 
         <div ref={boardRef} className="board-cork relative rounded-[28px] p-4 pt-6 sm:p-8">
@@ -154,7 +163,7 @@ export default function TripBoard({ room, activities, pack, onOpen, onClose }: P
               phase.phase === 'before' ? `${phase.left} ${t(phase.left === 1 ? 'dayToGo' : 'daysToGo')}` : phase.phase === 'during' ? t('onTrip') : t('tripOver')))}
             {note(3, 'money', 2, 'board-index p-3 shadow-lg', card('tb_budget', cost ? `≈ ${euros(cost.perPerson, lang)}` : '—', t('perPerson')))}
             {note(4, 'stay', -1.5, 'board-index p-3 shadow-lg', card('tb_base', trip.stay ? stayTitle(trip.stay, trip.customStay, lang) : '?', trip.stay ? undefined : t('ns_stay')))}
-            {note(5, 'route', 2.5, 'board-index p-3 shadow-lg', card('tb_route', `${trip.airport} ✈ ${dest?.iata ?? dest?.city ?? '?'}`, `${trip.travelers} ${t('people')}`))}
+            {note(5, 'route', 2.5, 'board-index p-3 shadow-lg', card('tb_route', `${trip.airport} → ${dest?.iata ?? dest?.city ?? '?'}`, `${trip.travelers} ${t('people')}`))}
             {note(6, 'pack', -2.5, 'board-index p-3 shadow-lg', card('tb_pack', `${packed.done}/${packed.total}`, t('ns_pack')))}
 
             {days.map((day, i) => note(7 + i, 'plan', i % 2 ? 2 : -2, 'board-sticky min-h-32 p-3 shadow-lg', (
@@ -182,6 +191,7 @@ export default function TripBoard({ room, activities, pack, onOpen, onClose }: P
           </div>
         </div>
         <p className="mt-3 text-center text-sm text-white/70">{t('tb_hint')}</p>
+        {story && <StorySheet room={room} activities={activities} expenses={expenses} kind={phase.phase === 'after' ? 'wrapped' : 'plan'} onClose={() => setStory(false)} />}
       </div>
     </div>,
     document.body,

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BedDouble, CalendarHeart, Check, ChevronRight, Eye } from 'lucide-react'
+import { BedDouble, CalendarHeart, Check, ChevronRight, Eye, Sparkles } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import type { Activity } from '../../lib/activities'
 import { cx } from '../../lib/cx'
@@ -35,13 +35,15 @@ interface Props {
   onEdit: (s: Step) => void
   /** Cambia de sección del viaje. */
   go: (s: Section) => void
+  /** Abre el resumen para compartir (al terminar el viaje). */
+  onWrapped: () => void
 }
 
 /**
  * Resumen del viaje: cuánto falta, qué queda por hacer (cada paso lleva a su sitio)
  * y tarjetas con lo práctico, el alojamiento, la casa 3D y la ruta.
  */
-export default function Summary({ room, activities, pack, datesMarked, me, destVotes, onVoteDest, onTrip, onEdit, go }: Props) {
+export default function Summary({ room, activities, pack, datesMarked, me, destVotes, onVoteDest, onTrip, onEdit, go, onWrapped }: Props) {
   const { t, lang } = useI18n()
   const { invite } = useInvite(room)
   const { trip } = room
@@ -84,6 +86,16 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
             </div>
           </div>
 
+          {when.phase === 'after' && (
+            <button type="button" onClick={onWrapped} className="flex w-full items-center gap-3 rounded-3xl bg-[#b07d52] p-5 text-left text-white shadow-md transition hover:brightness-105">
+              <Sparkles className="h-7 w-7 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-xl font-semibold">{t('st_wrapped')}</span>
+                <span className="block text-sm text-white/85">{t('st_wrappedText')}</span>
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0" />
+            </button>
+          )}
           {!trip.destination && (trip.candidates?.length ?? 0) > 0 && (
             <DestinationVote room={room} me={me} votes={destVotes} onVote={onVoteDest}
               onDecide={(destination) => onTrip({ destination, candidates: undefined })} />
