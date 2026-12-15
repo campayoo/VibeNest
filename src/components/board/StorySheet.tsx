@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Download, Share2, X } from 'lucide-react'
 import { AIRPORTS } from '../../data/airports'
 import { bySlot, tripCalendar, type Activity } from '../../lib/activities'
@@ -103,7 +104,7 @@ export default function StorySheet({ room, activities, expenses, kind, onClose }
   }, [key])
 
   const name = `vibenest-${(dest?.city ?? 'viaje').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-black/85 p-4 backdrop-blur" role="dialog" aria-modal="true" aria-label={t(kind === 'plan' ? 'st_story' : 'st_wrapped')}>
       <button type="button" onClick={onClose} className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25" aria-label={t('done')}>
         <X className="h-5 w-5" />
@@ -122,6 +123,7 @@ export default function StorySheet({ room, activities, expenses, kind, onClose }
           <Download className="h-4 w-4" /> {t('st_download')}
         </a>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

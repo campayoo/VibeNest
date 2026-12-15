@@ -194,3 +194,7 @@ input::-webkit-date-and-time-value {
   inset: auto 2px 2px auto;
   transform: rotate(180deg);
 }
+
+/* ¡Match! al deslizar: aparece con un pequeño rebote. */
+.sw-match { animation: sw-match 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes sw-match { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }

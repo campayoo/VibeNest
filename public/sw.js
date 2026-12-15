@@ -5,7 +5,7 @@
  * - Resto del mismo origen: caché al momento y se actualiza por detrás.
  * Las peticiones a otros dominios (Supabase, fotos, tiempo…) no se tocan.
  */
-const CACHE = 'vibenest-v1'
+const CACHE = 'vibenest-v2' // subir al cambiar iconos o archivos sin hash
 
 self.addEventListener('install', () => self.skipWaiting())
 

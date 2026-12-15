@@ -130,7 +130,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter
 ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('')}
 </head>
 <body>
-<header class="top"><a class="logo" href="${base}guias/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f0603c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l7 2 2 7z"/><path d="M10 13l11-9"/></svg>VibeNest</a><a class="btn ghost" href="${base}">Mis viajes</a></header>
+<header class="top"><a class="logo" href="${base}guias/"><img src="${base}favicon.svg" width="28" height="28" alt="">VibeNest</a><a class="btn ghost" href="${base}">Mis viajes</a></header>
 <main>${body}</main>
 <footer><p>Precios orientativos para ${DAYS} días y ${PEOPLE} personas saliendo de Madrid (vuelo, alojamiento, comida y planes). Fotos: Wikimedia Commons. <a href="${base}guias/">Todas las guías</a></p></footer>
 <!--embed-->

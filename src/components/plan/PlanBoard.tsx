@@ -24,13 +24,15 @@ interface Props {
   onRemove: (id: string) => void
   onVote: (id: string) => void
   onTrip: (patch: Partial<Trip>) => void
+  /** Abre «Decidir deslizando». */
+  onSwipe: () => void
 }
 
 /**
  * La pizarra del viaje: ideas por añadir para cada ciudad, planes propios,
  * itinerario por días (mañana/tarde/noche) y votos del grupo. Se sincroniza en tiempo real.
  */
-export default function PlanBoard({ trip, me, members, activities, votes, onPut, onRemove, onVote, onTrip }: Props) {
+export default function PlanBoard({ trip, me, members, activities, votes, onPut, onRemove, onVote, onTrip, onSwipe }: Props) {
   const { t, lang } = useI18n()
   const [city, setCity] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
@@ -79,6 +81,14 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
 
   return (
     <div className="space-y-5">
+      <button type="button" onClick={onSwipe}
+        className="flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-rose-500 to-orange-400 p-5 text-left text-white shadow-lg transition hover:brightness-105 active:scale-[.99]">
+        <span className="text-4xl" aria-hidden="true">❤️</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-xl font-semibold">{t('sw_title')}</span>
+          <span className="block text-sm text-white/90">{t('sw_cta')}</span>
+        </span>
+      </button>
       {/* Resumen */}
       <GlassCard className="flex flex-wrap items-center gap-x-6 gap-y-2 p-5">
         <div className="mr-auto">

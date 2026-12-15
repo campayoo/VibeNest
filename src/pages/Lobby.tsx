@@ -12,6 +12,7 @@ import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
 import Summary from '../components/trip/Summary'
 import AlbumSection from '../components/album/AlbumSection'
+import SwipeDeck from '../components/plan/SwipeDeck'
 import StorySheet from '../components/board/StorySheet'
 import TripBoard, { type BoardTarget } from '../components/board/TripBoard'
 import HouseHero, { type HouseAction } from '../components/trip/HouseHero'
@@ -52,6 +53,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const [boardOpen, setBoardOpen] = useState(false)
   /** Resumen del viaje para compartir (al volver). */
   const [wrapped, setWrapped] = useState(false)
+  /** Decidir deslizando (planes con «match» del grupo). */
+  const [swiping, setSwiping] = useState(false)
 
   // Al abrir el viaje: entrar al grupo si aún no estamos y recordarlo en este dispositivo.
   useEffect(() => {
@@ -118,6 +121,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const onHouse = (a: Exclude<HouseAction, 'invite'>) => {
     if (a === 'board') return setBoardOpen(true)
     if (a === 'album') return go('album')
+    if (a === 'swipe') return setSwiping(true)
     if (a === 'route') return showRoute()
     if (a === 'sleep' || a === 'decorate') {
       setHomeFocus(a === 'sleep' ? 'beds' : 'decorate')
@@ -140,6 +144,10 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
             onSave={(p) => { setMe(updateProfile(p)); void pushProfile(p); setEditingProfile(false) }} />
         )}
 
+        {swiping && (
+          <SwipeDeck code={code} trip={trip} me={me} members={room.members} activities={activities} votes={votes}
+            onPut={putActivity} onVote={toggleVote} onClose={() => { setSwiping(false); go('plan') }} />
+        )}
         {wrapped && <StorySheet room={room} activities={activities} expenses={expenses} kind="wrapped" onClose={() => setWrapped(false)} />}
         {boardOpen && (
           <TripBoard room={room} activities={activities} expenses={expenses} photos={photos} pack={packs.get(me.id) ?? EMPTY_PACK} onClose={() => setBoardOpen(false)}
@@ -179,7 +187,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                 )}
                 {section === 'plan' && (
                   <PlanBoard trip={trip} me={me} members={room.members} activities={activities} votes={votes}
-                    onPut={putActivity} onRemove={removeActivity} onVote={toggleVote} onTrip={updateTrip} />
+                    onPut={putActivity} onRemove={removeActivity} onVote={toggleVote} onTrip={updateTrip} onSwipe={() => setSwiping(true)} />
                 )}
                 {section === 'money' && (
                   <>

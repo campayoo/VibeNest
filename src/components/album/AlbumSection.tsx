@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { Camera, Download, Pin, PinOff, Play, Trash2, X } from 'lucide-react'
 import { mediaUrl, uploadMedia, type Photo, type UploadError } from '../../lib/album'
 import { cx } from '../../lib/cx'
@@ -119,7 +120,7 @@ export default function AlbumSection({ code, me, members, photos, onPut, onRemov
         </div>
       )}
 
-      {current && (
+      {current && createPortal(
         <div className="fixed inset-0 z-[60] flex flex-col bg-black/90" role="dialog" aria-modal="true">
           <div className="flex items-center gap-3 p-3 text-white">
             {member(current.by) && <Avatar {...member(current.by)!} size={30} />}
@@ -151,7 +152,8 @@ export default function AlbumSection({ code, me, members, photos, onPut, onRemov
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )
