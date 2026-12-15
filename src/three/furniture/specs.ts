@@ -3,7 +3,7 @@
  * Los usa la lógica de colocación sin tener que cargar three.js.
  */
 export type FurnitureType =
-  | 'bed' | 'bunk' | 'desk' | 'chair' | 'sofa' | 'plant' | 'lamp' | 'rug' | 'suitcase' | 'whiteboard' | 'piggy' | 'wallmap'
+  | 'bed' | 'single' | 'bunk' | 'desk' | 'chair' | 'sofa' | 'plant' | 'lamp' | 'rug' | 'suitcase' | 'whiteboard' | 'piggy' | 'wallmap'
 
 export interface FurnitureSpec {
   /** Huella en planta [ancho x, fondo z] en metros. */
@@ -15,6 +15,7 @@ export interface FurnitureSpec {
 
 export const SPECS: Record<FurnitureType, FurnitureSpec> = {
   bed: { size: [1.5, 2.1], color: '#8aa1b8' },
+  single: { size: [1, 2.1], color: '#9bb0a0' },
   bunk: { size: [1, 2], color: '#7c9bb5' },
   desk: { size: [1.4, 0.7], color: '#c49a6c' },
   chair: { size: [0.5, 0.5], color: '#334155' },
@@ -35,5 +36,5 @@ export const FURNITURE_TYPES = Object.keys(SPECS) as FurnitureType[]
 export type RoomAction = 'pack' | 'money' | 'plan' | 'route' | 'sleep'
 
 export const ACTION_OF: Partial<Record<FurnitureType, RoomAction>> = {
-  suitcase: 'pack', piggy: 'money', whiteboard: 'plan', wallmap: 'route', bed: 'sleep', bunk: 'sleep',
+  suitcase: 'pack', piggy: 'money', whiteboard: 'plan', wallmap: 'route', bed: 'sleep', single: 'sleep', bunk: 'sleep',
 }

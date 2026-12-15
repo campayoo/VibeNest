@@ -8,6 +8,7 @@ import RouteCard from '../components/trip/RouteCard'
 import TripWizard, { type Step } from '../components/wizard/TripWizard'
 import BedsPanel from '../components/trip/BedsPanel'
 import LookPanel from '../components/trip/LookPanel'
+import PlanBoard from '../components/plan/PlanBoard'
 import PackingPanel from '../components/trip/PackingPanel'
 import ProfileEditor from '../components/trip/ProfileEditor'
 import StopsPanel from '../components/trip/StopsPanel'
@@ -35,7 +36,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const { t, lang } = useI18n()
   const [me, setMe] = useState(initialMe)
   const [editingProfile, setEditingProfile] = useState(false)
-  const { room, packs, ready, status, isMember, setMeta, setTrip, setPack, join } = useTripDoc(code, me)
+  const { room, packs, activities, votes, ready, status, isMember, setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, join } = useTripDoc(code, me)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('trip')
   const bedsRef = useRef<HTMLDivElement>(null)
@@ -105,6 +106,11 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     if (action === 'sleep') return bedsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     go(ROOM_TARGET[action])
   }
+
+  // Lo que se escribe en la pizarra 3D: primero lo que tiene día, luego lo más votado.
+  const board = [...activities]
+    .sort((a, b) => (a.day ?? 999) - (b.day ?? 999) || (votes.get(b.id)?.length ?? 0) - (votes.get(a.id)?.length ?? 0))
+    .map((a) => a.title)
 
   const invite = async () => {
     await navigator.clipboard.writeText(shareLink(code))
@@ -181,18 +187,21 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                         )}
                       </p>
                       {trip.kind !== 'stay' && <StopsPanel trip={trip} onTrip={updateTrip} />}
-                      <DestinationPanel trip={trip} onTrip={updateTrip} show="details" />
+                      <DestinationPanel trip={trip} onTrip={updateTrip} />
                       <LookPanel trip={trip} onTrip={updateTrip} />
                     </div>
                   </div>
                 </>
               )}
-              {section === 'plan' && <DestinationPanel trip={trip} onTrip={updateTrip} show="plans" />}
+              {section === 'plan' && (
+                <PlanBoard trip={trip} me={me} members={room.members} activities={activities} votes={votes}
+                  onPut={putActivity} onRemove={removeActivity} onVote={toggleVote} />
+              )}
               {section === 'money' && <BudgetPanel trip={trip} mode={room.mode} onTrip={updateTrip} />}
               {section === 'pack' && <PackingPanel trip={trip} me={me} members={room.members} packs={packs} onPack={setPack} />}
               {section === 'home' && (
                 <>
-                  <ScenePanel interactive mode={room.mode} travelers={trip.travelers} onAction={onRoomAction}
+                  <ScenePanel interactive mode={room.mode} travelers={trip.travelers} onAction={onRoomAction} board={board}
                     className="aspect-square w-full sm:aspect-[16/9]" />
                   <p className="text-center text-xs text-slate-400">{t('roomNote')}</p>
                   <div ref={bedsRef}><BedsPanel members={room.members} travelers={trip.travelers} mode={room.mode} /></div>

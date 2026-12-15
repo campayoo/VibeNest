@@ -2,27 +2,40 @@
  * Muebles procedurales (medidas en metros, origen en el suelo y centrados).
  * Cada pieza acepta un `color` principal para personalizarla desde el estudio.
  */
-import { useMemo } from 'react'
-import { landTexture } from '../globe/landTexture'
+import { useEffect, useMemo } from 'react'
+import type { CanvasTexture } from 'three'
+import { landTexture, toTexture } from '../globe/landTexture'
+import { useRoomData, type RoomData } from '../RoomData'
 import { Block, Cyl, Legs, Soft } from './parts'
 
 export interface PieceProps {
   color?: string
 }
 
-/** Cama de matrimonio con estructura de madera, colchón, edredón y almohadas. */
-export function Bed({ color = '#8aa1b8' }: PieceProps) {
+/** Cama de madera con cabecero, colchón, edredón y una almohada por plaza (doble o individual según el ancho). */
+function BedFrame({ color, w }: { color: string; w: number }) {
+  const pillows = w > 1.2 ? [-w * 0.23, w * 0.23] : [0]
   return (
     <group>
-      <Block size={[1.5, 0.28, 2.05]} position={[0, 0.2, 0]} kind="wood" color="#a47551" />
-      <Block size={[1.5, 0.9, 0.07]} position={[0, 0.45, -1.02]} kind="wood" color="#8b5e3c" />
-      <Soft size={[1.42, 0.22, 1.95]} position={[0, 0.44, 0.02]} kind="fabric" color="#f5f2ec" radius={0.08} />
-      <Soft size={[1.46, 0.08, 1.35]} position={[0, 0.58, 0.32]} kind="fabric" color={color} radius={0.04} />
-      {[-0.35, 0.35].map((x) => (
-        <Soft key={x} size={[0.58, 0.14, 0.36]} position={[x, 0.62, -0.72]} rotation={[-0.25, 0, 0]} kind="fabric" color="#ffffff" radius={0.07} />
+      <Block size={[w, 0.28, 2.05]} position={[0, 0.2, 0]} kind="wood" color="#a47551" />
+      <Block size={[w, 0.9, 0.07]} position={[0, 0.45, -1.02]} kind="wood" color="#8b5e3c" />
+      <Soft size={[w - 0.08, 0.22, 1.95]} position={[0, 0.44, 0.02]} kind="fabric" color="#f5f2ec" radius={0.08} />
+      <Soft size={[w - 0.04, 0.08, 1.35]} position={[0, 0.58, 0.32]} kind="fabric" color={color} radius={0.04} />
+      {pillows.map((x) => (
+        <Soft key={x} size={[Math.min(0.58, w - 0.3), 0.14, 0.36]} position={[x, 0.62, -0.72]} rotation={[-0.25, 0, 0]} kind="fabric" color="#ffffff" radius={0.07} />
       ))}
     </group>
   )
+}
+
+/** Cama doble (dos plazas). */
+export function Bed({ color = '#8aa1b8' }: PieceProps) {
+  return <BedFrame color={color} w={1.5} />
+}
+
+/** Cama individual: para quien viaja solo o la plaza impar del grupo. */
+export function SingleBed({ color = '#9bb0a0' }: PieceProps) {
+  return <BedFrame color={color} w={0.95} />
 }
 
 /** Escritorio de madera con patas metálicas, monitor y taza. */
@@ -136,19 +149,64 @@ export function Sofa({ color = '#6b7c93' }: PieceProps) {
 
 /** Pizarra blanca con caballete: abrirá el itinerario del viaje. */
 export function Whiteboard({ color = '#f8fafc' }: PieceProps) {
+  const data = useRoomData()
+  const key = data ? [data.boardTitle, data.boardEmpty, ...data.board].join('\n') : ''
+  // La textura solo se rehace cuando cambia el texto de la pizarra.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const writing = useMemo(() => (data ? boardTexture(data) : null), [key])
+  useEffect(() => () => writing?.dispose(), [writing])
   return (
     <group>
       <Block size={[1.2, 0.8, 0.04]} position={[0, 1.25, 0]} kind="ceramic" color={color} />
       <Block size={[1.26, 0.86, 0.03]} position={[0, 1.25, -0.02]} kind="metal" color="#9aa0a6" />
-      {[[-0.25, 1.38, '#f97316'], [0.2, 1.15, '#8b5cf6'], [-0.1, 1.05, '#10b981']].map(([x, y, c]) => (
-        <Block key={c as string} size={[0.3, 0.03, 0.005]} position={[x as number, y as number, 0.025]} kind="plastic" color={c as string} />
-      ))}
+      {writing ? (
+        <mesh position={[0, 1.25, 0.021]}>
+          <planeGeometry args={[1.16, 0.76]} />
+          <meshStandardMaterial map={writing} roughness={0.35} />
+        </mesh>
+      ) : (
+        [[-0.25, 1.38, '#f97316'], [0.2, 1.15, '#8b5cf6'], [-0.1, 1.05, '#10b981']].map(([x, y, c]) => (
+          <Block key={c as string} size={[0.3, 0.03, 0.005]} position={[x as number, y as number, 0.025]} kind="plastic" color={c as string} />
+        ))
+      )}
       <Block size={[1.1, 0.03, 0.08]} position={[0, 0.83, 0.04]} kind="metal" color="#9aa0a6" />
       {[-0.5, 0.5].map((x) => (
         <Block key={x} size={[0.04, 1.65, 0.04]} position={[x, 0.82, -0.05]} rotation={[0.08, 0, 0]} kind="metal" color="#2b2b30" />
       ))}
     </group>
   )
+}
+
+/** Escribe los planes en la pizarra como si fuera a rotulador (colores alternos, máx. 6 líneas). */
+function boardTexture({ boardTitle, board, boardEmpty }: RoomData): CanvasTexture {
+  const W = 580
+  const H = 380
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#fbfbf8'
+  ctx.fillRect(0, 0, W, H)
+  const hand = '"Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive'
+  ctx.fillStyle = '#7c3aed'
+  ctx.font = `bold 40px ${hand}`
+  ctx.fillText(boardTitle, 28, 56)
+  ctx.fillRect(28, 66, Math.min(ctx.measureText(boardTitle).width, W - 56), 4)
+  const inks = ['#1d4ed8', '#0f766e', '#c2410c', '#be123c']
+  ctx.font = `28px ${hand}`
+  const lines = board.length ? board.slice(0, 6) : [boardEmpty]
+  lines.forEach((text, i) => {
+    ctx.fillStyle = board.length ? inks[i % inks.length] : '#64748b'
+    let s = (board.length ? '• ' : '') + text
+    while (ctx.measureText(s).width > W - 56 && s.length > 4) s = s.slice(0, -2)
+    if (s !== (board.length ? '• ' : '') + text) s = s.trimEnd() + '…'
+    ctx.fillText(s, 28, 116 + i * 44)
+  })
+  if (board.length > 6) {
+    ctx.fillStyle = '#64748b'
+    ctx.fillText(`+${board.length - 6}`, W - 80, H - 18)
+  }
+  return toTexture(canvas)
 }
 
 /** Hucha cerdito sobre un taburete: abrirá el presupuesto del grupo. */

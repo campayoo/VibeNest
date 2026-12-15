@@ -4,6 +4,7 @@
  */
 import { useMemo } from 'react'
 import { getSync, useTripSync } from '../sync/useTrip'
+import type { Activity } from './activities'
 import { defaultTrip, rememberTrip, type Profile, type Room, type Trip, type TripMode } from './rooms'
 
 const META = 'meta'
@@ -24,6 +25,10 @@ export interface PackState {
 }
 export const EMPTY_PACK: PackState = { checked: [], custom: [], removed: [], claims: [] }
 const packId = (memberId: string) => `pack:${memberId}`
+/** Cada actividad es un elemento propio (dos personas pueden editar actividades distintas a la vez sin pisarse). */
+const actId = (id: string) => `act:${id}`
+/** Votos de cada miembro en su propio elemento, para que dos votos simultáneos no se pierdan. */
+const voteId = (memberId: string) => `vote:${memberId}`
 
 /** Crea un viaje nuevo (se ve al instante y se sube por detrás). */
 export function createTrip(code: string, name: string, mode: TripMode, me: Profile) {
@@ -56,6 +61,18 @@ export function useTripDoc(code: string, me: Profile) {
     return map
   }, [snap])
 
+  // Pizarra: actividades y votos (actividad → quién la ha votado).
+  const { activities, votes } = useMemo(() => {
+    const acts: Activity[] = []
+    const v = new Map<string, string[]>()
+    for (const i of snap.items.values()) {
+      if (i.deleted) continue
+      if (i.kind === 'act') acts.push(i.data as Activity)
+      else if (i.kind === 'vote') for (const a of i.data as string[]) v.set(a, [...(v.get(a) ?? []), i.id.slice(5)])
+    }
+    return { activities: acts.sort((a, b) => a.created - b.created), votes: v }
+  }, [snap])
+
   const isMember = !!room?.members.some((m) => m.id === me.id && m.name === me.name && m.color === me.color && m.emoji === me.emoji)
 
   const actions = useMemo(() => {
@@ -70,10 +87,18 @@ export function useTripDoc(code: string, me: Profile) {
       },
       /** Guarda mi maleta. */
       setPack: (pack: PackState) => sync.put('pack', packId(me.id), pack),
+      /** Crea o actualiza una actividad de la pizarra. */
+      putActivity: (a: Activity) => sync.put('act', actId(a.id), a),
+      removeActivity: (id: string) => sync.remove('act', actId(id)),
+      /** Vota (o quita el voto) a una actividad. */
+      toggleVote: (activity: string) => {
+        const mine = (sync.getSnapshot().items.get(voteId(me.id))?.data as string[] | undefined) ?? []
+        sync.put('vote', voteId(me.id), mine.includes(activity) ? mine.filter((x) => x !== activity) : [...mine, activity])
+      },
       /** Se añade (o actualiza) como miembro del grupo. */
       join: () => sync.put('member', me.id, me),
     }
   }, [sync, me])
 
-  return { room, packs, ready: snap.ready, status: snap.status, isMember, ...actions }
+  return { room, packs, activities, votes, ready: snap.ready, status: snap.status, isMember, ...actions }
 }

@@ -1,6 +1,6 @@
 /**
  * La habitación como reflejo del viaje: genera los muebles a partir de los datos
- * (una cama por viajero, estilo según el modo, hucha, pizarra y maletas).
+ * (camas según el grupo, estilo según el modo, hucha, pizarra y maletas).
  */
 import type { FurnitureType } from '../three/furniture/specs'
 import { addItem, fromSpec, type Item } from './layout'
@@ -16,12 +16,23 @@ const BASE: Record<TripMode, Array<[FurnitureType, number, number, number?]>> = 
 /** Máximo de camas/maletas que caben con holgura en la sala de 6×6 m. */
 const MAX_PEOPLE = 8
 
+export type BedType = Extract<FurnitureType, 'bed' | 'single' | 'bunk'>
+export const BED_PLACES: Record<BedType, number> = { bed: 2, single: 1, bunk: 2 }
+
+/**
+ * Camas que necesita el grupo: parejas de plazas en literas (Low-Cost) o camas dobles (resto)
+ * y, si sobra una persona (o se viaja solo), una cama individual. Nunca una litera para uno.
+ */
+export function bedPlan(people: number, mode: TripMode): BedType[] {
+  const n = Math.max(people, 1)
+  const pair: BedType = mode === 'low' ? 'bunk' : 'bed'
+  return [...Array<BedType>(Math.floor(n / 2)).fill(pair), ...(n % 2 ? ['single' as const] : [])]
+}
+
 export function reflectTrip(trip: Pick<Trip, 'travelers'>, mode: TripMode): Item[] {
   const people = Math.min(Math.max(trip.travelers, 1), MAX_PEOPLE)
   let layout = fromSpec(BASE[mode])
-  // Low-Cost: literas (2 por litera) · Equilibrado y High-Cost: camas dobles (2 por cama).
-  const bed: FurnitureType = mode === 'low' ? 'bunk' : 'bed'
-  for (let i = 0; i < Math.ceil(people / 2); i++) layout = addItem(layout, bed)
+  for (const bed of bedPlan(people, mode)) layout = addItem(layout, bed)
   for (let i = 0; i < people; i++) layout = addItem(layout, 'suitcase')
   return layout
 }

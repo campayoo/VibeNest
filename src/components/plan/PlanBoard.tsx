@@ -1,0 +1,184 @@
+import { useMemo, useState } from 'react'
+import { CalendarDays, Lightbulb, Plus, Sparkles, Wand2 } from 'lucide-react'
+import {
+  ACT_CATS, autoSchedule, bySlot, CAT_EMOJI, plannedSpend, tripCalendar, tripSuggestions, type ActCat, type ActDraft, type Activity,
+} from '../../lib/activities'
+import { euros, parseEuros } from '../../lib/budget'
+import { cx } from '../../lib/cx'
+import { useI18n } from '../../lib/i18n'
+import type { Profile, Trip } from '../../lib/rooms'
+import { Button, Chip, GlassCard } from '../ui'
+import ActivityRow from './ActivityRow'
+
+/** En estancias largas no se listan todos los días vacíos (serían meses): solo los que tienen planes. */
+const MAX_LISTED_DAYS = 21
+
+interface Props {
+  trip: Trip
+  me: Profile
+  members: Profile[]
+  activities: Activity[]
+  votes: Map<string, string[]>
+  onPut: (a: Activity) => void
+  onRemove: (id: string) => void
+  onVote: (id: string) => void
+}
+
+/**
+ * La pizarra del viaje: ideas por añadir para cada ciudad, planes propios,
+ * itinerario por días (mañana/tarde/noche) y votos del grupo. Se sincroniza en tiempo real.
+ */
+export default function PlanBoard({ trip, me, members, activities, votes, onPut, onRemove, onVote }: Props) {
+  const { t, lang } = useI18n()
+  const [city, setCity] = useState<string | null>(null)
+  const [showAll, setShowAll] = useState(false)
+
+  const calendar = useMemo(() => tripCalendar(trip), [trip])
+  const fmt = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short' })
+  const dayLabels = calendar.map((d, i) => `${t('dayN')} ${i + 1} · ${fmt.format(d.date)}`)
+  const cities = [...new Set(calendar.map((d) => d.city).filter(Boolean))] as string[]
+
+  const ideas = tripSuggestions(trip, activities, lang).filter((d) => !city || d.city === city)
+  const shownIdeas = showAll ? ideas : ideas.slice(0, 8)
+
+  const voteCount = (id: string) => votes.get(id)?.length ?? 0
+  const voters = (id: string) => (votes.get(id) ?? []).map((m) => members.find((x) => x.id === m)).filter((x): x is Profile => !!x)
+  const unscheduled = activities.filter((a) => a.day === undefined || a.day >= calendar.length)
+    .sort((a, b) => voteCount(b.id) - voteCount(a.id) || a.created - b.created)
+  const byDay = calendar.map((_, i) => activities.filter((a) => a.day === i).sort(bySlot))
+  const listed = calendar.length <= MAX_LISTED_DAYS ? calendar.map((_, i) => i) : calendar.map((_, i) => i).filter((i) => byDay[i].length)
+
+  /** Las ideas entran sin día (para votarlas); con día si se elige al añadir un plan propio. */
+  const add = (d: ActDraft, day?: number) =>
+    onPut({ ...d, id: crypto.randomUUID(), by: me.id, created: Date.now(), day, slot: d.cat === 'night' ? 'night' : day === undefined ? undefined : 'pm' })
+
+  /** Reparte lo que no tiene día, de más a menos votado, en los días con hueco (y en su ciudad, en las rutas). */
+  const autoPlan = () => {
+    for (const a of autoSchedule(unscheduled, byDay, calendar)) onPut(a)
+  }
+
+  const row = (a: Activity) => (
+    <ActivityRow key={a.id} a={a} days={dayLabels} voters={voters(a.id)} me={me.id}
+      onChange={onPut} onRemove={() => onRemove(a.id)} onVote={() => onVote(a.id)} />
+  )
+
+  const spend = plannedSpend(activities)
+  const planned = byDay.filter((d) => d.length).length
+
+  return (
+    <div className="space-y-5">
+      {/* Resumen */}
+      <GlassCard className="flex flex-wrap items-center gap-x-6 gap-y-2 p-5">
+        <div className="mr-auto">
+          <h2 className="text-xl font-bold text-white">{t('board')}</h2>
+          <p className="text-sm text-slate-400">{t('boardText')}</p>
+        </div>
+        {[[activities.length, t('plansCount')], [`${planned}/${calendar.length}`, t('daysPlanned')], [euros(spend, lang), t('perPersonShort')]].map(([v, l]) => (
+          <div key={String(l)} className="text-center">
+            <p className="text-2xl font-bold text-white">{v}</p>
+            <p className="text-xs text-slate-400">{l}</p>
+          </div>
+        ))}
+      </GlassCard>
+
+      {/* Ideas por añadir */}
+      <GlassCard className="p-5">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <p className="mr-auto flex items-center gap-2 font-semibold text-white"><Lightbulb className="h-4 w-4 text-amber-300" /> {t('ideasToAdd')}</p>
+          {cities.length > 1 && (
+            <>
+              <Chip active={!city} onClick={() => setCity(null)}>{t('all')}</Chip>
+              {cities.map((c) => <Chip key={c} active={city === c} onClick={() => setCity(c)}>{c}</Chip>)}
+            </>
+          )}
+        </div>
+        {ideas.length ? (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {shownIdeas.map((d) => (
+              <li key={`${d.city}-${d.title}`}>
+                <button type="button" onClick={() => add(d)}
+                  className="group flex w-full items-center gap-3 rounded-xl border border-dashed border-white/15 p-3 text-left transition hover:border-nest-400 hover:bg-white/5">
+                  <span className="text-xl">{CAT_EMOJI[d.cat]}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-white">{d.title}</span>
+                    <span className="text-xs text-slate-400">
+                      {[d.price ? `${euros(d.price, lang)} ${t('pp')}` : d.price === 0 ? t('freeEntry') : '', d.hours ? `~${d.hours} h` : '', cities.length > 1 ? d.city : ''].filter(Boolean).join(' · ') || t('mustSee')}
+                    </span>
+                  </span>
+                  <Plus className="h-5 w-5 shrink-0 text-nest-300 transition group-hover:scale-125" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-400">{t('allIdeasAdded')}</p>
+        )}
+        {ideas.length > 8 && (
+          <button type="button" onClick={() => setShowAll(!showAll)} className="mt-3 text-sm text-nest-300 hover:underline">
+            {showAll ? t('showLess') : `${t('showMore')} (${ideas.length - 8})`}
+          </button>
+        )}
+        <OwnPlanForm cities={cities} days={dayLabels} onAdd={add} />
+      </GlassCard>
+
+      {/* Sin día asignado */}
+      {unscheduled.length > 0 && (
+        <GlassCard className="p-5">
+          <p className="mb-1 flex items-center gap-2 font-semibold text-white"><Sparkles className="h-4 w-4 text-nest-300" /> {t('unscheduled')}</p>
+          <p className="mb-3 text-xs text-slate-400">{t('unscheduledHint')}</p>
+          <ul className="space-y-2">{unscheduled.map(row)}</ul>
+          <Button variant="ghost" className="mt-3 w-full" onClick={autoPlan}><Wand2 className="h-4 w-4" /> {t('autoPlan')}</Button>
+        </GlassCard>
+      )}
+
+      {/* Itinerario */}
+      <div className="space-y-3">
+        <p className="flex items-center gap-2 font-semibold text-white"><CalendarDays className="h-4 w-4 text-nest-300" /> {t('itinerary')}</p>
+        {listed.map((i) => (
+          <GlassCard key={i} className="p-4">
+            <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
+              <span className="font-semibold text-white">{t('dayN')} {i + 1}</span>
+              <span className="text-sm text-slate-400 first-letter:uppercase">{fmt.format(calendar[i].date)}</span>
+              {cities.length > 1 && calendar[i].city && <span className="text-xs text-nest-300">· {calendar[i].city}</span>}
+            </p>
+            {byDay[i].length ? <ul className="space-y-2">{byDay[i].map(row)}</ul> : <p className="text-sm text-slate-500 italic">{t('freeDay')}</p>}
+          </GlassCard>
+        ))}
+        {!listed.length && <p className="text-sm text-slate-400">{t('longStayHint')}</p>}
+      </div>
+    </div>
+  )
+}
+
+/** Añadir un plan propio: título, tipo, precio y día (todo opcional salvo el título). */
+function OwnPlanForm({ cities, days, onAdd }: { cities: string[]; days: string[]; onAdd: (d: ActDraft, day?: number) => void }) {
+  const { t } = useI18n()
+  const [title, setTitle] = useState('')
+  const [cat, setCat] = useState<ActCat>('other')
+  const [price, setPrice] = useState('')
+  const [day, setDay] = useState('')
+  const field = 'rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-nest-400 focus:outline-none'
+  const submit = () => {
+    if (!title.trim()) return
+    onAdd({ title: title.trim().slice(0, 80), cat, price: parseEuros(price) ?? undefined, city: cities.length === 1 ? cities[0] : undefined },
+      day === '' ? undefined : Number(day))
+    setTitle('')
+    setPrice('')
+  }
+  return (
+    <form className="mt-4 grid grid-cols-[7.5rem_4.5rem_minmax(0,1fr)] gap-2 border-t border-white/10 pt-4 lg:grid-cols-[minmax(0,1fr)_8rem_5rem_10rem_auto]"
+      onSubmit={(e) => { e.preventDefault(); submit() }}>
+      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('ownPlanPh')} aria-label={t('addPlan')} maxLength={80}
+        className={cx(field, 'col-span-3 min-w-0 lg:col-span-1')} />
+      <select aria-label={t('category')} value={cat} onChange={(e) => setCat(e.target.value as ActCat)} className={cx(field, 'min-w-0 px-2')}>
+        {ACT_CATS.map((c) => <option key={c} value={c}>{CAT_EMOJI[c]} {t(`cat_${c}`)}</option>)}
+      </select>
+      <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="€" inputMode="decimal" aria-label={t('pricePP')} className={cx(field, 'min-w-0')} />
+      <select aria-label={t('day')} value={day} onChange={(e) => setDay(e.target.value)} className={cx(field, 'min-w-0 px-2')}>
+        <option value="">{t('noDay')}</option>
+        {days.map((d, i) => <option key={i} value={i}>{d}</option>)}
+      </select>
+      <Button type="submit" className="col-span-3 py-2 lg:col-span-1" disabled={!title.trim()}><Plus className="h-4 w-4" /> {t('addPlan')}</Button>
+    </form>
+  )
+}
