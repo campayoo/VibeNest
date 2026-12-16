@@ -6,7 +6,7 @@
  * - Resto del mismo origen: caché al momento y se actualiza por detrás.
  * Las peticiones a otros dominios (Supabase, fotos, tiempo…) no se tocan.
  */
-const CACHE = 'vibenest-v3' // subir al cambiar iconos o archivos sin hash
+const CACHE = 'vibenest-v4' // subir al cambiar iconos o archivos sin hash
 
 self.addEventListener('install', () => self.skipWaiting())
 
@@ -32,7 +32,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).then(put).catch(async () => (await caches.match(req)) || caches.match(self.registration.scope)))
+    // no-cache: siempre pregunta al servidor (GitHub Pages deja el HTML 10 min en caché y se verían versiones viejas).
+    event.respondWith(fetch(new Request(req, { cache: 'no-cache' })).then(put).catch(async () => (await caches.match(req)) || caches.match(self.registration.scope)))
   } else if (url.pathname.includes('/assets/')) {
     event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then(put)))
   } else {
