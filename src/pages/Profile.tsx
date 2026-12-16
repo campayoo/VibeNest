@@ -50,7 +50,7 @@ export default function Profile() {
     { icon: Plane, value: String(Math.max(stats.trips, loadRecent().length)), label: 'tripsWord' },
     { icon: Flag, value: String(stats.countries), label: 'countries' },
     { icon: Globe2, value: `${stats.percent.toLocaleString(lang)} %`, label: 'ofWorld' },
-    { icon: CalendarDays, value: String(stats.days), label: 'daysAway' },
+    { icon: CalendarDays, value: stats.days ? String(stats.days) : '—', label: 'daysAway' },
   ]
 
   return (
@@ -102,7 +102,7 @@ export default function Profile() {
               <p className="mt-1 text-ink-3">{t('myWorldText')}</p>
             </div>
             <Panel3D className="dark aspect-square w-full bg-[#0d1024]!">
-              <WorldGlobe ids={ids} color={VISITED} />
+              <WorldGlobe ids={ids} color={VISITED} focus={countryRow(visits[visits.length - 1]?.country ?? '')?.[1]} />
             </Panel3D>
           </section>
 

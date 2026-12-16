@@ -26,8 +26,19 @@ export function tracePolygons(ctx: CanvasRenderingContext2D, geometries: Iterabl
     const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []
     for (const rings of polys) {
       for (const ring of rings) {
-        ring.forEach(([lon, lat], i) => (i ? ctx.lineTo(x(lon), y(lat)) : ctx.moveTo(x(lon), y(lat))))
-        ctx.closePath()
+        // Países que cruzan el antimeridiano (Rusia, Fiyi…): se «desenrollan» las longitudes para que el borde
+        // no salte de +180 a -180 (eso pintaba una franja de lado a lado) y se dibujan otra vez desplazados 360°.
+        const lons: number[] = []
+        for (const [lon] of ring) {
+          const prev = lons[lons.length - 1]
+          lons.push(prev === undefined ? lon : lon + Math.round((prev - lon) / 360) * 360)
+        }
+        const min = Math.min(...lons), max = Math.max(...lons)
+        const shifts = [0, ...(max > 180 ? [-360] : []), ...(min < -180 ? [360] : [])]
+        for (const shift of shifts) {
+          ring.forEach(([, lat], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, x(lons[i] + shift), y(lat)))
+          ctx.closePath()
+        }
       }
     }
   }

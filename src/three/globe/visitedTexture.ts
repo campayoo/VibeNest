@@ -25,6 +25,27 @@ for (const d of DESTINATIONS) {
   if (num && !shapes.has(num) && !dots.has(num)) dots.set(num, [d.lon, d.lat])
 }
 
+/**
+ * Centro aproximado de un país (id numérico ISO) para poner su pin y girar el globo hacia él:
+ * la media del contorno de su polígono más grande (así Francia apunta a Francia y no a la Guayana).
+ */
+export function countryCenter(id: string): { lat: number; lon: number } | undefined {
+  const dot = dots.get(id)
+  if (dot) return { lon: dot[0], lat: dot[1] }
+  const g = shapes.get(id)
+  if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) return undefined
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates
+  const ring = polys.map((p) => p[0]).reduce((a, b) => (b.length > a.length ? b : a))
+  let lon = 0, lat = 0, prev = ring[0][0]
+  for (const [x, y] of ring) {
+    prev = x + Math.round((prev - x) / 360) * 360 // sin saltos en el antimeridiano
+    lon += prev
+    lat += y
+  }
+  lon /= ring.length
+  return { lat: lat / ring.length, lon: ((lon + 540) % 360) - 180 }
+}
+
 let last: { key: string; tex: CanvasTexture } | null = null
 
 /** Textura con los países indicados (ids numéricos ISO, p. ej. "724") resaltados. Se reutiliza si no cambian. */
@@ -40,7 +61,8 @@ export function visitedTexture(ids: readonly string[], color: string): CanvasTex
   ctx.drawImage(planetCanvas(), 0, 0)
   if (ids.length) {
     tracePolygons(ctx, ids.map((id) => shapes.get(id) ?? null))
-    ctx.globalAlpha = 0.8
+    // Relleno translúcido: la trama de puntos se sigue viendo debajo, como si el país se encendiera.
+    ctx.globalAlpha = 0.6
     ctx.fillStyle = color
     ctx.fill('evenodd')
     ctx.globalAlpha = 1

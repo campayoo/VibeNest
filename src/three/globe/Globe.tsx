@@ -44,7 +44,7 @@ export function Planet({ map }: { map?: Texture }) {
 }
 
 /** Punto de origen/destino con un anillo que late, orientado según la normal de la esfera. */
-function Marker({ at, color }: { at: LatLon; color: string }) {
+export function Marker({ at, color }: { at: LatLon; color: string }) {
   const ring = useRef<Mesh>(null)
   const { pos, quat } = useMemo(() => {
     const p = toVec3(at, 1.002)
