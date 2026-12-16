@@ -10,8 +10,8 @@ export const TERMS_VERSION = '2026-12-16'
 /** Edad mínima para crear cuenta en España (LOPDGDD, art. 7). */
 export const MIN_AGE = 14
 
-/** Correo para ejercer derechos (RGPD). Vacío mientras no haya uno: se usa el formulario de GitHub. */
-export const CONTACT_EMAIL = ''
+/** Correo para ejercer derechos (RGPD) y avisos legales. Si se vacía, se usa el formulario de GitHub. */
+export const CONTACT_EMAIL = 'pcampayo07@gmail.com'
 export const CONTACT_FALLBACK = 'https://github.com/campayoo/VibeNest/issues'
 
 export type LegalPage = 'privacy' | 'terms' | 'cookies'
