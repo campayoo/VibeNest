@@ -44,7 +44,6 @@ Variables de compilación (opcionales):
 
 - `BASE_PATH`: subruta donde se publica (en Pages, `/<repo>/`).
 - `SITE_URL`: origen público, por defecto `https://campayoo.github.io`. Cambiarlo al usar dominio propio (canonical, vista previa al compartir, sitemap).
-- `VITE_GOOGLE_LOGIN=1`: muestra «Entrar con Google» cuando el proveedor esté activo en Supabase.
 
 ## Estructura
 
