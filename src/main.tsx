@@ -13,3 +13,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// La pantalla de carga de index.html se va cuando la app ya está pintada (y el pájaro ha aterrizado).
+requestAnimationFrame(() => (window as Window & { vnSplashDone?: () => void }).vnSplashDone?.())

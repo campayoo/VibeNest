@@ -26,9 +26,93 @@
       // Modo oscuro guardado: se aplica antes de pintar (sin parpadeo). Ver src/lib/colorScheme.ts.
       if (localStorage.getItem('vn.scheme') === 'dark') document.documentElement.classList.add('dark')
     </script>
+    <style>
+      /* Pantalla de carga (ver el script en <body>): fija, centrada y del color de la página. */
+      #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#faf6f0;transition:opacity .3s ease}
+      .dark #splash{background:#101114}
+      #splash.out{opacity:0;pointer-events:none}
+      #sp-box{position:relative;width:270px;height:404px;flex:none}
+      #sp-box>*{position:absolute;left:0;top:0}
+      #sp-sq{left:85px;top:152px;width:100px;height:100px;transform:scale(0)}
+      #sp-bird{width:100px;height:100px;transform-origin:50px 52px;transform:translate(-200px,0)}
+      #sp-bird svg{position:absolute;inset:0}
+      .sp-dot{width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#f0603c;opacity:0}
+    </style>
     <title>VibeNest · El viaje con amigos, sin discutir</title>
   </head>
   <body>
+    <!--
+      Pantalla de carga: el pájaro de papel del logo entra planeando desde la izquierda, deja un rastro de
+      puntos y se posa en el cuadrado coral (queda igual que el icono). Mientras la app carga, el pájaro
+      «respira». Se quita cuando la app ya está pintada (main.tsx llama a vnSplashDone) y el pájaro ha aterrizado.
+      Todo se anima con transform/opacity (Web Animations), que el navegador mueve en su propio hilo:
+      así el vuelo no se congela mientras se descarga y arranca la app.
+      Solo sale la primera vez en cada sesión; sin animaciones si el sistema pide movimiento reducido.
+    -->
+    <div id="splash" aria-hidden="true">
+      <div id="sp-box">
+        <svg id="sp-sq" viewBox="0 0 100 100"><rect width="100" height="100" rx="22.5" fill="#f0603c" /></svg>
+        <div id="sp-bird">
+          <svg viewBox="0 0 100 100"><path d="M18 56 82 30 58 74 50 60z" fill="#faf6f0" /><path d="M50 60 82 30 44 66z" fill="#ffd2c2" /><path d="M58 74 50 60 54 79z" fill="#e8d9c8" /><circle cx="70" cy="38" r="2.6" fill="#1f1a17" /><path d="M81 31h8l-6 5z" fill="#f5a524" /></svg>
+          <!-- Contorno para verlo sobre la crema mientras vuela; se desvanece al posarse en el coral. -->
+          <svg id="sp-line" viewBox="0 0 100 100"><path d="M18 56 82 30 58 74 50 60zM50 60 82 30 44 66z" fill="none" stroke="#1f1a17" stroke-width="1.3" stroke-linejoin="round" /></svg>
+        </div>
+      </div>
+    </div>
+    <script>
+      ;(function () {
+        var el = document.getElementById('splash'), ready = false, landed = false
+        function hide () {
+          if (!ready || !landed) return
+          el.classList.add('out')
+          setTimeout(function () { el.remove() }, 350)
+        }
+        window.vnSplashDone = function () { ready = true; hide() }
+        var seen = false
+        try { seen = sessionStorage.getItem('vn.splash') === '1'; sessionStorage.setItem('vn.splash', '1') } catch (e) {}
+        if (seen) return el.remove()
+        var box = document.getElementById('sp-box'), sq = document.getElementById('sp-sq')
+        var bird = document.getElementById('sp-bird'), line = document.getElementById('sp-line')
+        box.style.transform = 'scale(' + Math.min(innerWidth * 0.7, 300) / 270 + ')'
+        var LANDED = 'translate(85px,150px) rotate(0deg) scale(1,1)'
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          sq.style.transform = 'none'; bird.style.transform = LANDED; line.style.opacity = 0
+          landed = true; return
+        }
+        // Se calcula el vuelo una vez (curva, giro con la tangente, aleteo) y se entrega al navegador como fotogramas.
+        var guide = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        guide.setAttribute('d', 'M -70 120 C 70 40, 10 300, 135 202')
+        var len = guide.getTotalLength(), FLY = 1500, LAND = 420, NOSE = -22, N = 60, frames = []
+        function ease (t) { return 1 - Math.pow(1 - t, 3) }
+        for (var i = 0; i <= N; i++) {
+          var k = i / N, e = ease(k), p = guide.getPointAtLength(e * len), q = guide.getPointAtLength(Math.min(e * len + 1, len))
+          var settle = Math.max(0, (k - 0.75) / 0.25)
+          var rot = (Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI - NOSE) * (1 - settle)
+          var s = 1 + 0.35 * (1 - e), flap = k < 1 ? 1 - 0.22 * Math.abs(Math.sin(k * 26)) : 1
+          frames.push({ offset: k * FLY / (FLY + LAND), transform: 'translate(' + (p.x - 50) + 'px,' + (p.y - 52) + 'px) rotate(' + rot + 'deg) scale(' + s + ',' + s * flap + ')' })
+        }
+        // Aterrizaje: se aplasta un poco y vuelve.
+        frames.push({ offset: (FLY + LAND / 2) / (FLY + LAND), transform: 'translate(85px,150px) rotate(0deg) scale(1,0.86)' })
+        frames.push({ offset: 1, transform: LANDED })
+        bird.animate(frames, { duration: FLY + LAND, fill: 'forwards' })
+        line.animate([{ opacity: 1 }, { opacity: 1, offset: FLY / (FLY + LAND) }, { opacity: 0 }], { duration: FLY + LAND, fill: 'forwards' })
+        // El cuadrado aparece justo antes de que llegue el pájaro y se hunde un poco al recibirlo.
+        sq.animate([
+          { transform: 'scale(0)', offset: 0 }, { transform: 'scale(0)', offset: 0.45 }, { transform: 'scale(1.1)', offset: 0.68 },
+          { transform: 'scale(1)', offset: FLY / (FLY + LAND) }, { transform: 'scale(1,0.94)', offset: 0.9 }, { transform: 'scale(1)', offset: 1 },
+        ], { duration: FLY + LAND, fill: 'forwards', easing: 'ease-out' })
+        // Rastro de puntos: cada uno aparece cuando pasa el pájaro y todos se van al posarse.
+        for (var j = 1; j < 22; j++) {
+          var kk = j / 22, pt = guide.getPointAtLength(ease(kk) * len), d = document.createElement('i')
+          d.className = 'sp-dot'; d.style.transform = 'translate(' + pt.x + 'px,' + pt.y + 'px)'
+          box.insertBefore(d, sq)
+          d.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.05 }, { opacity: 0.9, offset: 0.8 }, { opacity: 0 }], { duration: FLY + 300 - kk * FLY, delay: kk * FLY, fill: 'forwards' })
+        }
+        // Si la app tarda, el pájaro «respira» en el logo hasta que esté lista.
+        bird.animate([{ scale: '1' }, { scale: '1.03' }, { scale: '1' }], { duration: 1600, delay: FLY + LAND, iterations: Infinity, composite: 'add' })
+        setTimeout(function () { landed = true; hide() }, FLY + LAND)
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
