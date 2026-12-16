@@ -2,6 +2,7 @@
  * Modelo de dominio del viaje sobre los elementos sincronizados:
  * un elemento «meta» (nombre, estilo, datos del viaje) y un elemento por miembro.
  */
+import { track } from './track'
 import { useMemo } from 'react'
 import { getSync, useTripSync } from '../sync/useTrip'
 import { localizeActivity, type Activity } from './activities'
@@ -46,6 +47,7 @@ export function createTrip(code: string, name: string, mode: TripMode, me: Profi
   sync.put<Profile>('member', me.id, publicProfile(me))
   for (const a of activities) sync.put('act', actId(a.id), a)
   rememberTrip(code, name || code)
+  track('trip_create')
 }
 
 /*

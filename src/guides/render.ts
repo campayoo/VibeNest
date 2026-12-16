@@ -188,6 +188,12 @@ const headJs = (lang: Lang, alt: string) =>
 /** Tu avatar arriba a la derecha, como en la app: color e inicial (o emoji) del perfil guardado en este navegador. */
 const AVATAR_JS = `try{var p=JSON.parse(localStorage.getItem('vn.profile')||'null'),a=document.getElementById('me');if(p&&p.name&&a){a.textContent=p.emoji||p.name.charAt(0).toUpperCase();a.style.background=p.color;a.style.color='#020617';a.title=p.name}}catch(e){}`
 
+/**
+ * Estadísticas anónimas de las guías, igual que en la app (lib/track.ts): una visita al abrir y «guide_cta» al pulsar
+ * planificar. Sin cookies ni identificadores: solo la página, la web de origen, móvil/ordenador e idioma.
+ */
+const TRACK_JS = (lang: Lang, base: string) => `(function(){var U=${JSON.stringify(import.meta.env.VITE_SUPABASE_URL ?? '')},K=${JSON.stringify(import.meta.env.VITE_SUPABASE_KEY ?? '')};if(!U||!K||navigator.webdriver)return;function t(n){var r=null;try{var h=document.referrer&&new URL(document.referrer).host;if(h&&h!==location.host)r=h}catch(e){}fetch(U+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_name:n,p_path:location.pathname.slice(0,120),p_ref:n==='view'?r:null,p_device:matchMedia('(max-width: 768px)').matches?'m':'d',p_lang:'${lang}'})}).catch(function(){})}t('view');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="#/planificar"],a[href="${base}"]');if(a)t('guide_cta')})})()`
+
 /** Lo poco que no son clases de la app: barras del presupuesto, la foto con degradado, la tira de banderines y el texto legal. */
 const CSS = `
 .bar{display:flex;align-items:center;gap:10px;font-size:15px;margin:6px 0}.bar span{width:120px;color:var(--ink-3)}.bar i{flex:1;height:8px;border-radius:4px;background:var(--inset);position:relative}
@@ -251,6 +257,7 @@ ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <div id="root">
 ${header(base, lang, guides)}
 <script>${AVATAR_JS}</script>
+<script>${TRACK_JS(lang, base)}</script>
 <main class="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 ${cta ? 'pb-28' : 'pb-10'}">${body}
 <footer class="mt-12 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-5 ${C.small}"><span class="w-full">${tx.footer}</span><span>© VibeNest</span><a class="hover:text-ink" href="${base}${STATIC_PATHS[lang].guides}">${tx.allGuides}</a><a class="hover:text-ink" href="${base}${STATIC_PATHS[lang].privacy}">${tx.privacy}</a><a class="hover:text-ink" href="${base}${STATIC_PATHS[lang].terms}">${tx.terms}</a><a class="hover:text-ink" href="${base}${STATIC_PATHS[lang].cookies}">Cookies</a><a class="hover:text-ink underline" href="${base}${alt}" hreflang="${other}" lang="${other}" data-lang onclick="try{localStorage.setItem('vn.lang','${other}')}catch(e){}">${tx.other}</a></footer>
 </main>

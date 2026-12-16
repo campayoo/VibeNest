@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { track } from '../../lib/track'
 import { useI18n } from '../../lib/i18n'
 import { displayName, shareLink, type Room } from '../../lib/rooms'
 
@@ -14,6 +15,7 @@ export function useInvite(room: Room) {
   const text = `${t('inviteText')} ${dest ? `${dest.flag} ${dest.city}` : displayName(room.name, room.code)}`
 
   const invite = async () => {
+    track('invite_share')
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       return navigator.share({ title: displayName(room.name, room.code, dest?.city), text, url: link }).catch(() => {})
     }

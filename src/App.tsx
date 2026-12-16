@@ -1,10 +1,11 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo } from 'react'
 import Backdrop from './components/Backdrop'
 import Crashed from './components/Crashed'
 import ConsentGate from './components/legal/ConsentGate'
 import ErrorBoundary from './components/ErrorBoundary'
 import { I18nProvider } from './lib/I18nProvider'
 import { parseHash } from './lib/rooms'
+import { track } from './lib/track'
 import { useHashRoute } from './lib/useHashRoute'
 import { isProfileRoute, isWorldRoute, useProfile, useRecent } from './lib/useProfile'
 import Home from './pages/Home'
@@ -30,6 +31,9 @@ function Router() {
   // Perfil y viajes al día: si llegan de tu cuenta (otro dispositivo), el inicio cambia solo.
   const me = useProfile()
   const recent = useRecent()
+  // Una visita anónima por pantalla (sin códigos de viaje: ver lib/track.ts).
+  const screen = hash.replace(/\/(sala|join)\/[^/?#]+/i, '/$1')
+  useEffect(() => track('view'), [screen])
   if (isProfileRoute(hash)) return <Profile />
   if (isWorldRoute(hash)) return <World />
   const planner = hash.match(/^#\/planificar\/([a-z0-9-]+)/)

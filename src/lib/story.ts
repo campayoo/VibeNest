@@ -4,6 +4,7 @@
  * Sirve para el plan (antes del viaje) y para el resumen al volver («wrapped»).
  * Aquí solo se dibuja: los textos llegan ya traducidos y calculados desde la interfaz.
  */
+import { track } from './track'
 import type { Profile } from './rooms'
 
 export interface StoryNote {
@@ -314,6 +315,7 @@ export async function shareStory(blob: Blob, name: string, text: string): Promis
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], text })
+      track('story_share')
       return 'shared'
     } catch {
       /* cancelado: se ofrece la descarga igualmente */

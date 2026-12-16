@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CloudOff } from 'lucide-react'
 import { cx } from '../lib/cx'
+import { track } from '../lib/track'
 import AppHeader from '../components/AppHeader'
 import BudgetPanel from '../components/trip/BudgetPanel'
 import TripWizard, { type Step } from '../components/wizard/TripWizard'
@@ -66,7 +67,10 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   // Al abrir el viaje: entrar al grupo si aún no estamos y recordarlo en este dispositivo.
   useEffect(() => {
     if (!room) return
-    if (!isMember) join()
+    if (!isMember) {
+      join()
+      track('join')
+    }
     rememberTrip(code, room.name, recentDetails(room))
   }, [room, isMember, join, code])
 

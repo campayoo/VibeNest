@@ -1,3 +1,4 @@
+import { track } from '../../lib/track'
 import type { ReactNode } from 'react'
 import { Check, ChevronRight, MessageCircle, Trash2, UserPlus } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
@@ -105,7 +106,7 @@ export default function TripSettings({ room, me, photos, onBack, onTrip, onRenam
             <Button variant="ghost" onClick={invite} className="flex-1">
               {copied ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />} {copied ? t('copied') : t('copyLink')}
             </Button>
-            <a href={whatsapp} target="_blank" rel="noreferrer"
+            <a href={whatsapp} target="_blank" rel="noreferrer" onClick={() => track('invite_share')}
               className="inline-flex items-center gap-2 rounded-xl bg-[#25d366] px-4 py-2.5 font-medium text-white transition hover:brightness-110">
               <MessageCircle className="h-5 w-5" /> WhatsApp
             </a>

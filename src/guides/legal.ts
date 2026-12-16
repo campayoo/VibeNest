@@ -56,6 +56,7 @@ function privacy(lang: Lang, base: string): Doc {
 <li><b>Album photos and videos</b>: stored in public storage; anyone with a photo’s address can see it. Upload only photos you are allowed to share.</li>
 <li><b>Secret budget</b>: your number is stored next to a key only your device has. Nobody in the group sees it; only the shared limit is shown once at least two people answer.</li>
 <li><b>Account (optional)</b>: your email (to send the sign-in link) or your Google account’s name and email if you use Google, your profile, the countries in “My world”, your trip list, your settings (language, light or dark mode and your secret budget for each trip, so they match on all your devices) and the date and version of the terms you accepted (to prove consent). Only you can read them. <i>Basis: contract (art. 6.1.b) and legal obligation to prove consent (art. 7.1).</i></li>
+<li><b>Anonymous statistics</b>: to know how many people visit and how many end up planning a trip, we count events (a page seen, a trip created, an invite sent, someone joining) with only the screen without trip codes, the website you came from, phone or computer and the language. No cookies, nothing stored on your device, no IP and no identifier of you or your trip, so it can’t be linked to anyone. <i>Basis: legitimate interest in improving the service (art. 6.1.f).</i></li>
 <li><b>Abuse protection</b>: when you use the smart suggestions we store a hash of your IP address to cap daily use. <i>Basis: legitimate interest in keeping the service safe (art. 6.1.f).</i></li>
 </ul>
 <p>We don’t sell data, don’t profile you and don’t make automated decisions about you.</p>
@@ -104,6 +105,7 @@ function privacy(lang: Lang, base: string): Doc {
 <li><b>Fotos y vídeos del álbum</b>: en un almacenamiento público; quien tenga la dirección de una foto puede verla. Sube solo fotos que tengas permiso para compartir.</li>
 <li><b>Presupuesto secreto</b>: tu cifra se guarda junto a una clave que solo tiene tu dispositivo. Nadie del grupo la ve: solo se muestra el límite común cuando han respondido al menos dos personas.</li>
 <li><b>Cuenta (opcional)</b>: tu correo (para enviarte el enlace de acceso) o el nombre y correo de tu cuenta de Google si entras con Google, tu perfil, los países de «Mi mundo», tu lista de viajes, tus preferencias (idioma, modo claro u oscuro y tu presupuesto secreto de cada viaje, para tenerlos igual en todos tus dispositivos) y la fecha y versión de los términos que aceptaste (para demostrar el consentimiento). Solo tú puedes leerlos. <i>Base: contrato (art. 6.1.b) y obligación de acreditar el consentimiento (art. 7.1).</i></li>
+<li><b>Estadísticas anónimas</b>: para saber cuánta gente entra y cuánta acaba organizando un viaje, contamos sucesos (una pantalla vista, un viaje creado, una invitación enviada, alguien que se une) solo con la pantalla sin códigos de viaje, la web de la que vienes, móvil u ordenador y el idioma. Sin cookies, sin guardar nada en tu dispositivo, sin IP y sin ningún identificador tuyo ni del viaje, así que no se puede relacionar con nadie. <i>Base: interés legítimo en mejorar el servicio (art. 6.1.f).</i></li>
 <li><b>Protección contra abusos</b>: al usar las sugerencias inteligentes guardamos un resumen cifrado (hash) de tu IP para limitar el uso diario. <i>Base: interés legítimo en mantener el servicio seguro (art. 6.1.f).</i></li>
 </ul>
 <p>No vendemos datos, no hacemos perfiles ni tomamos decisiones automatizadas sobre ti.</p>
@@ -216,7 +218,7 @@ function cookies(lang: Lang, base: string): Doc {
     title: 'Cookies | VibeNest',
     description: 'VibeNest uses no tracking or advertising cookies. This is what it stores in your browser.',
     body: `<h1>Cookies</h1>
-<p><b>VibeNest uses no tracking, analytics or advertising cookies</b>, so there is no cookie banner. To work, the app saves some data in your browser’s local storage. It is strictly necessary for the service you ask for, so it doesn’t need consent (Spanish LSSI art. 22.2 and ePrivacy Directive):</p>
+<p><b>VibeNest uses no tracking, analytics or advertising cookies</b> (the anonymous statistics described in the privacy policy use none), so there is no cookie banner. To work, the app saves some data in your browser’s local storage. It is strictly necessary for the service you ask for, so it doesn’t need consent (Spanish LSSI art. 22.2 and ePrivacy Directive):</p>
 <ul>${rows}</ul>
 <p>The app also keeps a copy of its own files so it opens without a connection. Fonts are served from our own site.</p>
 <h2>Third parties</h2>
@@ -229,7 +231,7 @@ function cookies(lang: Lang, base: string): Doc {
     title: 'Cookies | VibeNest',
     description: 'VibeNest no usa cookies de seguimiento ni de publicidad. Esto es lo que guarda en tu navegador.',
     body: `<h1>Cookies</h1>
-<p><b>VibeNest no usa cookies de seguimiento, analítica ni publicidad</b>, por eso no hay banner de cookies. Para funcionar, la app guarda algunos datos en el almacenamiento local de tu navegador. Son estrictamente necesarios para el servicio que pides, así que no requieren consentimiento (LSSI art. 22.2):</p>
+<p><b>VibeNest no usa cookies de seguimiento, analítica ni publicidad</b> (las estadísticas anónimas de la política de privacidad no usan ninguna), por eso no hay banner de cookies. Para funcionar, la app guarda algunos datos en el almacenamiento local de tu navegador. Son estrictamente necesarios para el servicio que pides, así que no requieren consentimiento (LSSI art. 22.2):</p>
 <ul>${rows}</ul>
 <p>La app también guarda una copia de sus propios archivos para abrirse sin conexión. Las tipografías se sirven desde nuestra propia web.</p>
 <h2>Terceros</h2>
