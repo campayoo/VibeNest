@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useI18n } from '../lib/i18n'
+import { localizePlace } from '../lib/localize'
 import type { Profile } from '../lib/rooms'
 import type { TripMeta } from '../lib/tripDoc'
 import { useTripSync } from '../sync/useTrip'
@@ -12,7 +13,7 @@ import { Avatar } from './ui'
  * para que el acceso ofrezca empezar uno nuevo en vez de un «Entrar» que fallaría. Sin conexión no se juzga.
  */
 export default function InvitePreview({ code, onMissing }: { code: string; onMissing?: () => void }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { snap } = useTripSync(code)
   const meta = snap.items.get('meta')?.data as TripMeta | undefined
   const members = [...snap.items.values()]
@@ -24,7 +25,7 @@ export default function InvitePreview({ code, onMissing }: { code: string; onMis
   }, [missing, onMissing])
   if (missing) return <p role="status" className="text-sm text-ink-2"><span className="block font-semibold text-ink">{t('deadInvite')}</span>{t('deadInviteText')}</p>
   if (!meta || typeof meta !== 'object') return <p className="font-semibold text-ink">{t('invitedTitle')}</p>
-  const dest = meta.trip?.destination
+  const dest = meta.trip?.destination && localizePlace(meta.trip.destination, lang)
   const first = members[0]?.name
   return (
     <div className="space-y-2">

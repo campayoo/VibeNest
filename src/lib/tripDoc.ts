@@ -4,7 +4,9 @@
  */
 import { useMemo } from 'react'
 import { getSync, useTripSync } from '../sync/useTrip'
-import type { Activity } from './activities'
+import { localizeActivity, type Activity } from './activities'
+import { useI18n } from './i18n'
+import { localizeTrip } from './localize'
 import type { RoomDecor } from './decor'
 import type { Expense } from './expenses'
 import type { Photo } from './album'
@@ -66,6 +68,7 @@ const isPhoto = (d: unknown) => has(d, ['id', 'path', 'by'], ['created'])
 /** Hook principal del panel del viaje. */
 export function useTripDoc(code: string, me: Profile) {
   const { sync, snap } = useTripSync(code)
+  const { lang } = useI18n()
 
   const room = useMemo<Room | null>(() => {
     const meta = snap.items.get(META)
@@ -74,8 +77,10 @@ export function useTripDoc(code: string, me: Profile) {
       .filter((i) => i.kind === 'member' && !i.deleted && isProfile(i.data))
       .map((i) => i.data as Profile)
     const m = meta.data as TripMeta
-    return { code, ...m, name: typeof m.name === 'string' ? m.name : code, trip: { ...defaultTrip(), ...(isRecord(m.trip) ? m.trip : {}) }, members }
-  }, [snap, code])
+    // Destinos de la lista en el idioma de quien mira (lo creó otro miembro, quizá en otro idioma).
+    const trip = localizeTrip({ ...defaultTrip(), ...(isRecord(m.trip) ? m.trip : {}) }, lang)
+    return { code, ...m, name: typeof m.name === 'string' ? m.name : code, trip, members }
+  }, [snap, code, lang])
 
   // Maletas de todos (para ver quién lleva cada cosa compartida).
   const packs = useMemo(() => {
@@ -94,7 +99,7 @@ export function useTripDoc(code: string, me: Profile) {
     const v = new Map<string, string[]>()
     for (const i of snap.items.values()) {
       if (i.deleted) continue
-      if (i.kind === 'act') { if (isActivity(i.data)) acts.push(i.data as Activity) }
+      if (i.kind === 'act') { if (isActivity(i.data)) acts.push(localizeActivity(i.data as Activity, lang)) }
       else if (i.kind === 'exp') { if (isExpense(i.data)) exps.push(i.data as Expense) }
       else if (i.kind === 'photo') { if (isPhoto(i.data)) pics.push(i.data as Photo) }
       else if (i.kind === 'vote' && strings(i.data)) for (const a of i.data as string[]) v.set(a, [...(v.get(a) ?? []), i.id.slice(5)])
@@ -103,7 +108,7 @@ export function useTripDoc(code: string, me: Profile) {
       activities: acts.sort((a, b) => a.created - b.created), votes: v,
       expenses: exps.sort((a, b) => b.created - a.created), photos: pics.sort((a, b) => a.created - b.created),
     }
-  }, [snap])
+  }, [snap, lang])
 
   // Votación de destino: destino → quién lo ha votado (un voto por persona).
   const destVotes = useMemo(() => {

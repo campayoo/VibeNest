@@ -3,7 +3,7 @@
  * su reparto por días y los votos. Todo se rellena solo y todo se puede editar.
  */
 import type { Suggestion } from '../ai/types'
-import type { Interest } from '../data/destinations'
+import { DESTINATIONS, localCity, type Interest } from '../data/destinations'
 import type { Lang } from './i18n'
 import { itinerary, tripDays, type Trip } from './rooms'
 
@@ -102,6 +102,53 @@ const TEMPLATES: Template[] = [
 ]
 
 const round5 = (n: number) => Math.round(n / 5) * 5
+
+/* ——— Idioma de lo que se guardó ———
+ * Las ideas y los planes se guardan en el idioma de quien los añadió. Al enseñarlos, los que salen de la
+ * lista (ideas de cada destino y plantillas) se traducen al idioma de quien mira; lo escrito a mano se deja tal cual.
+ */
+
+/** Traducción de un título conocido, en cualquier sentido (se construye una vez, al primer uso). */
+let exact: Map<string, L10n> | null = null
+let patterns: Array<[RegExp, L10n]> | null = null
+type L10n = { es: string; en: string }
+
+function translations() {
+  if (!exact || !patterns) {
+    exact = new Map()
+    patterns = []
+    const add = (es: string, en: string) => {
+      const pair = { es, en }
+      exact!.set(es, pair)
+      exact!.set(en, pair)
+    }
+    for (const d of DESTINATIONS) for (const i of d.ideas) add(i.es, i.en)
+    for (const [, , es, en] of TEMPLATES) {
+      if (!es.includes('{c}')) add(es, en)
+      else for (const text of [es, en]) patterns.push([new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\{c\\}', '(.+)')}$`), { es, en }])
+    }
+  }
+  return { exact, patterns }
+}
+
+/** Un título de idea o plan en el idioma `lang` si es uno de los de la lista; si no, igual. */
+export function localTitle(title: string, lang: Lang): string {
+  const { exact, patterns } = translations()
+  const hit = exact.get(title)
+  if (hit) return hit[lang]
+  for (const [re, pair] of patterns) {
+    const m = title.match(re)
+    if (m) return pair[lang].replace('{c}', localCity(m[1], lang))
+  }
+  return title
+}
+
+/** Plan con título y ciudad en el idioma de quien mira (misma referencia si no cambia nada). */
+export function localizeActivity<T extends ActDraft>(a: T, lang: Lang): T {
+  const title = localTitle(a.title, lang)
+  const city = a.city && localCity(a.city, lang)
+  return title === a.title && city === a.city ? a : { ...a, title, city }
+}
 
 /** Ideas para una ciudad: las del destino (si es de la lista) + plantillas según sus intereses. */
 export function suggestionsFor(dest: Suggestion, lang: Lang): ActDraft[] {

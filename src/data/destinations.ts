@@ -625,3 +625,15 @@ export const DESTINATIONS: Destination[] = ROWS.map(
 
 /** Nombre del destino en el idioma de la interfaz. */
 export const cityName = (d: Destination, lang: 'es' | 'en') => (lang === 'en' ? d.cityEn : d.city)
+
+const BY_NAME = new Map<string, Destination>()
+for (const d of DESTINATIONS) {
+  BY_NAME.set(d.city, d)
+  BY_NAME.set(d.cityEn, d)
+}
+
+/** Nombre de una ciudad guardada en el idioma `lang`, si es un destino de la lista (si no, tal cual). */
+export function localCity(name: string, lang: 'es' | 'en'): string {
+  const d = BY_NAME.get(name)
+  return d ? cityName(d, lang) : name
+}

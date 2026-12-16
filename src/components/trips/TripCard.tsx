@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronRight, Plane, Users } from 'lucide-react'
 import { cx } from '../../lib/cx'
+import { localCity } from '../../data/destinations'
 import { useI18n } from '../../lib/i18n'
 import { usePlacePhoto } from '../../lib/photos'
 import { flagTheme } from '../../lib/theme'
@@ -12,8 +13,10 @@ import { useTripDates } from '../../lib/useTripDates'
  * Tarjeta de un viaje en «Tus viajes».
  * `big` es el próximo viaje: foto grande, cuenta atrás y grupo; `row` es una fila compacta para el resto.
  */
-export default function TripCard({ trip, big = false }: { trip: RecentTrip; big?: boolean }) {
-  const { t } = useI18n()
+export default function TripCard({ trip: saved, big = false }: { trip: RecentTrip; big?: boolean }) {
+  const { t, lang } = useI18n()
+  // La ciudad se guardó en el idioma de quien abrió el viaje la última vez: se enseña en el tuyo.
+  const trip = saved.city ? { ...saved, city: localCity(saved.city, lang) } : saved
   const dates = useTripDates()
   const photo = usePlacePhoto(trip.city, trip.cover, trip.destId)
   const name = displayName(trip.name, trip.code, trip.city, t('newTrip'))
