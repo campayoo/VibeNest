@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Search, Sparkles, Vote, X } from 'lucide-react'
+import { ChevronDown, Lightbulb, Loader2, Search, Vote, X } from 'lucide-react'
 import { describePlace, suggestDestinations, type Suggestion } from '../../ai'
 import { toSuggestion } from '../../ai/local'
 import { airportByIata } from '../../data/airports'
@@ -102,7 +102,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
       )}
       <Segmented value={view} onChange={setView} options={[
         { value: 'list', label: t('destList') },
-        { value: 'ai', label: <span className="inline-flex items-center gap-1"><Sparkles className="h-3.5 w-3.5" />{t('destAi')}</span> },
+        { value: 'ai', label: <span className="inline-flex items-center gap-1"><Lightbulb className="h-3.5 w-3.5" />{t('destAi')}</span> },
       ]} />
 
       {view === 'list' ? (
@@ -149,7 +149,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
           </div>
           {query.trim() && (
             <Button variant="ghost" onClick={() => void custom()} disabled={loading} className="w-full">
-              {loading ? <Sparkles className="h-4 w-4 animate-spin" /> : null}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {t('otherDest')} «{query.trim()}»
             </Button>
           )}
@@ -160,7 +160,7 @@ export default function DestinationStep({ room, onTrip }: Props) {
             <TextField className="flex-1" label={t('wish')} placeholder={t('wishPh')} value={wish} maxLength={240}
               onChange={(e) => setWish(e.target.value)} />
             <Button type="submit" disabled={loading} className="sm:w-48">
-              <Sparkles className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lightbulb className="h-4 w-4" />}
               {loading ? t('generating') : t('generate')}
             </Button>
           </form>

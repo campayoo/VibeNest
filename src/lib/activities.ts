@@ -10,7 +10,7 @@ import { itinerary, tripDays, type Trip } from './rooms'
 export type ActCat = 'sight' | 'food' | 'night' | 'nature' | 'tour' | 'beach' | 'snow' | 'other'
 export const ACT_CATS: ActCat[] = ['sight', 'tour', 'food', 'night', 'nature', 'beach', 'snow', 'other']
 export const CAT_EMOJI: Record<ActCat, string> = {
-  sight: '🏛️', tour: '🚶', food: '🍽️', night: '🍸', nature: '🥾', beach: '🏖️', snow: '⛷️', other: '✨',
+  sight: '🏛️', tour: '🚶', food: '🍽️', night: '🍸', nature: '🥾', beach: '🏖️', snow: '⛷️', other: '📌',
 }
 
 /** Momento del día. */

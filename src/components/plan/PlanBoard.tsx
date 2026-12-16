@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, ChevronRight, Hourglass, Lightbulb, Plus, Sparkles, Trophy, Wand2 } from 'lucide-react'
+import { CalendarDays, CalendarRange, ChevronRight, Hourglass, Lightbulb, Plus, Trophy } from 'lucide-react'
 import {
   ACT_CATS, autoSchedule, bySlot, CAT_EMOJI, isWeekend, organizeTrip, plannedSpend, tripCalendar, tripSuggestions, type ActCat, type ActDraft,
   type Activity,
@@ -107,19 +107,19 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
       {/* Organización automática: aparece mientras no haya nada con día */}
       {!planned && ideas.length > 0 && (
         <GlassCard className="flex flex-wrap items-center gap-4 border-accent/30 bg-accent/5 p-5">
-          <Wand2 className="h-8 w-8 shrink-0 text-accent" />
+          <CalendarRange className="h-8 w-8 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-ink">{t('organizeTitle')}</p>
             <p className="text-sm text-ink-3">{t('organizeText')}</p>
           </div>
-          <Button className="w-full sm:w-auto" onClick={organize}><Wand2 className="h-4 w-4" /> {t('organizeBtn')}</Button>
+          <Button className="w-full sm:w-auto" onClick={organize}><CalendarRange className="h-4 w-4" /> {t('organizeBtn')}</Button>
         </GlassCard>
       )}
 
       {/* Sin día asignado */}
       {unscheduled.length > 0 && (
         <GlassCard className="p-5">
-          <p className="mb-1 flex items-center gap-2 font-semibold text-ink"><Sparkles className="h-4 w-4 text-accent" /> {t('unscheduled')}</p>
+          <p className="mb-1 flex items-center gap-2 font-semibold text-ink"><Lightbulb className="h-4 w-4 text-accent" /> {t('unscheduled')}</p>
           <p className="mb-3 text-xs text-ink-3">{t('unscheduledHint')}</p>
           {members.length > 1 && <VoteDeadline value={trip.voteClose} closed={closed} onChange={(voteClose) => onTrip({ voteClose })} />}
           {closed && winners.length > 0 && (
@@ -127,12 +127,12 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
               <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Trophy className="h-4 w-4 text-accent" /> {t('voteWinners')}</p>
               <p className="mt-1 text-sm text-ink-2">{winners.map((a) => `${a.title} (${voteCount(a.id)})`).join(' · ')}</p>
               <Button className="mt-2 w-full py-2 text-sm" onClick={() => { for (const a of autoSchedule(winners, byDay, calendar)) onPut(a) }}>
-                <Wand2 className="h-4 w-4" /> {t('scheduleWinners')}
+                <CalendarRange className="h-4 w-4" /> {t('scheduleWinners')}
               </Button>
             </div>
           )}
           <ul className="space-y-2">{unscheduled.map(row)}</ul>
-          <Button variant="ghost" className="mt-3 w-full" onClick={autoPlan}><Wand2 className="h-4 w-4" /> {t('autoPlan')}</Button>
+          <Button variant="ghost" className="mt-3 w-full" onClick={autoPlan}><CalendarRange className="h-4 w-4" /> {t('autoPlan')}</Button>
         </GlassCard>
       )}
 

@@ -1,4 +1,4 @@
-import { CalendarHeart, Check, ChevronRight, Sparkles } from 'lucide-react'
+import { CalendarHeart, Check, ChevronRight, Images } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import type { Activity } from '../../lib/activities'
 import { cx } from '../../lib/cx'
@@ -85,7 +85,7 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
 
           {when.phase === 'after' && (
             <button type="button" onClick={onWrapped} className="flex w-full items-center gap-3 rounded-3xl bg-[#b07d52] p-5 text-left text-white shadow-md transition hover:brightness-105">
-              <Sparkles className="h-7 w-7 shrink-0" />
+              <Images className="h-7 w-7 shrink-0" />
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-xl font-semibold">{t('st_wrapped')}</span>
                 <span className="block text-sm text-white/85">{t('st_wrappedText')}</span>

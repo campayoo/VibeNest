@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Minus, Plus, Route, Sparkles, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Minus, Plus, Loader2, Route, Search, X } from 'lucide-react'
 import { describePlace, type Suggestion } from '../../ai'
 import { toSuggestion } from '../../ai/local'
 import { cityName, DESTINATIONS } from '../../data/destinations'
@@ -93,7 +93,7 @@ export default function StopsPanel({ trip, onTrip }: { trip: Trip; onTrip: (p: P
               </button>
             ))}
             <Button variant="ghost" onClick={() => void addCustom()} disabled={loading} className="w-full py-1.5 text-sm">
-              <Sparkles className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} /> {t('otherDest')} «{query.trim()}»
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} {t('otherDest')} «{query.trim()}»
             </Button>
           </div>
         )}

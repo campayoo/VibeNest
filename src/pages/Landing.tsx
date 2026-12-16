@@ -1,22 +1,24 @@
 import { useState } from 'react'
-import { CalendarHeart, Compass, Home as HomeIcon, Lock, Pin, Users } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import AccessPanel from '../components/AccessPanel'
 import AppFooter from '../components/AppFooter'
 import AppHeader from '../components/AppHeader'
 import ScenePanel from '../components/ScenePanel'
-import { GlassCard } from '../components/ui'
+import { BoardPreview, DatesPreview, SecretPreview } from '../components/landing/FeaturePreviews'
 import { cx } from '../lib/cx'
 import { cityName, DESTINATIONS } from '../data/destinations'
 import { useI18n, type TKey } from '../lib/i18n'
 import { staticHref } from '../lib/sitePaths'
 import { useTitle } from '../lib/useTitle'
 
-/** Lo propio de VibeNest (no lo que tiene cualquier app de viajes): es lo que tiene que verse nada más entrar. */
-const UNIQUE: ReadonlyArray<{ icon: typeof HomeIcon; title: TKey; text: TKey }> = [
-  { icon: HomeIcon, title: 'f1t', text: 'f1d' },
-  { icon: Lock, title: 'f2t', text: 'f2d' },
-  { icon: CalendarHeart, title: 'f3t', text: 'f3d' },
-  { icon: Pin, title: 'f4t', text: 'f4d' },
+/**
+ * Lo propio de VibeNest (no lo que tiene cualquier app de viajes), enseñado tal cual se ve en la app.
+ * La casa por país no está aquí porque ya la protagoniza la cabecera.
+ */
+const UNIQUE: ReadonlyArray<{ Preview: () => React.JSX.Element; title: TKey; text: TKey }> = [
+  { Preview: SecretPreview, title: 'f2t', text: 'f2d' },
+  { Preview: DatesPreview, title: 'f3t', text: 'f3d' },
+  { Preview: BoardPreview, title: 'f4t', text: 'f4d' },
 ]
 const HOW: ReadonlyArray<[TKey, TKey]> = [['how1t', 'how1d'], ['how2t', 'how2d'], ['how3t', 'how3d']]
 
@@ -40,9 +42,6 @@ export default function Landing({ invite }: { invite?: string | null }) {
           <section className="flex flex-col gap-6">
             {/* Con invitación, lo primero es a qué viaje te invitan y entrar; la promesa va debajo. */}
             <div className={cx('max-w-md', invite ? 'order-first' : 'order-last')}><AccessPanel invite={invite} /></div>
-            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-nest-500/8 px-3 py-1 text-sm font-medium text-accent">
-              <Users className="h-4 w-4" /> {t('tagline')}
-            </p>
             <h1 className="text-5xl leading-[1.05] font-semibold text-ink sm:text-6xl">
               {t('heroA')}
               <br />
@@ -70,40 +69,40 @@ export default function Landing({ invite }: { invite?: string | null }) {
         </div>
 
         <section>
-          <h2 className="mb-4 text-3xl font-semibold text-ink">{t('onlyHere')}</h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {UNIQUE.map(({ icon: Icon, title, text }) => (
+          <h2 className="mb-5 text-3xl font-semibold text-ink">{t('onlyHere')}</h2>
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-3">
+            {UNIQUE.map(({ Preview, title, text }) => (
               <li key={title}>
-                <GlassCard className="h-full p-5">
-                  <span className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-nest-500/10"><Icon className="h-5 w-5 text-accent" /></span>
-                  <p className="font-semibold text-ink">{t(title)}</p>
-                  <p className="mt-1 text-sm text-ink-3">{t(text)}</p>
-                </GlassCard>
+                <div className="h-44 overflow-hidden rounded-2xl bg-inset" aria-hidden><Preview /></div>
+                <p className="mt-4 font-semibold text-ink">{t(title)}</p>
+                <p className="mt-1 text-sm text-ink-3">{t(text)}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section>
-          <h2 className="mb-4 text-3xl font-semibold text-ink">{t('howTitle')}</h2>
-          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Cómo funciona: tres pasos en línea, sin tarjetas, separados por una raya como en una revista. */}
+        <section className="border-t border-line pt-8">
+          <h2 className="mb-6 text-3xl font-semibold text-ink">{t('howTitle')}</h2>
+          <ol className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             {HOW.map(([title, text], i) => (
-              <li key={title} className="flex gap-4 rounded-2xl border border-line p-5">
-                <span className="font-display text-4xl leading-none font-semibold text-nest-500">{i + 1}</span>
-                <span><span className="block font-semibold text-ink">{t(title)}</span><span className="mt-1 block text-sm text-ink-3">{t(text)}</span></span>
+              <li key={title}>
+                <span className="font-mono text-sm text-accent">0{i + 1}</span>
+                <span className="mt-1 block font-semibold text-ink">{t(title)}</span>
+                <span className="mt-1 block text-sm text-ink-3">{t(text)}</span>
               </li>
             ))}
           </ol>
         </section>
 
-        <a href={staticHref(lang, 'guides')} className="glass flex items-center gap-4 rounded-2xl p-5 transition hover:shadow-md">
-          <Compass className="h-7 w-7 shrink-0 text-accent" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-ink">{t('guidesCta')}</span>
-            <span className="flex flex-wrap gap-x-2 text-sm text-ink-3">
+        <a href={staticHref(lang, 'guides')} className="group flex items-center justify-between gap-4 border-t border-line pt-6">
+          <span className="min-w-0">
+            <span className="block font-display text-2xl font-semibold text-ink">{t('guidesCta')}</span>
+            <span className="mt-1 flex flex-wrap gap-x-3 text-sm text-ink-3">
               {SHOWCASE.slice(0, 4).map((d) => <span key={d.id}>{d.flag} {cityName(d, lang)}</span>)}
             </span>
           </span>
+          <ArrowUpRight className="h-6 w-6 shrink-0 text-accent transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
       </main>
       <AppFooter />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ClipboardList, FileText, Home, Luggage, Plus, Shirt, Smartphone, Sparkles, Users, X, type LucideIcon } from 'lucide-react'
+import { Bath, Check, ClipboardList, FileText, Home, Luggage, Plus, Shirt, Smartphone, Users, X, type LucideIcon } from 'lucide-react'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import { PACK_CATEGORIES, packingList, packProgress, type PackCategory } from '../../lib/packing'
@@ -8,7 +8,7 @@ import { EMPTY_PACK, type PackState } from '../../lib/tripDoc'
 import { Button, GlassCard } from '../ui'
 
 const ICONS: Record<PackCategory | 'mine', LucideIcon> = {
-  admin: ClipboardList, docs: FileText, home: Home, clothes: Shirt, toiletries: Sparkles, tech: Smartphone, extras: Luggage, mine: Plus,
+  admin: ClipboardList, docs: FileText, home: Home, clothes: Shirt, toiletries: Bath, tech: Smartphone, extras: Luggage, mine: Plus,
 }
 
 interface Props {
