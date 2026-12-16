@@ -6,6 +6,7 @@
 import { SPECS, type FurnitureType } from '../three/furniture/specs'
 import type { RoomTheme } from '../three/theme'
 import { addItem, collides, snap, type Item } from './layout'
+import type { HouseFormId } from './houseForm'
 import type { RoomStyleId } from './roomStyle'
 
 export interface Placement {
@@ -23,6 +24,8 @@ export interface RoomDecor {
   floor?: string
   /** Estilo elegido por el grupo (sin él, el del país del destino). */
   style?: RoomStyleId
+  /** Tipo de casa elegido por el grupo (sin él, el que pide el viaje). */
+  form?: HouseFormId
 }
 
 /** Objetos que forman parte del viaje (abren módulos o representan a personas): se pueden mover y pintar, no quitar. */

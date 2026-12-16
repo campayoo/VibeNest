@@ -142,3 +142,115 @@ export function concrete(): Texture {
     speckle(ctx, s, 22, 41)
   })
 }
+
+/*
+ * Texturas de las casas (house/). Se dibujan para una cara de pared completa (unos 6 × 2,6–3 m)
+ * con repetición 1: las caras de una caja reciben la textura entera, así ladrillos y piedras
+ * salen con su tamaño real sin calcular UV a mano.
+ */
+
+/** Ladrillo visto: hiladas de 7,5 cm a matajuntas, con tonos sueltos y llagas claras. */
+export function bricks(): Texture {
+  return canvasTexture('bricks', 1024, (ctx, s) => {
+    const r = rng(53)
+    const rows = 40
+    const cols = 25
+    const h = s / rows
+    const w = s / cols
+    ctx.fillStyle = '#d9d4cc' // mortero
+    ctx.fillRect(0, 0, s, s)
+    for (let y = 0; y < rows; y++) {
+      const shift = y % 2 ? w / 2 : 0
+      for (let x = -1; x < cols; x++) {
+        const tone = 170 + r() * 70
+        ctx.fillStyle = `rgb(${tone},${tone * 0.97},${tone * 0.95})`
+        ctx.fillRect(x * w + shift + 2, y * h + 2, w - 4, h - 4)
+      }
+    }
+    speckle(ctx, s, 26, 59)
+  })
+}
+
+/** Mampostería: piedras irregulares por hiladas de alto variable, con juntas oscuras. */
+export function stones(): Texture {
+  return canvasTexture('stones', 512, (ctx, s) => {
+    const r = rng(61)
+    ctx.fillStyle = '#7d776f'
+    ctx.fillRect(0, 0, s, s)
+    let y = 0
+    while (y < s) {
+      const h = 26 + r() * 22
+      let x = -r() * 40
+      while (x < s) {
+        const w = 34 + r() * 48
+        const tone = 160 + r() * 70
+        ctx.fillStyle = `rgb(${tone},${tone * 0.96},${tone * 0.9})`
+        ctx.beginPath()
+        ctx.roundRect(x + 3, y + 3 + r() * 3, w - 6, h - 6 - r() * 3, 9)
+        ctx.fill()
+        x += w
+      }
+      y += h
+    }
+    speckle(ctx, s, 30, 67)
+  })
+}
+
+/**
+ * Cubierta vista desde arriba: canales que bajan por la pendiente (eje v). `kind` 'tiles' son tejas
+ * árabes redondeadas; 'thatch', paja con hebras.
+ */
+export function roofing(kind: 'tiles' | 'thatch'): Texture {
+  return canvasTexture(`roof-${kind}`, 512, (ctx, s) => {
+    const r = rng(kind === 'tiles' ? 71 : 73)
+    if (kind === 'tiles') {
+      const cols = 30
+      const w = s / cols
+      for (let x = 0; x < cols; x++) {
+        const g = ctx.createLinearGradient(x * w, 0, (x + 1) * w, 0)
+        const tone = 200 + r() * 40
+        g.addColorStop(0, `rgb(${tone * 0.6},${tone * 0.6},${tone * 0.6})`)
+        g.addColorStop(0.5, `rgb(${tone},${tone},${tone})`)
+        g.addColorStop(1, `rgb(${tone * 0.55},${tone * 0.55},${tone * 0.55})`)
+        ctx.fillStyle = g
+        ctx.fillRect(x * w, 0, w, s)
+      }
+      // Solape de cada fila de tejas
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'
+      for (let y = 0; y < 3; y++) ctx.fillRect(0, (y * s) / 3, s, 5)
+    } else {
+      ctx.fillStyle = '#cfcfcf'
+      ctx.fillRect(0, 0, s, s)
+      for (let i = 0; i < 1400; i++) {
+        const tone = 150 + r() * 105
+        ctx.strokeStyle = `rgba(${tone},${tone},${tone},0.8)`
+        ctx.lineWidth = 1 + r() * 2
+        const x = r() * s
+        const y = r() * s
+        ctx.beginPath()
+        ctx.moveTo(x, y)
+        ctx.lineTo(x + (r() - 0.5) * 8, y + 40 + r() * 60)
+        ctx.stroke()
+      }
+    }
+    speckle(ctx, s, 16, 79)
+  })
+}
+
+/** Fachada de edificio para el skyline: ventanas en rejilla, unas encendidas y otras no. */
+export function facade(): Texture {
+  return canvasTexture('facade', 256, (ctx, s) => {
+    const r = rng(83)
+    ctx.fillStyle = '#e4e4e4'
+    ctx.fillRect(0, 0, s, s)
+    const n = 8
+    const c = s / n
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n / 2; x++) {
+        ctx.fillStyle = r() < 0.3 ? '#fff1c7' : '#6f7884'
+        ctx.fillRect(x * c * 2 + c * 0.45, y * c + c * 0.25, c * 1.1, c * 0.55)
+      }
+    }
+    speckle(ctx, s, 12, 89)
+  })
+}

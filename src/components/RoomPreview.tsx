@@ -9,7 +9,8 @@ import type { TripMode } from '../lib/rooms'
 import Furniture, { type EditEvents } from '../three/Furniture'
 import type { RoomAction } from '../three/furniture/specs'
 import { RoomDataContext } from '../three/RoomData'
-import RoomShell from '../three/RoomShell'
+import HouseShell, { FORM_LOOK_Y, FORM_MARGIN } from '../three/house/HouseShell'
+import { formFor, type HouseFormId } from '../lib/houseForm'
 import Stage from '../three/Stage'
 import type { RoomTheme } from '../three/theme'
 
@@ -32,6 +33,8 @@ export interface RoomPreviewProps {
   place?: Pick<Destination, 'city' | 'flag' | 'tags'>
   /** Estilo de la habitación (sin él, el del país del destino). */
   style?: RoomStyleId
+  /** Tipo de casa (sin él, el que pide el destino: playa, montaña, ciudad…). */
+  form?: HouseFormId
   /** Muestra la pastilla «toca los objetos» (las guías estáticas ponen la suya). */
   hint?: boolean
   /** Margen alrededor de la habitación (m): más = se ve más pequeña. Por defecto depende de `interactive`. */
@@ -39,17 +42,18 @@ export interface RoomPreviewProps {
 }
 
 /** Habitación 3D generada a partir del viaje (cargada en un chunk aparte por ScenePanel). */
-export default function RoomPreview({ mode = 'mid', travelers = 4, interactive = false, onAction, board, layout: decorated, shell, edit, place, style, hint = true, margin }: RoomPreviewProps) {
+export default function RoomPreview({ mode = 'mid', travelers = 4, interactive = false, onAction, board, layout: decorated, shell, edit, place, style, form, hint = true, margin }: RoomPreviewProps) {
   const { t } = useI18n()
   const roomStyle = style ?? styleFor(place)
+  const house = form ?? formFor(place)
   const generated = useMemo(() => (decorated ? [] : reflectTrip({ travelers, destination: place }, mode, roomStyle)), [decorated, travelers, place, mode, roomStyle])
   const layout = decorated ?? generated
   const data = useMemo(() => ({ board, boardTitle: t('board'), boardEmpty: t('boardEmpty'), city: place?.city, pennants: pennants(place?.flag) }), [board, t, place])
   const [hover, setHover] = useState<RoomAction | null>(null)
   return (
     <div className="relative h-full w-full">
-      <Stage fit={Math.max(ROOM_W, ROOM_D) + (margin ?? (interactive ? -0.5 : 0.4))} autoRotate={!interactive}>
-        <RoomShell width={ROOM_W} depth={ROOM_D} theme={shell ?? styleShell(roomStyle, mode)} />
+      <Stage fit={Math.max(ROOM_W, ROOM_D) + (margin ?? (interactive ? -0.5 : 0.4)) + FORM_MARGIN[house]} lookY={FORM_LOOK_Y[house]} autoRotate={!interactive}>
+        <HouseShell form={house} theme={shell ?? styleShell(roomStyle, mode)} />
         <RoomDataContext.Provider value={data}>
           <Furniture layout={layout} onAction={onAction} onHover={onAction ? setHover : undefined} edit={edit} />
         </RoomDataContext.Provider>

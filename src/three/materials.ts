@@ -4,9 +4,10 @@
  * las mallas: menos memoria en GPU y menos cambios de estado al renderizar.
  */
 import { MeshStandardMaterial, type Texture } from 'three'
-import { concrete, floorTiles, softGrain, tatami, woodPlanks } from './textures'
+import { bricks, concrete, facade, floorTiles, roofing, softGrain, stones, tatami, woodPlanks } from './textures'
 
 export type MaterialKind = 'wood' | 'floor' | 'tiles' | 'tatami' | 'concrete' | 'fabric' | 'plaster' | 'metal' | 'ceramic' | 'leaf' | 'plastic' | 'glass'
+  | 'brick' | 'stone' | 'rooftiles' | 'thatch' | 'facade' | 'sand' | 'snow' | 'grass' | 'water'
 
 /** Acabados de suelo posibles (cada estilo de país usa uno). */
 export type FloorKind = Extract<MaterialKind, 'floor' | 'tiles' | 'tatami' | 'concrete'>
@@ -34,6 +35,16 @@ const PRESETS: Record<MaterialKind, Preset> = {
   leaf: { roughness: 0.6, metalness: 0 },
   plastic: { roughness: 0.4, metalness: 0 },
   glass: { roughness: 0.05, metalness: 0, transparent: true, opacity: 0.25 },
+  // Casas (three/house): paredes y cubiertas a tamaño de cara completa, y suelos del exterior.
+  brick: { roughness: 0.85, metalness: 0, map: bricks, repeat: 1 },
+  stone: { roughness: 0.9, metalness: 0, map: stones, repeat: 1 },
+  rooftiles: { roughness: 0.7, metalness: 0, map: () => roofing('tiles'), repeat: 1 },
+  thatch: { roughness: 1, metalness: 0, map: () => roofing('thatch'), repeat: 1 },
+  facade: { roughness: 0.8, metalness: 0, map: facade, repeat: 1 },
+  sand: { roughness: 1, metalness: 0, map: softGrain, repeat: 4 },
+  snow: { roughness: 0.75, metalness: 0, map: softGrain, repeat: 2 },
+  grass: { roughness: 0.95, metalness: 0, map: softGrain, repeat: 5 },
+  water: { roughness: 0.1, metalness: 0.05 },
 }
 
 const cache = new Map<string, MeshStandardMaterial>()

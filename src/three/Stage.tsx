@@ -14,13 +14,15 @@ interface StageProps {
   fit?: number
   /** Gira lentamente la cámara (vista previa de la landing). */
   autoRotate?: boolean
+  /** Altura (m) del punto al que mira la cámara: más alto si la casa tiene tejado o algo que asoma arriba. */
+  lookY?: number
 }
 
 /** Cámara ortográfica isométrica cuyo zoom se ajusta al lienzo para que la habitación siempre quepa. */
-function FitCamera({ fit }: { fit: number }) {
+function FitCamera({ fit, lookY }: { fit: number; lookY: number }) {
   const size = useThree((s) => s.size)
   return (
-    <OrthographicCamera makeDefault position={[10, 9, 10]} near={0.1} far={60}
+    <OrthographicCamera makeDefault position={[10, 9 + lookY, 10]} near={0.1} far={60}
       zoom={Math.min(size.width, size.height) / (fit * 1.45)} />
   )
 }
@@ -36,7 +38,7 @@ function StudioEnvironment() {
   )
 }
 
-export default function Stage({ children, fit = 6, autoRotate = false }: StageProps) {
+export default function Stage({ children, fit = 6, autoRotate = false, lookY = 0 }: StageProps) {
   // Si el dispositivo va justo de FPS, bajamos la resolución y las sombras suaves.
   const [degraded, setDegraded] = useState(false)
   return (
@@ -48,7 +50,7 @@ export default function Stage({ children, fit = 6, autoRotate = false }: StagePr
       <PerformanceMonitor onDecline={() => setDegraded(true)} />
       <AdaptiveDpr pixelated={false} />
       {!degraded && <SoftShadows size={18} samples={10} focus={0.6} />}
-      <FitCamera fit={fit} />
+      <FitCamera fit={fit} lookY={lookY} />
 
       <StudioEnvironment />
       <hemisphereLight args={['#fff7ed', '#3b2f4a', 0.35]} />
@@ -71,6 +73,7 @@ export default function Stage({ children, fit = 6, autoRotate = false }: StagePr
 
       <OrbitControls
         makeDefault
+        target={[0, lookY, 0]}
         enablePan={false}
         enableDamping
         dampingFactor={0.08}

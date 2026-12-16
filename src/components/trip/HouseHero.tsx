@@ -39,7 +39,7 @@ export default function HouseHero({ room, decor, board, onAction, onSettings }: 
   const dates = useTripDates()
   const { invite, copied } = useInvite(room)
   const { trip } = room
-  const { layout, shell } = useRoomScene(trip, room.mode, decor)
+  const { layout, shell, form } = useRoomScene(trip, room.mode, decor)
   const dest = trip.destination
   const name = displayName(room.name, room.code, tripPlace(trip), t('newTrip'))
   const act = (a: HouseAction) => (a === 'invite' ? void invite() : onAction(a))
@@ -48,7 +48,7 @@ export default function HouseHero({ room, decor, board, onAction, onSettings }: 
     <section className="relative -mx-4 overflow-hidden bg-gradient-to-b from-accent/15 via-page to-page sm:mx-0 sm:rounded-3xl sm:ring-1 sm:ring-line">
       {/* La escena ocupa todo; cabecera y botones flotan encima sin tapar el centro de la habitación. */}
       <ScenePanel interactive mode={room.mode} travelers={trip.travelers} onAction={(a) => act(a === 'plan' ? 'board' : a)} board={board} place={dest}
-        layout={layout} shell={shell} hint={false} margin={0.9}
+        layout={layout} shell={shell} form={form} hint={false} margin={0.9}
         className="h-[58svh] min-h-[23rem] w-full rounded-none! border-0! bg-transparent! shadow-none! lg:h-[36rem]" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start gap-3 p-3 sm:p-4">

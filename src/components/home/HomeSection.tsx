@@ -8,6 +8,7 @@ import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import type { Item } from '../../lib/layout'
 import { useRoomScene } from '../../lib/roomScene'
+import { FORM_ICON, HOUSE_FORMS } from '../../lib/houseForm'
 import { ROOM_STYLES, STYLE_IDS } from '../../lib/roomStyle'
 import type { Profile, Trip, TripMode } from '../../lib/rooms'
 import type { RoomAction } from '../../three/furniture/specs'
@@ -35,6 +36,10 @@ interface Props {
   focusBeds?: boolean
 }
 
+/** Pastilla de elección (tipo de casa, estilo). */
+const chip = (on: boolean) => cx('flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm ring-1 transition',
+  on ? 'bg-accent/10 font-medium text-accent ring-accent/40' : 'bg-ink/5 text-ink-2 ring-ink/10 hover:bg-ink/10')
+
 /**
  * La casa del viaje: habitación 3D que refleja el viaje (camas, maletas, pizarra…)
  * y que el grupo puede decorar: mover, girar, pintar, quitar y añadir muebles, y cambiar paredes y suelo.
@@ -48,7 +53,7 @@ export default function HomeSection({ trip, mode, members, decor, onDecor, board
   /** Las camas llevan a «quién duerme dónde», justo debajo; el resto, a su sección. */
   const act = (a: RoomAction) => (a === 'sleep' ? bedsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : onAction(a))
 
-  const { countryStyle, style, layout, shell } = useRoomScene(trip, mode, decor)
+  const { countryStyle, style, layout, shell, tripForm, form } = useRoomScene(trip, mode, decor)
   // Abierta desde las camas de la casa: bajar a «quién duerme dónde» una vez.
   useEffect(() => {
     if (focusBeds) bedsRef.current?.scrollIntoView({ block: 'center' })
@@ -88,10 +93,10 @@ export default function HomeSection({ trip, mode, members, decor, onDecor, board
     <>
       <div className="relative">
         <ScenePanel interactive mode={mode} travelers={trip.travelers} onAction={act} board={board} place={trip.destination}
-          layout={layout} shell={shell} edit={edit} className="aspect-square w-full sm:aspect-[16/9]" />
+          layout={layout} shell={shell} form={form} edit={edit} className="aspect-square w-full sm:aspect-[16/9]" />
         {!editing && (
           <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-slate-950/70 px-3 py-1 text-xs text-white backdrop-blur">
-            {ROOM_STYLES[style].icon} {t(`style_${style}`)}{trip.destination && style === countryStyle ? ` · ${trip.destination.flag}` : ''}
+            {FORM_ICON[form]} {t(`form_${form}`)} · {t(`style_${style}`)}{trip.destination && style === countryStyle ? ` · ${trip.destination.flag}` : ''}
           </span>
         )}
         <div className="absolute right-3 bottom-3 flex gap-2">
@@ -126,13 +131,24 @@ export default function HomeSection({ trip, mode, members, decor, onDecor, board
             </div>
           ) : null /* la pista «toca un mueble…» ya está sobre la escena */}
           <div>
+            <p className="mb-1.5 text-xs font-medium tracking-wide text-ink-3 uppercase">{t('houseForm')}</p>
+            <div className="flex flex-wrap gap-2">
+              {HOUSE_FORMS.map((id) => (
+                <button key={id} type="button" aria-pressed={form === id}
+                  onClick={() => onDecor({ ...d, form: id === tripForm ? undefined : id })}
+                  className={chip(form === id)}>
+                  <span>{FORM_ICON[id]}</span> {t(`form_${id}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
             <p className="mb-1.5 text-xs font-medium tracking-wide text-ink-3 uppercase">{t('roomStyle')}</p>
             <div className="flex flex-wrap gap-2">
               {STYLE_IDS.map((id) => (
                 <button key={id} type="button" aria-pressed={style === id}
                   onClick={() => onDecor({ ...d, style: id === countryStyle ? undefined : id })}
-                  className={cx('flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm ring-1 transition',
-                    style === id ? 'bg-accent/10 font-medium text-accent ring-accent/40' : 'bg-ink/5 text-ink-2 ring-ink/10 hover:bg-ink/10')}>
+                  className={chip(style === id)}>
                   <span>{ROOM_STYLES[id].icon}</span> {t(`style_${id}`)}
                   {id === countryStyle && trip.destination && <span className="text-ink-4">· {trip.destination.flag}</span>}
                 </button>
