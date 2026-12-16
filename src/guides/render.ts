@@ -183,7 +183,7 @@ const header = (base: string, lang: Lang, guides: boolean) => `<header class="re
 </header>`
 
 /** Barra inferior del móvil, la misma que BottomBar. */
-const tabs = (base: string, lang: Lang, guides: boolean) => `<nav aria-label="VibeNest" class="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden">${zones(base, lang, guides).map((z) => `<a href="${z.href}"${z.on ? ' aria-current="page"' : ''} class="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[11px] transition ${z.on ? 'text-ink' : 'text-ink-3 hover:text-ink'}"><span class="grid h-8 w-12 place-items-center rounded-full transition ${z.on ? 'bg-nest-500/25' : ''}">${svg(z.icon, `h-5 w-5${z.on ? ' text-accent' : ''}`)}</span><span class="max-w-full truncate px-1">${z.label}</span></a>`).join('')}</nav>`
+const tabs = (base: string, lang: Lang, guides: boolean) => `<nav aria-label="VibeNest" class="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface px-2 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] backdrop-blur-lg lg:hidden">${zones(base, lang, guides).map((z) => `<a href="${z.href}"${z.on ? ' aria-current="page"' : ''} class="flex min-w-0 flex-1 flex-col items-center gap-1 pt-2.5 pb-1.5 text-[11px] transition ${z.on ? 'text-ink' : 'text-ink-3 hover:text-ink'}"><span class="grid h-8 w-12 place-items-center rounded-full transition ${z.on ? 'bg-nest-500/25' : ''}">${svg(z.icon, `h-5 w-5${z.on ? ' text-accent' : ''}`)}</span><span class="max-w-full truncate px-1">${z.label}</span></a>`).join('')}</nav>`
 
 /**
  * Antes de pintar: tu tema (claro u oscuro, como en la app) y, si tu app está en el otro idioma
@@ -247,7 +247,7 @@ function shell({ base, site, lang, path, alt, title, description, image, body, c
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>${headJs(lang, base + alt)}</script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">

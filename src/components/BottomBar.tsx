@@ -17,16 +17,17 @@ export interface BarItem {
 
 /**
  * Barra inferior del móvil: la misma en toda la app (fuera de un viaje, las zonas; dentro, las
- * secciones del viaje con la salida a «Viajes» siempre en el primer hueco). En ordenador no se pinta:
+ * secciones del viaje con la salida a «Viajes» siempre en el primer hueco). Con aire arriba y abajo y por encima de la
+ * barra de inicio del iPhone (safe-area; necesita viewport-fit=cover en index.html). En ordenador no se pinta:
  * allí manda la cabecera y la columna lateral. Las páginas reservan su alto con --navh (index.css).
  */
 export default function BottomBar({ items, label }: { items: BarItem[]; label: string }) {
   // En <body>: la cabecera y el <main> crean su propio apilamiento (z-10) y el contenido taparía la barra.
   return createPortal(
     <nav aria-label={label}
-      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden">
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface px-2 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] backdrop-blur-lg lg:hidden">
       {items.map(({ key, label: text, icon: Icon, media, active, href, onClick }) => {
-        const cls = cx('flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[11px] transition', active ? 'text-ink' : 'text-ink-3 hover:text-ink')
+        const cls = cx('flex min-w-0 flex-1 flex-col items-center gap-1 pt-2.5 pb-1.5 text-[11px] transition', active ? 'text-ink' : 'text-ink-3 hover:text-ink')
         const body = (
           <>
             <span className={cx('grid h-8 w-12 place-items-center rounded-full transition', active && 'bg-nest-500/25')}>
