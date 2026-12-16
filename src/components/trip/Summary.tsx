@@ -1,12 +1,12 @@
 import { CalendarHeart, Check, ChevronRight, Images } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import type { Activity } from '../../lib/activities'
-import { cx } from '../../lib/cx'
 import { useI18n, type TKey } from '../../lib/i18n'
 import { nextSteps, type NextStep, type StepId } from '../../lib/nextSteps'
 import type { Profile, Room, Trip } from '../../lib/rooms'
 import type { PackState } from '../../lib/tripDoc'
-import { tripPhase } from '../../lib/tripInfo'
+import { tripPhase, useWeather } from '../../lib/tripInfo'
+import { Ticket } from '../paper'
 import { GlassCard } from '../ui'
 import type { Step } from '../wizard/TripWizard'
 import RouteCard from './RouteCard'
@@ -49,6 +49,8 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
   const steps = nextSteps(room, activities, pack)
   const doneCount = steps.filter((s) => s.done).length
   const when = tripPhase(trip.start, trip.end)
+  const wx = useWeather(trip.destination?.lat, trip.destination?.lon, trip.start, trip.end)
+  const weather = wx === 'error' ? null : wx
 
   const open: Record<StepId, () => void> = {
     dest: () => onEdit('destination'), invite, stay: () => onEdit('stay'), plans: () => go('plan'), pack: () => go('pack'),
@@ -67,21 +69,29 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="space-y-5">
-          {/* Cuenta atrás: lo primero que quiere saber todo el grupo. */}
-          <div className="dark flex items-center gap-4 rounded-3xl bg-[#1f1a17]! p-5">
-            <p className="font-display text-5xl leading-none font-semibold text-ink">
-              {when.phase === 'before' ? when.left : when.phase === 'during' ? when.day : '✓'}
+          {/* Cuenta atrás como billete de avión: lo primero que quiere saber todo el grupo; en el talón, el tiempo. */}
+          <Ticket stub={weather && (
+            <p className="leading-tight">
+              <span className="block text-[10px] tracking-wider text-white/55 uppercase">{t(weather.kind === 'forecast' ? 'forecast' : 'typicalWeather')}</span>
+              <span className="mt-1 block font-display text-2xl font-semibold">{weather.max}°</span>
+              <span className="block text-xs text-white/60">{weather.min}° · {weather.rainyDays ? `${weather.rainyDays} ${t('rainyDays')}` : t('noRain')}</span>
             </p>
-            <div className="min-w-0">
-              <p className="font-semibold text-ink">
-                {when.phase === 'before' ? t(when.left === 1 ? 'dayToGo' : 'daysToGo')
-                  : when.phase === 'during' ? `${t('onTrip')} · ${t('dayN')} ${when.day}/${when.total}` : t('tripOver')}
+          )}>
+            <div className="flex items-center gap-4">
+              <p className="font-display text-5xl leading-none font-semibold">
+                {when.phase === 'before' ? when.left : when.phase === 'during' ? when.day : '✓'}
               </p>
-              <p className="truncate text-sm text-ink-3">
-                {trip.airport}{trip.destination?.iata ? ` → ${trip.destination.iata}` : trip.destination ? ` → ${trip.destination.city}` : ''}
-              </p>
+              <div className="min-w-0">
+                <p className="font-semibold">
+                  {when.phase === 'before' ? t(when.left === 1 ? 'dayToGo' : 'daysToGo')
+                    : when.phase === 'during' ? `${t('onTrip')} · ${t('dayN')} ${when.day}/${when.total}` : t('tripOver')}
+                </p>
+                <p className="truncate font-mono text-sm tracking-wide text-white/60">
+                  {trip.airport}{trip.destination?.iata ? ` → ${trip.destination.iata}` : trip.destination ? ` → ${trip.destination.city}` : ''}
+                </p>
+              </div>
             </div>
-          </div>
+          </Ticket>
 
           {when.phase === 'after' && (
             <button type="button" onClick={onWrapped} className="flex w-full items-center gap-3 rounded-3xl bg-[#b07d52] p-5 text-left text-white shadow-md transition hover:brightness-105">
@@ -107,28 +117,36 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
             <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-inset">
               <div className="h-full rounded-full bg-nest-500 transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
             </div>
+            {/* Solo lo que queda por hacer, cada paso lleva a su sitio; lo hecho, resumido en una línea. */}
             <ul>
-              {steps.map((s) => (
+              {steps.filter((s) => !s.done).map((s) => (
                 <li key={s.id} className="border-t border-line first:border-0">
                   <button type="button" onClick={open[s.id]} className="flex min-h-14 w-full items-center gap-3 py-2 text-left">
-                    <span className={cx('grid h-7 w-7 shrink-0 place-items-center rounded-full border-2',
-                      s.done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-ink/20')}>
-                      {s.done && <Check className="h-4 w-4" strokeWidth={3} />}
-                    </span>
+                    <span className="h-7 w-7 shrink-0 rounded-full border-2 border-ink/20" />
                     <span className="min-w-0 flex-1">
-                      <span className={cx('block font-medium', s.done ? 'text-ink-3' : 'text-ink')}>{t(STEP_TEXT[s.id])}</span>
+                      <span className="block font-medium text-ink">{t(STEP_TEXT[s.id])}</span>
                       <span className="block truncate text-sm text-ink-3">{detail(s)}</span>
                     </span>
-                    {!s.done && <ChevronRight className="h-5 w-5 shrink-0 text-ink-4" />}
+                    <ChevronRight className="h-5 w-5 shrink-0 text-ink-4" />
                   </button>
                 </li>
               ))}
             </ul>
+            {doneCount > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-line pt-3">
+                {steps.filter((s) => s.done).map((s) => (
+                  <button key={s.id} type="button" onClick={open[s.id]} title={detail(s)}
+                    className="flex items-center gap-1 rounded-full bg-inset px-2.5 py-1 text-xs text-ink-2 transition hover:text-ink">
+                    <Check className="h-3.5 w-3.5 text-accent" strokeWidth={3} /> {t(STEP_TEXT[s.id])}
+                  </button>
+                ))}
+              </div>
+            )}
           </GlassCard>
         </div>
 
         <div className="space-y-5">
-          <TripInfo trip={trip} />
+          <TripInfo trip={trip} weather={false} />
           {/* Cuadrar fechas solo tiene sentido con grupo: a solas ya sabes cuándo puedes. */}
           {when.phase === 'before' && room.members.length > 1 && (
             <button type="button" onClick={() => go('dates')} className="glass flex w-full items-center gap-3 rounded-2xl p-4 text-left transition hover:shadow-md">

@@ -225,3 +225,86 @@ input::-webkit-date-and-time-value {
 /* ¡Match! al deslizar: aparece con un pequeño rebote. */
 .sw-match { animation: sw-match 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 @keyframes sw-match { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
+
+/*
+ * ——— Piezas de papel de viaje (components/paper) ———
+ * El mismo idioma visual en toda la app: billete (cuenta atrás), etiqueta de maleta, ticket (gastos) y sello.
+ * Papel cálido en claro y en oscuro, sombras cortas y como mucho un giro pequeño: que se note el objeto sin recargar.
+ */
+:root {
+  --paper: #fffaf2;
+  --paper-ink: #2b2118;
+  --paper-line: rgb(43 33 24 / 0.12);
+}
+.dark {
+  --paper: #24201c;
+  --paper-ink: #f4ede4;
+  --paper-line: rgb(255 255 255 / 0.1);
+}
+/* Billete: oscuro, con la parte del talón separada por un perforado y dos muescas redondas. */
+.paper-ticket {
+  --notch: 0.7rem;
+  position: relative;
+  background: #1f1a17;
+  color: #faf6f0;
+  border-radius: 1.25rem;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.paper-perf {
+  border-left: 2px dashed rgb(255 255 255 / 0.22);
+}
+/* Etiqueta de maleta: cartón con agujero reforzado y su cordel. */
+.paper-tag {
+  position: relative;
+  background: #f5d77a;
+  color: #2b2118;
+  border-radius: 0.9rem 0.9rem 0.9rem 2.2rem;
+  box-shadow: 0 8px 20px -14px rgb(43 33 24 / 0.6);
+}
+.paper-tag::before {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-top: -0.45rem;
+  border-radius: 50%;
+  background: var(--page);
+  box-shadow: 0 0 0 3px #e7c35a;
+}
+/* Ticket de caja: papel con borde inferior dentado. */
+.paper-receipt {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: 0.5rem 0.5rem 0 0;
+  padding-bottom: 1.25rem;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  filter: drop-shadow(0 6px 10px rgb(43 33 24 / 0.08));
+}
+/* Sello: tinta coral, círculo doble y un giro que lo hace «estampado». Entra con un golpe corto. */
+.paper-stamp {
+  display: inline-grid;
+  place-items: center;
+  border: 3px double var(--color-nest-600);
+  color: var(--color-nest-600);
+  border-radius: 999px;
+  transform: rotate(-8deg);
+  animation: stamp-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.dark .paper-stamp {
+  border-color: var(--color-nest-300);
+  color: var(--color-nest-300);
+}
+@keyframes stamp-in {
+  from { transform: rotate(-8deg) scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-stamp { animation: none; }
+}

@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Paintbrush, Settings2, Share2 } from 'lucide-react'
+import { ArrowLeft, Check, Images, Paintbrush, Pin, Settings2, Share2 } from 'lucide-react'
 import { cx } from '../../lib/cx'
 import type { RoomDecor } from '../../lib/decor'
 import { useI18n, type TKey } from '../../lib/i18n'
@@ -16,7 +16,7 @@ import { useInvite } from './useInvite'
  * invitar en el botón de compartir, la ruta justo debajo y las camas al tocarlas o al decorar.
  */
 export type HouseAction = RoomAction | 'invite' | 'decorate' | 'board' | 'album' | 'swipe'
-const DOCK: Array<[HouseAction, string, TKey]> = [['board', '📌', 'tb_open'], ['album', '📸', 'dock_album']]
+const DOCK: Array<[HouseAction, typeof Pin, TKey]> = [['board', Pin, 'tb_open'], ['album', Images, 'dock_album']]
 
 /** Botón redondo flotante (sin `display`: cada uso pone el suyo). */
 const ROUND = 'h-11 w-11 shrink-0 place-items-center rounded-full bg-surface/90 text-ink shadow-sm backdrop-blur transition hover:bg-surface'
@@ -78,10 +78,10 @@ export default function HouseHero({ room, decor, board, onAction, onSettings }: 
           )}
         </div>
         <nav aria-label={t('tapObjects')} className="pointer-events-auto -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
-          {DOCK.map(([a, icon, label]) => (
+          {DOCK.map(([a, Icon, label]) => (
             <button key={a} type="button" onClick={() => act(a)}
               className="flex shrink-0 items-center gap-1.5 rounded-2xl bg-surface/90 px-3.5 py-2.5 text-sm font-medium text-ink shadow-sm ring-1 ring-line backdrop-blur transition hover:bg-surface active:scale-95">
-              <span aria-hidden="true">{icon}</span> {t(label)}
+              <Icon className="h-4 w-4 text-accent" aria-hidden="true" /> {t(label)}
             </button>
           ))}
           <button type="button" onClick={() => act('decorate')}

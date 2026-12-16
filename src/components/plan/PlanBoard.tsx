@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, CalendarRange, ChevronRight, Hourglass, Lightbulb, Plus, Trophy } from 'lucide-react'
+import { CalendarDays, CalendarRange, ChevronRight, Heart, Hourglass, Lightbulb, Plus, Trophy } from 'lucide-react'
 import {
-  ACT_CATS, autoSchedule, bySlot, CAT_EMOJI, isWeekend, organizeTrip, plannedSpend, tripCalendar, tripSuggestions, type ActCat, type ActDraft,
+  ACT_CATS, autoSchedule, bySlot, isWeekend, organizeTrip, plannedSpend, tripCalendar, tripSuggestions, type ActCat, type ActDraft,
   type Activity,
 } from '../../lib/activities'
 import { euros, parseEuros } from '../../lib/budget'
@@ -10,6 +10,7 @@ import { useI18n } from '../../lib/i18n'
 import type { Profile, Trip } from '../../lib/rooms'
 import { Button, Chip, GlassCard } from '../ui'
 import ActivityRow from './ActivityRow'
+import CatIcon from './CatIcon'
 
 /** En estancias largas no se listan todos los días vacíos (serían meses): solo los que tienen planes. */
 const MAX_LISTED_DAYS = 21
@@ -84,25 +85,26 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
 
   return (
     <div className="space-y-5">
-      {/* Resumen en cifras (el título «Plan» ya está arriba). */}
-      <GlassCard className="flex flex-wrap items-center justify-around gap-x-6 gap-y-3 p-4">
-        {[[activities.length, t('plansCount')], [`${planned}/${calendar.length}`, t('daysPlanned')], [euros(spend, lang), t('perPersonShort')]].map(([v, l]) => (
-          <div key={String(l)} className="text-center">
-            <p className="text-2xl font-bold text-ink">{v}</p>
-            <p className="text-xs text-ink-3">{l}</p>
-          </div>
-        ))}
-        {/* Deslizar sirve para encontrar lo que gusta a todos: a solas no hay «match» posible. */}
-        {members.length > 1 && <button type="button" onClick={onSwipe}
+      {/* Resumen en cifras (el título «Plan» ya está arriba): solo cuando hay algo que contar, nada de ceros. */}
+      {activities.length > 0 && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-3">
+          {[[activities.length, t('plansCount')], [`${planned}/${calendar.length}`, t('daysPlanned')], [euros(spend, lang), t('perPersonShort')]].map(([v, l]) => (
+            <span key={String(l)}><b className="font-semibold text-ink">{v}</b> {l}</span>
+          ))}
+        </p>
+      )}
+      {/* Deslizar sirve para encontrar lo que gusta a todos: a solas no hay «match» posible. */}
+      {members.length > 1 && (
+        <button type="button" onClick={onSwipe}
           className="flex w-full items-center gap-3 rounded-2xl bg-accent/10 px-4 py-3 text-left ring-1 ring-accent/25 transition hover:bg-accent/15 active:scale-[.99]">
-          <span className="text-2xl" aria-hidden="true">❤️</span>
+          <Heart className="h-6 w-6 shrink-0 fill-accent/20 text-accent" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-ink">{t('sw_title')}</span>
             <span className="block text-sm text-ink-3">{t('sw_cta')}</span>
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 text-accent" />
-        </button>}
-      </GlassCard>
+        </button>
+      )}
 
       {/* Organización automática: aparece mientras no haya nada con día */}
       {!planned && ideas.length > 0 && (
@@ -136,10 +138,16 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
         </GlassCard>
       )}
 
-      {/* Itinerario */}
-      <div className="space-y-3">
+      {/* Itinerario: solo cuando ya hay planes (antes lo explica «¿Os organizo el viaje?»). Los días libres, en una línea. */}
+      {activities.length > 0 && <div className="space-y-3">
         <p className="flex items-center gap-2 font-semibold text-ink"><CalendarDays className="h-4 w-4 text-accent" /> {t('itinerary')}</p>
-        {listed.map((i) => (
+        {listed.map((i) => !byDay[i].length ? (
+          <p key={i} className="flex flex-wrap items-baseline gap-x-2 rounded-2xl border border-dashed border-line px-4 py-2.5 text-sm">
+            <span className="font-medium text-ink-2">{t('dayN')} {i + 1}</span>
+            <span className="text-ink-3 first-letter:uppercase">{fmt.format(calendar[i].date)}</span>
+            <span className="ml-auto text-ink-4 italic">{t('freeDay')}</span>
+          </p>
+        ) : (
           <GlassCard key={i} className="p-4">
             <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
               <span className="font-semibold text-ink">{t('dayN')} {i + 1}</span>
@@ -147,11 +155,11 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
               {isWeekend(calendar[i].date) && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">{t('weekendTag')}</span>}
               {cities.length > 1 && calendar[i].city && <span className="text-xs text-accent">· {calendar[i].city}</span>}
             </p>
-            {byDay[i].length ? <ul className="space-y-2">{byDay[i].map(row)}</ul> : <p className="text-sm text-ink-4 italic">{t('freeDay')}</p>}
+            <ul className="space-y-2">{byDay[i].map(row)}</ul>
           </GlassCard>
         ))}
         {!listed.length && <p className="text-sm text-ink-3">{t('longStayHint')}</p>}
-      </div>
+      </div>}
       {/* Ideas por añadir: después de vuestro plan, que es lo importante */}
       <GlassCard className="p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -169,7 +177,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
               <li key={`${d.city}-${d.title}`}>
                 <button type="button" onClick={() => add(d)}
                   className="group flex w-full items-center gap-3 rounded-xl border border-dashed border-ink/15 p-3 text-left transition hover:border-nest-400 hover:bg-ink/5">
-                  <span className="text-xl">{CAT_EMOJI[d.cat]}</span>
+                  <CatIcon cat={d.cat} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-ink">{d.title}</span>
                     <span className="text-xs text-ink-3">
@@ -199,6 +207,8 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
 /** Añadir un plan propio: título, tipo, precio y día (todo opcional salvo el título). */
 function OwnPlanForm({ cities, days, onAdd }: { cities: string[]; days: string[]; onAdd: (d: ActDraft, day?: number) => void }) {
   const { t } = useI18n()
+  /** Plegado hasta que lo pides: cinco campos a la vista cargan la pantalla y casi siempre se usan las ideas. */
+  const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [cat, setCat] = useState<ActCat>('other')
   const [price, setPrice] = useState('')
@@ -211,13 +221,20 @@ function OwnPlanForm({ cities, days, onAdd }: { cities: string[]; days: string[]
     setTitle('')
     setPrice('')
   }
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-4 flex items-center gap-1.5 border-t border-line pt-4 text-sm font-medium text-accent hover:underline">
+        <Plus className="h-4 w-4" /> {t('addOwnPlan')}
+      </button>
+    )
+  }
   return (
     <form className="mt-4 grid grid-cols-[7.5rem_4.5rem_minmax(0,1fr)] gap-2 border-t border-ink/10 pt-4 lg:grid-cols-[minmax(0,1fr)_8rem_5rem_10rem_auto]"
       onSubmit={(e) => { e.preventDefault(); submit() }}>
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('ownPlanPh')} aria-label={t('addPlan')} maxLength={80}
+      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('ownPlanPh')} aria-label={t('addPlan')} maxLength={80} autoFocus
         className={cx(field, 'col-span-3 min-w-0 lg:col-span-1')} />
       <select aria-label={t('category')} value={cat} onChange={(e) => setCat(e.target.value as ActCat)} className={cx(field, 'min-w-0 px-2')}>
-        {ACT_CATS.map((c) => <option key={c} value={c}>{CAT_EMOJI[c]} {t(`cat_${c}`)}</option>)}
+        {ACT_CATS.map((c) => <option key={c} value={c}>{t(`cat_${c}`)}</option>)}
       </select>
       <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="€" inputMode="decimal" aria-label={t('pricePP')} className={cx(field, 'min-w-0')} />
       <select aria-label={t('day')} value={day} onChange={(e) => setDay(e.target.value)} className={cx(field, 'min-w-0 px-2')}>

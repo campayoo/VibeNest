@@ -21,10 +21,11 @@ function Row({ icon: Icon, title, children }: { icon: typeof Sun; title: string;
  * Lo práctico del destino en una sola tarjeta: tiempo esperado, cambio de moneda
  * (con conversor rápido) y si hace falta adaptador de enchufe. La cuenta atrás va aparte, en el Resumen.
  */
-export default function TripInfo({ trip }: { trip: Trip }) {
+/** `weather={false}` cuando el tiempo ya se ve en otro sitio (el talón del billete en Casa). */
+export default function TripInfo({ trip, weather: showWeather = true }: { trip: Trip; weather?: boolean }) {
   const { t, lang } = useI18n()
   const dest = trip.destination
-  const wx = useWeather(dest?.lat, dest?.lon, trip.start, trip.end)
+  const wx = useWeather(showWeather ? dest?.lat : undefined, dest?.lon, trip.start, trip.end)
   const weather = wx === 'error' ? null : wx
   const info = dest ? COUNTRY_INFO[isoFromFlag(dest.flag) ?? ''] : undefined
   const fx = useRate(info?.[0])
@@ -35,14 +36,15 @@ export default function TripInfo({ trip }: { trip: Trip }) {
   // Solo lo que cambia respecto a casa: «euro, como en casa» o «enchufes como en España» no aportan nada.
   const showMoney = !!info && info[0] !== 'EUR'
   const showPlugs = !!info && needsAdapter(info[1])
-  if (wx === 'error' && !showMoney && !showPlugs) return null
+  const showWx = showWeather && wx !== 'error'
+  if (!showWx && !showMoney && !showPlugs) return null
   const nf = (n: number, d = 2) => n.toLocaleString(lang, { maximumFractionDigits: n >= 100 ? 0 : d })
 
   return (
     <GlassCard className="px-4 py-1">
       <ul>
         {/* Sin datos del tiempo (sin conexión o servicio caído) la fila no aparece: mejor nada que un «no disponible». */}
-        {wx !== 'error' && <Row icon={weather && weather.rainyDays > weather.days / 3 ? CloudRain : Sun} title={weather?.kind === 'forecast' ? t('forecast') : t('typicalWeather')}>
+        {showWx && <Row icon={weather && weather.rainyDays > weather.days / 3 ? CloudRain : Sun} title={weather?.kind === 'forecast' ? t('forecast') : t('typicalWeather')}>
           {weather ? (
             <p className="text-ink"><b className="font-semibold">{weather.max}°</b> <span className="text-ink-3">/ {weather.min}°</span>
               <span className="block text-xs text-ink-3">{weather.rainyDays ? `${weather.rainyDays} ${t('rainyDays')}` : t('noRain')}</span></p>

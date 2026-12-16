@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
-import { Camera, Download, Pin, PinOff, Play, Trash2, X } from 'lucide-react'
+import { Camera, Download, Images, Pin, PinOff, Play, Trash2, X } from 'lucide-react'
 import { mediaUrl, uploadMedia, type Photo, type UploadError } from '../../lib/album'
 import { cx } from '../../lib/cx'
 import { useI18n, type TKey } from '../../lib/i18n'
@@ -86,7 +86,7 @@ export default function AlbumSection({ code, me, members, photos, onPut, onRemov
 
       {!photos.length ? (
         <GlassCard className="grid place-items-center gap-2 p-10 text-center">
-          <span className="text-5xl">📸</span>
+          <Images className="h-12 w-12 text-accent" strokeWidth={1.5} aria-hidden="true" />
           <p className="font-display text-xl font-semibold text-ink">{t('al_empty')}</p>
           <p className="max-w-sm text-sm text-ink-3">{t('al_emptyText')}</p>
         </GlassCard>

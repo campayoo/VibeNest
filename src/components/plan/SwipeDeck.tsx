@@ -1,6 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { Heart, X } from 'lucide-react'
-import { CAT_EMOJI, tripSuggestions, type ActCat, type Activity, type ActDraft } from '../../lib/activities'
+import { CAT_ICON } from './CatIcon'
+import { tripSuggestions, type ActCat, type Activity, type ActDraft } from '../../lib/activities'
 import { euros } from '../../lib/budget'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
@@ -10,6 +11,12 @@ import { Avatar, Button } from '../ui'
 import Dialog from '../Dialog'
 
 /** Fondo de cada carta según el tipo de plan. */
+/** Icono grande de la carta (un componente para que el linter no vea un componente creado durante el render). */
+function CatGlyph({ cat }: { cat: ActCat }) {
+  const Icon = CAT_ICON[cat]
+  return <Icon className="h-24 w-24" strokeWidth={1.5} />
+}
+
 const CAT_BG: Record<ActCat, string> = {
   sight: 'from-amber-300 to-orange-400', tour: 'from-sky-300 to-indigo-400', food: 'from-rose-300 to-red-400',
   night: 'from-violet-400 to-fuchsia-600', nature: 'from-emerald-300 to-teal-500', beach: 'from-cyan-300 to-sky-500',
@@ -113,7 +120,7 @@ export default function SwipeDeck({ code, trip, me, members, activities, votes, 
     const fans = (c.act ? votes.get(c.act.id) ?? [] : []).map((id) => members.find((m) => m.id === id)).filter((m): m is Profile => !!m)
     return (
       <>
-        <span className={cx('grid flex-1 place-items-center bg-gradient-to-br text-8xl', CAT_BG[c.draft.cat])}>{CAT_EMOJI[c.draft.cat]}</span>
+        <span className={cx('grid flex-1 place-items-center bg-gradient-to-br text-white/90', CAT_BG[c.draft.cat])}><CatGlyph cat={c.draft.cat} /></span>
         <span className="block space-y-1.5 bg-surface p-5">
           <span className="block font-display text-2xl leading-tight font-semibold text-ink">{c.draft.title}</span>
           <span className="block text-sm text-ink-3">

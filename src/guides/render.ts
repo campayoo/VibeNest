@@ -6,15 +6,18 @@
  * y cálculos que la app, para que Google pueda leerlas: la app usa rutas con # que no se indexan.
  * Son HTML plano con un poco de CSS: cargan al instante y cada una lleva al planificador del destino.
  */
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { toSuggestion } from '../ai/local'
+import CatIcon from '../components/plan/CatIcon'
 import { COUNTRY_INFO, isoFromFlag, needsAdapter } from '../data/countryInfo'
 import { cityName, DESTINATIONS, INTERESTS, type Destination, type Interest } from '../data/destinations'
 import { DEST_PHOTOS } from '../data/photos'
 import { stayNightly, STAYS, type StayType } from '../data/stays'
-import { CAT_EMOJI, organizeTrip, suggestionsFor, tripCalendar } from '../lib/activities'
+import { type ActCat, organizeTrip, suggestionsFor, tripCalendar } from '../lib/activities'
 import { baseFlight, estimate } from '../lib/budget'
 import { dict, type Lang } from '../lib/i18n'
-import { pennants, ROOM_STYLES, styleFor } from '../lib/roomStyle'
+import { pennants, styleFor } from '../lib/roomStyle'
 import { defaultTrip, type Trip, type TripMode } from '../lib/rooms'
 import { STATIC_PATHS } from '../lib/sitePaths'
 import { legalPages } from './legal'
@@ -62,7 +65,7 @@ const TX = {
     days: 'días', perPersonNight: '/pers. y noche', perPerson: 'por persona', free: 'Gratis', mustSee: 'Imprescindible', arrival: 'llegada y paseo libre',
     houseOf: (c: string) => `Vuestra casa en ${c}`, houseTitle: (style: string) => `Una casa ${style.toLowerCase()}`,
     houseText: 'En VibeNest cada destino tiene su propia casa, y cada objeto es una parte del viaje. Tocad uno para ver qué abre.',
-    houseWait: 'Preparando la casa…', houseHint: '👆 Toca la maleta, la hucha, la pizarra o las camas', houseCta: 'Montar el viaje y decorar la casa',
+    houseWait: 'Preparando la casa…', houseHint: 'Toca la maleta, la hucha, la pizarra o las camas', houseCta: 'Montar el viaje y decorar la casa',
     parts: ['Vuelo', 'Alojamiento', 'Comida', 'Planes y transporte'], modes: ['Ahorrando', 'Equilibrado', 'Con caprichos'],
     title: (c: string, p: string) => `${c} con amigos: qué hacer y cuánto cuesta (${p} en ${DAYS} días)`,
     description: (c: string, low: string, months: string) => `Guía de ${c} para ir en grupo: presupuesto de ${DAYS} días desde ${low}, mejores planes, plan de fin de semana, dónde dormir y mejor época (${months}).`,
@@ -89,7 +92,7 @@ const TX = {
     days: 'days', perPersonNight: '/person/night', perPerson: 'per person', free: 'Free', mustSee: 'Must-see', arrival: 'arrival and a free stroll',
     houseOf: (c: string) => `Your house in ${c}`, houseTitle: (style: string) => `A ${style.toLowerCase()} house`,
     houseText: 'In VibeNest every destination has its own house, and every object is a part of the trip. Tap one to see what it opens.',
-    houseWait: 'Getting the house ready…', houseHint: '👆 Tap the suitcase, the piggy bank, the whiteboard or the beds', houseCta: 'Set up the trip and decorate the house',
+    houseWait: 'Getting the house ready…', houseHint: 'Tap the suitcase, the piggy bank, the whiteboard or the beds', houseCta: 'Set up the trip and decorate the house',
     parts: ['Flight', 'Stay', 'Food', 'Activities and transport'], modes: ['On a budget', 'Balanced', 'Treat yourselves'],
     title: (c: string, p: string) => `${c} with friends: what to do and what it costs (${p} for ${DAYS} days)`,
     description: (c: string, low: string, months: string) => `A guide to ${c} for groups: a ${DAYS}-day budget from ${low}, the best things to do, a weekend plan, where to stay and the best time to go (${months}).`,
@@ -151,6 +154,9 @@ const C = {
   row: 'glass my-2.5 flex items-center gap-3 rounded-2xl p-2.5 transition hover:shadow-md',
   small: 'text-sm text-ink-3',
 }
+
+/** Icono del tipo de plan: el mismo componente que en la app, pintado a HTML. */
+const catIcon = (cat: ActCat) => renderToStaticMarkup(createElement(CatIcon, { cat }))
 
 /** Iconos del menú (trazos de lucide, los mismos que en la app). */
 const ICON = {
@@ -309,7 +315,7 @@ function houseSection(d: Destination, lang: Lang, plannerUrl: string): string {
 <div class="flags" aria-hidden="true">${strip}</div>
 <div class="px-[18px] pt-1.5 pb-[18px]">
 <p class="${C.label} mt-2.5">${esc(tx.houseOf(city))}</p>
-<h2 id="casa" class="mt-1 mb-1 text-2xl font-semibold">${esc(tx.houseTitle(dict[lang][`style_${style}`]))} ${ROOM_STYLES[style].icon}</h2>
+<h2 id="casa" class="mt-1 mb-1 text-2xl font-semibold">${esc(tx.houseTitle(dict[lang][`style_${style}`]))}</h2>
 <p class="mb-2.5 text-ink-3">${tx.houseText}</p>
 <div class="room" data-room data-city="${esc(city)}" data-flag="${d.flag}" data-tags="${d.tags.join(',')}" data-people="${PEOPLE}"><p class="wait"><b>${d.flag}</b>${tx.houseWait}</p></div>
 <p class="mt-2.5 mb-3.5 min-h-11 rounded-xl bg-inset px-3.5 py-2.5 text-sm font-semibold" data-room-caption aria-live="polite">${tx.houseHint}</p>
@@ -371,7 +377,7 @@ ${parts.map(([n, v]) => `<div class="bar"><span>${n}</span><i><b style="width:${
 </div>
 
 <h2 class="${C.h2}">${esc(tx.todo(city))}</h2>
-<ul class="${C.card} divide-y divide-line py-1">${ideas.map((a) => `<li class="flex items-center gap-3 py-3"><span class="text-2xl">${CAT_EMOJI[a.cat]}</span><span class="flex-1"><b class="font-semibold">${esc(a.title)}</b><br><span class="${C.small}">${a.price ? `≈ ${money(a.price)} ${tx.perPerson}` : a.price === 0 ? tx.free : tx.mustSee}${a.hours ? ` · ${a.hours} h` : ''}</span></span></li>`).join('')}</ul>
+<ul class="${C.card} divide-y divide-line py-1">${ideas.map((a) => `<li class="flex items-center gap-3 py-3">${catIcon(a.cat)}<span class="flex-1"><b class="font-semibold">${esc(a.title)}</b><br><span class="${C.small}">${a.price ? `≈ ${money(a.price)} ${tx.perPerson}` : a.price === 0 ? tx.free : tx.mustSee}${a.hours ? ` · ${a.hours} h` : ''}</span></span></li>`).join('')}</ul>
 
 <h2 class="${C.h2}">${tx.weekend}</h2>
 <div class="${C.card}">${days.map((day) => `<p class="my-1.5"><b class="font-semibold capitalize">${day.name}</b> · ${day.acts.length ? day.acts.map((a) => esc(a.title)).join(' · ') : tx.arrival}</p>`).join('')}

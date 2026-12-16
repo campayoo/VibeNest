@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, MapPin, Receipt, Sun } from 'lucide-react'
-import { bySlot, CAT_EMOJI, mapsUrl, SLOTS, type Activity, type Slot } from '../../lib/activities'
+import CatIcon from '../plan/CatIcon'
+import { bySlot, mapsUrl, SLOTS, type Activity, type Slot } from '../../lib/activities'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
 import { tripDays, type Trip } from '../../lib/rooms'
@@ -44,7 +45,7 @@ export default function TodayCard({ trip, activities, day, preview, go }: Props)
         <ol className="space-y-2">
           {today.map((a) => (
             <li key={a.id} className={cx('flex items-center gap-3 rounded-xl p-3', a === next ? 'bg-accent/10 ring-1 ring-accent/40' : 'bg-inset', a.done && 'opacity-60')}>
-              <span className="text-xl">{CAT_EMOJI[a.cat]}</span>
+              <CatIcon cat={a.cat} />
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-medium text-ink-3 uppercase">{t(`slot_${a.slot ?? 'pm'}`)}{a === next ? ` · ${t('upNext')}` : ''}</span>
                 <span className="block font-medium text-ink">{a.title}</span>
