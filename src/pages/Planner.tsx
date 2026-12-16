@@ -28,6 +28,7 @@ export default function Planner({ destId }: { destId: string }) {
   /** Con perfil ya hecho no se vuelve a pedir el nombre. */
   const [known] = useState(() => !!loadProfile()?.name)
   const [name, setName] = useState(() => loadProfile()?.name ?? '')
+  const [photoBroken, setPhotoBroken] = useState(false)
   const [when, setWhen] = useState(() => weekendAfter(28))
   const [people, setPeople] = useState(4)
   const photo = usePlacePhoto(dest?.city, undefined, dest?.id)
@@ -75,10 +76,10 @@ export default function Planner({ destId }: { destId: string }) {
         <a href={`${import.meta.env.BASE_URL}guias/`} className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
           <ArrowLeft className="h-4 w-4" /> {t('allGuides')}
         </a>
-        {/* Sin foto (aún cargando o sin conexión) no se deja un hueco gris: basta la bandera en el título. */}
-        {photo && (
+        {/* Sin foto (aún cargando, sin conexión o la imagen falla) no se deja un hueco gris: basta la bandera en el título. */}
+        {photo && !photoBroken && (
           <div className="relative h-44 overflow-hidden rounded-3xl bg-inset">
-            <img src={photo} alt="" className="h-full w-full object-cover" />
+            <img src={photo} alt="" className="h-full w-full object-cover" onError={() => setPhotoBroken(true)} />
             <span className="absolute right-4 bottom-3 text-4xl">{dest.flag}</span>
           </div>
         )}

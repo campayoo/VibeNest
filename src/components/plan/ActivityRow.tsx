@@ -14,7 +14,7 @@ const selectCls = 'rounded-lg border border-ink/10 bg-inset px-2 py-1 text-xs te
  * hecha/no hecha y enlaces a mapa y entradas.
  * Ya colocada en un día se ve limpia (momento del día y votos); los ajustes se abren con la flecha.
  */
-export default function ActivityRow({ a, days, voters, me, onChange, onRemove, onVote }: {
+export default function ActivityRow({ a, days, voters, me, showCity, onChange, onRemove, onVote }: {
   a: Activity
   /** Etiquetas de los días del viaje para el selector. */
   days: string[]
@@ -24,6 +24,8 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
   onRemove: () => void
   /** Sin él, la votación está cerrada y el botón solo muestra los votos. */
   onVote?: () => void
+  /** La ciudad solo se enseña en viajes con varias paradas. */
+  showCity?: boolean
 }) {
   const { t, lang } = useI18n()
   const voted = voters.some((v) => v.id === me)
@@ -39,22 +41,23 @@ export default function ActivityRow({ a, days, voters, me, onChange, onRemove, o
           {a.done ? <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-300" /> : CAT_EMOJI[a.cat]}
         </button>
         <div className="min-w-0 flex-1">
-          <InlineEdit label={t('activity')} value={a.title} onCommit={(v) => set({ title: v.slice(0, 80) })}
+          <InlineEdit quiet label={t('activity')} value={a.title} onCommit={(v) => set({ title: v.slice(0, 80) })}
             className={cx('font-medium text-ink', a.done && 'line-through')} />
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-3">
-            <InlineEdit type="number" label={t('pricePP')} value={a.price ?? 0}
+            <InlineEdit quiet type="number" label={t('pricePP')} value={a.price ?? 0}
               display={<span>{a.price ? `${euros(a.price, lang)} ${t('pp')}` : a.price === 0 ? t('freeEntry') : t('addPrice')}</span>}
               onCommit={(v) => set({ price: Math.min(parseEuros(v) ?? 0, 5000) })} />
             {a.day !== undefined && <span className="rounded-full bg-ink/5 px-1.5 font-medium text-ink-2">{t(`slot_${a.slot ?? 'pm'}`)}</span>}
             {a.hours ? <span>· ~{a.hours} h</span> : null}
-            {a.city && <span>· {a.city}</span>}
+            {showCity && a.city && <span>· {a.city}</span>}
           </p>
         </div>
-        <button type="button" onClick={onVote} disabled={!onVote} aria-pressed={voted} title={t('vote')}
+        {/* Votar solo con grupo (o si ya hay votos que enseñar). */}
+        {(onVote || voters.length > 0) && <button type="button" onClick={onVote} disabled={!onVote} aria-pressed={voted} title={t('vote')}
           className={cx('flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm ring-1 transition',
             voted ? 'bg-nest-500/30 text-ink ring-nest-400' : 'text-ink-2 ring-ink/10 enabled:hover:ring-ink/30')}>
           <ThumbsUp className="h-3.5 w-3.5" /> {voters.length || ''}
-        </button>
+        </button>}
         {a.day !== undefined && (
           <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t('settings')} title={t('settings')}
             className="-mr-1 grid h-8 w-7 shrink-0 place-items-center rounded-md text-ink-3 hover:bg-ink/10 hover:text-ink">

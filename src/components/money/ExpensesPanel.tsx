@@ -58,14 +58,12 @@ export default function ExpensesPanel({ me, members, expenses, onPut, onRemove }
   return (
     <GlassCard className="space-y-5 p-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold text-ink"><Receipt className="h-5 w-5 text-accent" /> {t('groupExpenses')}</h2>
-          <p className="text-sm text-ink-3">{t('groupExpensesText')}</p>
-        </div>
-        <p className="ml-auto flex flex-col items-end">
+        <h2 className="flex items-center gap-2 text-xl font-semibold text-ink"><Receipt className="h-5 w-5 text-accent" /> {t('groupExpenses')}</h2>
+        {/* El total aparece con el primer gasto: «0,00 € gastado» no dice nada. */}
+        {expenses.length > 0 && <p className="ml-auto flex flex-col items-end">
           <span className="font-display text-2xl font-semibold text-ink">{eur(total)}</span>
           <span className="text-xs text-ink-3">{t('spentSoFar')}</span>
-        </p>
+        </p>}
       </div>
 
       {/* Nuevo gasto */}
@@ -74,7 +72,8 @@ export default function ExpensesPanel({ me, members, expenses, onPut, onRemove }
           <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t('expenseWhat')} aria-label={t('expenseWhat')} maxLength={60} className={cx(field, 'min-w-0')} />
           <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="€" inputMode="decimal" aria-label={t('amount')} className={cx(field, 'min-w-0 text-right')} />
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-ink-3">
+        {/* Quién paga y entre quién solo importa con grupo; a solas todo es tuyo. */}
+        {members.length > 1 && <div className="flex flex-wrap items-center gap-2 text-sm text-ink-3">
           {t('paidBy')}
           <select value={paidBy} onChange={(e) => setPaidBy(e.target.value)} aria-label={t('paidBy')} className={cx(field, 'py-1')}>
             {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -87,7 +86,7 @@ export default function ExpensesPanel({ me, members, expenses, onPut, onRemove }
               <Avatar {...m} size={20} /> {m.name}
             </button>
           ))}
-        </div>
+        </div>}
         <Button type="submit" className="w-full py-2" disabled={!valid}><Plus className="h-4 w-4" /> {t('addExpenseShared')}</Button>
       </form>
 

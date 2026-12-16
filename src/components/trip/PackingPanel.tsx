@@ -58,7 +58,8 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
             {extra.qty && extra.qty > 1 && <span className="ml-1.5 rounded bg-ink/10 px-1.5 text-xs text-ink-2">×{extra.qty}</span>}
           </span>
         </button>
-        {extra.shared && (
+        {/* «Lo llevo yo» reparte lo común (botiquín, altavoz…): solo tiene sentido si viaja más gente. */}
+        {extra.shared && members.length > 1 && (
           <button type="button" onClick={() => toggle('claims', id)}
             className={cx('flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px]',
               who.length ? 'bg-nest-500/25 text-accent' : 'bg-amber-400/15 text-amber-800 dark:text-amber-300')}>
@@ -67,7 +68,7 @@ export default function PackingPanel({ trip, me, members, packs, onPack }: Props
           </button>
         )}
         <button type="button" aria-label={`${t('remove')}: ${label}`} onClick={extra.onRemove}
-          className="shrink-0 text-ink-4 opacity-50 group-hover:opacity-100 hover:text-rose-600 dark:hover:text-rose-300"><X className="h-4 w-4" /></button>
+          className="shrink-0 text-ink-4 opacity-30 group-hover:opacity-100 focus-visible:opacity-100 hover:text-rose-600 dark:hover:text-rose-300"><X className="h-4 w-4" /></button>
       </li>
     )
   }

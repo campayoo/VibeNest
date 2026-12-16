@@ -32,6 +32,10 @@ export default function TripInfo({ trip }: { trip: Trip }) {
   const [amount, setAmount] = useState('20')
   if (!dest) return null
 
+  // Solo lo que cambia respecto a casa: «euro, como en casa» o «enchufes como en España» no aportan nada.
+  const showMoney = !!info && info[0] !== 'EUR'
+  const showPlugs = !!info && needsAdapter(info[1])
+  if (wx === 'error' && !showMoney && !showPlugs) return null
   const nf = (n: number, d = 2) => n.toLocaleString(lang, { maximumFractionDigits: n >= 100 ? 0 : d })
 
   return (
@@ -44,23 +48,21 @@ export default function TripInfo({ trip }: { trip: Trip }) {
               <span className="block text-xs text-ink-3">{weather.rainyDays ? `${weather.rainyDays} ${t('rainyDays')}` : t('noRain')}</span></p>
           ) : <p className="text-sm text-ink-4">…</p>}
         </Row>}
-        {info && (
+        {showMoney && (
           <Row icon={Wallet} title={t('currency')}>
-            {info[0] === 'EUR' ? (
-              <p className="text-sm text-ink">€ · <span className="text-ink-3">{t('sameCurrency')}</span></p>
-            ) : rate ? (
+            {rate ? (
               <label className="flex flex-wrap items-center justify-end gap-x-1 text-sm whitespace-nowrap text-ink-3">
                 <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" aria-label="€"
                   className="w-14 rounded-md bg-inset px-1.5 py-0.5 text-right text-ink focus:outline-none" />
-                € ≈ <span className="font-semibold text-ink">{nf((Number(amount.replace(',', '.')) || 0) * rate, 0)} {info[0]}</span>
+                € ≈ <span className="font-semibold text-ink">{nf((Number(amount.replace(',', '.')) || 0) * rate, 0)} {info![0]}</span>
               </label>
             ) : <p className="text-sm text-ink-4">{info[0]}</p>}
           </Row>
         )}
-        {info && (
+        {showPlugs && (
           <Row icon={Plug} title={t('plugs')}>
             <p className="text-ink"><b className="font-semibold">{info[1]}</b>
-              <span className="block text-xs text-ink-3">{needsAdapter(info[1]) ? t('needAdapter') : t('noAdapter')}</span></p>
+              <span className="block text-xs text-ink-3">{t('needAdapter')}</span></p>
           </Row>
         )}
       </ul>

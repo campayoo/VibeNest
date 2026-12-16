@@ -129,7 +129,8 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
 
         <div className="space-y-5">
           <TripInfo trip={trip} />
-          {when.phase === 'before' && (
+          {/* Cuadrar fechas solo tiene sentido con grupo: a solas ya sabes cuándo puedes. */}
+          {when.phase === 'before' && room.members.length > 1 && (
             <button type="button" onClick={() => go('dates')} className="glass flex w-full items-center gap-3 rounded-2xl p-4 text-left transition hover:shadow-md">
               <CalendarHeart className="h-6 w-6 shrink-0 text-accent" />
               <span className="min-w-0 flex-1">

@@ -135,11 +135,14 @@ export function InlineEdit({
   label,
   type = 'text',
   className,
+  quiet,
 }: {
   value: string | number
   onCommit: (v: string) => void
   /** Cómo se muestra el valor sin editar (p. ej. formateado en euros). */
   display?: ReactNode
+  /** En listas largas el lápiz solo aparece al pasar el ratón o con el foco: se sigue editando al tocar. */
+  quiet?: boolean
   /** Nombre accesible del campo. */
   label: string
   type?: 'text' | 'number'
@@ -157,7 +160,7 @@ export function InlineEdit({
         {/* El lector dice «Actividad: Museo…»: qué campo es y su valor visible (WCAG 2.5.3). */}
         <span className="sr-only">{label}: </span>
         {display ?? value}
-        <Pencil className="h-3 w-3 shrink-0 opacity-40 group-hover:opacity-100" />
+        <Pencil className={cx('h-3 w-3 shrink-0 group-hover:opacity-100', quiet ? 'opacity-0 group-focus-visible:opacity-100' : 'opacity-40')} />
       </button>
     )
   }

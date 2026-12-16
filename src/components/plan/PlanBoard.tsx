@@ -28,6 +28,9 @@ interface Props {
   onSwipe: () => void
 }
 
+/** Ideas visibles de entrada: unas pocas buenas se leen; una lista larga abruma. «Ver más» enseña el resto. */
+const IDEAS_SHOWN = 4
+
 /**
  * La pizarra del viaje: ideas por añadir para cada ciudad, planes propios,
  * itinerario por días (mañana/tarde/noche) y votos del grupo. Se sincroniza en tiempo real.
@@ -43,7 +46,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
   const cities = [...new Set(calendar.map((d) => d.city).filter(Boolean))] as string[]
 
   const ideas = tripSuggestions(trip, activities, lang).filter((d) => !city || d.city === city)
-  const shownIdeas = showAll ? ideas : ideas.slice(0, 8)
+  const shownIdeas = showAll ? ideas : ideas.slice(0, IDEAS_SHOWN)
 
   const voteCount = (id: string) => votes.get(id)?.length ?? 0
   const voters = (id: string) => (votes.get(id) ?? []).map((m) => members.find((x) => x.id === m)).filter((x): x is Profile => !!x)
@@ -72,8 +75,8 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
   const winners = unscheduled.filter((a) => voteCount(a.id) > 0)
 
   const row = (a: Activity) => (
-    <ActivityRow key={a.id} a={a} days={dayLabels} voters={voters(a.id)} me={me.id}
-      onChange={onPut} onRemove={() => onRemove(a.id)} onVote={closed ? undefined : () => onVote(a.id)} />
+    <ActivityRow key={a.id} a={a} days={dayLabels} voters={voters(a.id)} me={me.id} showCity={cities.length > 1}
+      onChange={onPut} onRemove={() => onRemove(a.id)} onVote={closed || members.length < 2 ? undefined : () => onVote(a.id)} />
   )
 
   const spend = plannedSpend(activities)
@@ -81,19 +84,16 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
 
   return (
     <div className="space-y-5">
-      {/* Resumen */}
-      <GlassCard className="flex flex-wrap items-center gap-x-6 gap-y-2 p-5">
-        <div className="mr-auto">
-          <h2 className="text-xl font-bold text-ink">{t('board')}</h2>
-          <p className="text-sm text-ink-3">{t('boardText')}</p>
-        </div>
+      {/* Resumen en cifras (el título «Plan» ya está arriba). */}
+      <GlassCard className="flex flex-wrap items-center justify-around gap-x-6 gap-y-3 p-4">
         {[[activities.length, t('plansCount')], [`${planned}/${calendar.length}`, t('daysPlanned')], [euros(spend, lang), t('perPersonShort')]].map(([v, l]) => (
           <div key={String(l)} className="text-center">
             <p className="text-2xl font-bold text-ink">{v}</p>
             <p className="text-xs text-ink-3">{l}</p>
           </div>
         ))}
-        <button type="button" onClick={onSwipe}
+        {/* Deslizar sirve para encontrar lo que gusta a todos: a solas no hay «match» posible. */}
+        {members.length > 1 && <button type="button" onClick={onSwipe}
           className="flex w-full items-center gap-3 rounded-2xl bg-accent/10 px-4 py-3 text-left ring-1 ring-accent/25 transition hover:bg-accent/15 active:scale-[.99]">
           <span className="text-2xl" aria-hidden="true">❤️</span>
           <span className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
             <span className="block text-sm text-ink-3">{t('sw_cta')}</span>
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 text-accent" />
-        </button>
+        </button>}
       </GlassCard>
 
       {/* Organización automática: aparece mientras no haya nada con día */}
@@ -121,7 +121,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
         <GlassCard className="p-5">
           <p className="mb-1 flex items-center gap-2 font-semibold text-ink"><Sparkles className="h-4 w-4 text-accent" /> {t('unscheduled')}</p>
           <p className="mb-3 text-xs text-ink-3">{t('unscheduledHint')}</p>
-          <VoteDeadline value={trip.voteClose} closed={closed} onChange={(voteClose) => onTrip({ voteClose })} />
+          {members.length > 1 && <VoteDeadline value={trip.voteClose} closed={closed} onChange={(voteClose) => onTrip({ voteClose })} />}
           {closed && winners.length > 0 && (
             <div className="mb-3 rounded-xl bg-accent/10 p-3">
               <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Trophy className="h-4 w-4 text-accent" /> {t('voteWinners')}</p>
@@ -186,7 +186,7 @@ export default function PlanBoard({ trip, me, members, activities, votes, onPut,
         )}
         {ideas.length > 8 && (
           <button type="button" onClick={() => setShowAll(!showAll)} className="mt-3 text-sm text-accent hover:underline">
-            {showAll ? t('showLess') : `${t('showMore')} (${ideas.length - 8})`}
+            {showAll ? t('showLess') : `${t('showMore')} (${ideas.length - IDEAS_SHOWN})`}
           </button>
         )}
         <OwnPlanForm cities={cities} days={dayLabels} onAdd={add} />
