@@ -1,11 +1,12 @@
 /**
  * «Mi mundo»: países visitados de la persona.
- * Se guardan siempre en el dispositivo; con cuenta, además en Supabase (tabla `visits`),
- * y al entrar por primera vez se suben las visitas que ya tenías como invitado.
+ * Se guardan siempre en el dispositivo; con cuenta, además en Supabase (tabla `visits`), y se fusionan
+ * con las de tus otros dispositivos al entrar y al volver a la app (las de invitado no se pierden).
  */
 import { useSyncExternalStore } from 'react'
 import { COUNTRIES, type CountryRow } from '../data/countries'
 import { currentUserId } from '../sync/auth'
+import { getBook, patchBook } from '../sync/syncBook'
 import { supabase } from '../sync/supabase'
 import type { Lang } from './i18n'
 
@@ -60,36 +61,50 @@ type Row = { id: string; country: string; start_date: string | null; end_date: s
 const toRow = (v: Visit) => ({ id: v.id, country: v.country, start_date: v.start || null, end_date: v.end || null, note: v.note || null, cities: v.cities?.length ? v.cities : null })
 const fromRow = (r: Row): Visit => ({ id: r.id, country: r.country, start: r.start_date ?? undefined, end: r.end_date ?? undefined, note: r.note ?? undefined, cities: r.cities ?? undefined })
 
-/** Descarga las visitas de la cuenta y sube las locales que aún no estén (fusión por id). */
+/**
+ * Fusiona las visitas de la cuenta con las de este dispositivo (por id): sube las añadidas aquí,
+ * baja las de otros dispositivos y quita las que se borraron en otro sitio (ver syncBook).
+ */
 export async function syncVisits() {
-  if (!supabase || !currentUserId()) return
+  const uid = currentUserId()
+  if (!supabase || !uid) return
   const { data, error } = await supabase.from('visits').select('id,country,start_date,end_date,note,cities').order('start_date')
   if (error) return
   const remote = (data as Row[]).map(fromRow)
   const ids = new Set(remote.map((v) => v.id))
-  const pending = visits.filter((v) => !ids.has(v.id))
-  if (pending.length) await supabase.from('visits').insert(pending.map(toRow))
-  set([...remote, ...pending])
+  const known = new Set(getBook(uid).visits)
+  const pending = visits.filter((v) => !ids.has(v.id) && !known.has(v.id))
+  const up = pending.length ? await supabase.from('visits').upsert(pending.map(toRow)) : { error: null }
+  const next = [...remote, ...pending]
+  if (JSON.stringify(next) !== JSON.stringify(visits)) set(next)
+  patchBook(uid, { visits: (up.error ? remote : next).map((v) => v.id) })
 }
 
-const remote = (op: (s: NonNullable<typeof supabase>) => PromiseLike<unknown>) => {
-  if (supabase && currentUserId()) void op(supabase)
+/** Cambio en la cuenta, si hay sesión; al confirmarse, la libreta apunta si la visita está o no en la nube. */
+const remote = (op: (s: NonNullable<typeof supabase>) => PromiseLike<{ error: unknown }>, id: string, present: boolean) => {
+  const uid = currentUserId()
+  if (!supabase || !uid) return
+  void Promise.resolve(op(supabase)).then(({ error }) => {
+    if (error) return
+    const rest = getBook(uid).visits.filter((x) => x !== id)
+    patchBook(uid, { visits: present ? [...rest, id] : rest })
+  })
 }
 
 export function addVisit(v: Omit<Visit, 'id'>) {
   const visit = { ...v, id: crypto.randomUUID() }
   set([...visits, visit])
-  remote((s) => s.from('visits').insert(toRow(visit)))
+  remote((s) => s.from('visits').insert(toRow(visit)), visit.id, true)
 }
 
 export function updateVisit(v: Visit) {
   set(visits.map((x) => (x.id === v.id ? v : x)))
-  remote((s) => s.from('visits').update(toRow(v)).eq('id', v.id))
+  remote((s) => s.from('visits').upsert(toRow(v)), v.id, true)
 }
 
 export function removeVisit(id: string) {
   set(visits.filter((v) => v.id !== id))
-  remote((s) => s.from('visits').delete().eq('id', id))
+  remote((s) => s.from('visits').delete().eq('id', id), id, false)
 }
 
 const subscribe = (cb: () => void) => {

@@ -10,7 +10,7 @@ import { localizeTrip } from './localize'
 import type { RoomDecor } from './decor'
 import type { Expense } from './expenses'
 import type { Photo } from './album'
-import { defaultTrip, rememberTrip, type Profile, type Room, type Trip, type TripMode } from './rooms'
+import { defaultTrip, publicProfile, rememberTrip, type Profile, type Room, type Trip, type TripMode } from './rooms'
 
 const META = 'meta'
 const DECOR = 'decor'
@@ -43,7 +43,7 @@ const voteId = (memberId: string) => `vote:${memberId}`
 export function createTrip(code: string, name: string, mode: TripMode, me: Profile, trip: Trip = defaultTrip(), activities: Activity[] = []) {
   const sync = getSync(code)
   sync.put<TripMeta>('meta', META, { name: name || code, mode, createdAt: Date.now(), trip })
-  sync.put<Profile>('member', me.id, me)
+  sync.put<Profile>('member', me.id, publicProfile(me))
   for (const a of activities) sync.put('act', actId(a.id), a)
   rememberTrip(code, name || code)
 }
@@ -65,8 +65,12 @@ const isActivity = (d: unknown) => has(d, ['id', 'title'], ['created'])
 const isExpense = (d: unknown) => has(d, ['id', 'label', 'paidBy'], ['amount', 'created']) && strings((d as Rec).split)
 const isPhoto = (d: unknown) => has(d, ['id', 'path', 'by'], ['created'])
 
-/** Hook principal del panel del viaje. */
-export function useTripDoc(code: string, me: Profile) {
+/**
+ * Hook principal del panel del viaje. `profile` es tu perfil; el hook devuelve `me`, tu identidad en
+ * este viaje: normalmente la misma, pero si entraste aquí como invitado con otro id (`aliases`, otro
+ * dispositivo antes de iniciar sesión) sigues siendo ese miembro, con tu maleta, votos y gastos.
+ */
+export function useTripDoc(code: string, profile: Profile) {
   const { sync, snap } = useTripSync(code)
   const { lang } = useI18n()
 
@@ -132,6 +136,13 @@ export function useTripDoc(code: string, me: Profile) {
     return d && !d.deleted && isRecord(d.data) ? (d.data as RoomDecor) : undefined
   }, [snap])
 
+  const selfId = useMemo(() => {
+    const ids = room?.members.map((m) => m.id) ?? []
+    if (ids.includes(profile.id)) return profile.id
+    return profile.aliases?.find((a) => ids.includes(a)) ?? profile.id
+  }, [room, profile])
+  const me = useMemo(() => (selfId === profile.id ? profile : { ...profile, id: selfId }), [profile, selfId])
+
   const isMember = !!room?.members.some((m) => m.id === me.id && m.name === me.name && m.color === me.color && m.emoji === me.emoji)
 
   const actions = useMemo(() => {
@@ -167,9 +178,9 @@ export function useTripDoc(code: string, me: Profile) {
       /** Guarda los días que puedo viajar. */
       setAvailability: (days: string[]) => sync.put('avail', `avail:${me.id}`, [...days].sort()),
       /** Se añade (o actualiza) como miembro del grupo. */
-      join: () => sync.put('member', me.id, me),
+      join: () => sync.put('member', me.id, publicProfile(me)),
     }
   }, [sync, me])
 
-  return { room, packs, activities, votes, expenses, photos, availability, destVotes, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
+  return { me, room, packs, activities, votes, expenses, photos, availability, destVotes, decor, ready: snap.ready, status: snap.status, isMember, ...actions }
 }

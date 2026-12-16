@@ -4,6 +4,7 @@
  * (el mínimo, a partir de dos respuestas). La cifra propia se recuerda en local para enseñarla.
  */
 import { useEffect, useState } from 'react'
+import { writePref } from '../lib/prefs'
 import { supabase } from './supabase'
 
 export interface SecretSummary {
@@ -57,7 +58,7 @@ export function useSecretBudget(code: string, member: string) {
     setError(!!e)
     if (e) return
     const next = { token: mine.token, amount: amount ?? undefined }
-    localStorage.setItem(key(code, member), JSON.stringify(next))
+    writePref(key(code, member), JSON.stringify(next))
     setMine(next)
     await refresh()
   }

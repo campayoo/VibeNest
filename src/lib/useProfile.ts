@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { PROFILE_EVENT, PROFILE_KEY, loadProfile, type Profile } from './rooms'
+import { PROFILE_EVENT, PROFILE_KEY, RECENT_EVENT, RECENT_KEY, loadProfile, loadRecent, type Profile, type RecentTrip } from './rooms'
 
 /** Ruta de tu perfil (quién eres, cuenta y preferencias): siempre a un toque desde el avatar de arriba a la derecha. */
 export const PROFILE_HREF = '#/perfil'
@@ -29,4 +29,24 @@ function subscribe(cb: () => void) {
 /** Tu perfil (apodo, color, emoji), al día en toda la app: cabecera, barra inferior y página de perfil. */
 export function useProfile(): Profile | null {
   return useSyncExternalStore(subscribe, snapshot, () => null)
+}
+
+/** Lista de viajes y su texto (misma referencia mientras no cambie). */
+let recentCache: { raw: string | null; value: RecentTrip[] } = { raw: null, value: [] }
+function recentSnapshot(): RecentTrip[] {
+  const raw = localStorage.getItem(RECENT_KEY)
+  if (raw !== recentCache.raw) recentCache = { raw, value: loadRecent() }
+  return recentCache.value
+}
+
+/** «Tus viajes», al día: se repinta al abrir o quitar un viaje y cuando llegan los de tu cuenta. */
+export function useRecent(): RecentTrip[] {
+  return useSyncExternalStore((cb) => {
+    window.addEventListener(RECENT_EVENT, cb)
+    window.addEventListener('storage', cb)
+    return () => {
+      window.removeEventListener(RECENT_EVENT, cb)
+      window.removeEventListener('storage', cb)
+    }
+  }, recentSnapshot, () => [])
 }

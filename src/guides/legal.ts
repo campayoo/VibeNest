@@ -55,7 +55,7 @@ function privacy(lang: Lang, base: string): Doc {
 <li><b>Inside a trip</b>: what the group writes (destination, dates, plans, votes, expenses, packing list, decoration and album photos) is stored on our server linked to the trip code, so the group can share it. <b>Anyone with the link or code can see and change it</b>: share it only with your group. <i>Legal basis: providing the service you ask for (GDPR art. 6.1.b).</i></li>
 <li><b>Album photos and videos</b>: stored in public storage; anyone with a photo’s address can see it. Upload only photos you are allowed to share.</li>
 <li><b>Secret budget</b>: your number is stored next to a key only your device has. Nobody in the group sees it; only the shared limit is shown once at least two people answer.</li>
-<li><b>Account (optional)</b>: your email (to send the sign-in link) or your Google account’s name and email if you use Google, your profile, the countries in “My world”, your trip list and the date and version of the terms you accepted (to prove consent). Only you can read them. <i>Basis: contract (art. 6.1.b) and legal obligation to prove consent (art. 7.1).</i></li>
+<li><b>Account (optional)</b>: your email (to send the sign-in link) or your Google account’s name and email if you use Google, your profile, the countries in “My world”, your trip list, your settings (language, light or dark mode and your secret budget for each trip, so they match on all your devices) and the date and version of the terms you accepted (to prove consent). Only you can read them. <i>Basis: contract (art. 6.1.b) and legal obligation to prove consent (art. 7.1).</i></li>
 <li><b>Abuse protection</b>: when you use the smart suggestions we store a hash of your IP address to cap daily use. <i>Basis: legitimate interest in keeping the service safe (art. 6.1.f).</i></li>
 </ul>
 <p>We don’t sell data, don’t profile you and don’t make automated decisions about you.</p>
@@ -103,7 +103,7 @@ function privacy(lang: Lang, base: string): Doc {
 <li><b>En el viaje</b>: lo que apunta el grupo (destino, fechas, planes, votos, gastos, maleta, decoración y fotos del álbum) se guarda en nuestro servidor asociado al código del viaje, para que el grupo lo comparta. <b>Lo puede ver y cambiar cualquiera que tenga el enlace o el código</b>: pásalo solo a tu grupo. <i>Base legal: prestarte el servicio que pides (RGPD art. 6.1.b).</i></li>
 <li><b>Fotos y vídeos del álbum</b>: en un almacenamiento público; quien tenga la dirección de una foto puede verla. Sube solo fotos que tengas permiso para compartir.</li>
 <li><b>Presupuesto secreto</b>: tu cifra se guarda junto a una clave que solo tiene tu dispositivo. Nadie del grupo la ve: solo se muestra el límite común cuando han respondido al menos dos personas.</li>
-<li><b>Cuenta (opcional)</b>: tu correo (para enviarte el enlace de acceso) o el nombre y correo de tu cuenta de Google si entras con Google, tu perfil, los países de «Mi mundo», tu lista de viajes y la fecha y versión de los términos que aceptaste (para demostrar el consentimiento). Solo tú puedes leerlos. <i>Base: contrato (art. 6.1.b) y obligación de acreditar el consentimiento (art. 7.1).</i></li>
+<li><b>Cuenta (opcional)</b>: tu correo (para enviarte el enlace de acceso) o el nombre y correo de tu cuenta de Google si entras con Google, tu perfil, los países de «Mi mundo», tu lista de viajes, tus preferencias (idioma, modo claro u oscuro y tu presupuesto secreto de cada viaje, para tenerlos igual en todos tus dispositivos) y la fecha y versión de los términos que aceptaste (para demostrar el consentimiento). Solo tú puedes leerlos. <i>Base: contrato (art. 6.1.b) y obligación de acreditar el consentimiento (art. 7.1).</i></li>
 <li><b>Protección contra abusos</b>: al usar las sugerencias inteligentes guardamos un resumen cifrado (hash) de tu IP para limitar el uso diario. <i>Base: interés legítimo en mantener el servicio seguro (art. 6.1.f).</i></li>
 </ul>
 <p>No vendemos datos, no hacemos perfiles ni tomamos decisiones automatizadas sobre ti.</p>
@@ -125,7 +125,7 @@ function privacy(lang: Lang, base: string): Doc {
 <h2>Tus derechos</h2>
 <p>Puedes acceder, rectificar, suprimir, llevarte o limitar tus datos, oponerte a su uso y retirar el consentimiento cuando quieras:</p>
 <ul>
-<li><b>Borrar tu cuenta</b>: Perfil → cuenta → icono de papelera. Borra de una vez tu cuenta, tu perfil, «Mi mundo» y tu lista de viajes.</li>
+<li><b>Borrar tu cuenta</b>: Perfil → cuenta → icono de papelera. Borra de una vez tu cuenta, tu perfil, «Mi mundo», tu lista de viajes y tus preferencias.</li>
 <li>Quitar un viaje de tu lista: Ajustes del viaje → «Quitar de mis viajes». Una foto que subiste: ábrela y pulsa borrar.</li>
 <li>Cualquier otra cosa (copia de tus datos, borrar un viaje entero): escribe a ${c}. Respondemos en menos de un mes.</li>
 </ul>

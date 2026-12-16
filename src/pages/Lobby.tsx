@@ -28,7 +28,7 @@ import { resolveTheme, useApplyTheme } from '../lib/theme'
 import { EMPTY_PACK, useTripDoc } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
 import { useTitle } from '../lib/useTitle'
-import { pushProfile, pushTrip, useSession } from '../sync/auth'
+import { useProfile } from '../lib/useProfile'
 
 /** Secciones que abren los objetos de la casa (las camas y el mapa se tratan aparte). */
 const ROOM_TARGET: Record<'pack' | 'money' | 'plan', Section> = { pack: 'pack', money: 'money', plan: 'plan' }
@@ -40,12 +40,13 @@ const ROOM_TARGET: Record<'pack' | 'money' | 'plan', Section> = { pack: 'pack', 
  */
 export default function Lobby({ code, me: initialMe }: { code: string; me: Profile }) {
   const { t } = useI18n()
-  const [me, setMe] = useState(initialMe)
+  // Perfil siempre al día (si llega de la cuenta desde otro dispositivo, el viaje lo usa al momento).
+  const profile = useProfile() ?? initialMe
   const [editingProfile, setEditingProfile] = useState(false)
   const {
-    room, packs, activities, votes, expenses, photos, availability, destVotes, decor, ready, status, isMember,
+    me, room, packs, activities, votes, expenses, photos, availability, destVotes, decor, ready, status, isMember,
     setMeta, setTrip, setPack, putActivity, removeActivity, toggleVote, putExpense, removeExpense, putPhoto, removePhoto, setAvailability, voteDestination, setDecor, join,
-  } = useTripDoc(code, me)
+  } = useTripDoc(code, profile)
   useTitle(room ? displayName(room.name, room.code, tripPlace(room.trip), t('newTrip')) : null)
   const [editing, setEditing] = useState<Step | null>(null)
   const [section, setSection] = useState<Section>('summary')
@@ -65,12 +66,6 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
     if (!isMember) join()
     rememberTrip(code, room.name, recentDetails(room))
   }, [room, isMember, join, code])
-  // En la cuenta solo cuando cambia el nombre (no en cada cambio del viaje).
-  const tripName = room?.name
-  const session = useSession()
-  useEffect(() => {
-    if (tripName !== undefined) void pushTrip(code, tripName)
-  }, [code, tripName, session])
 
   // Viaje sin destino: abrir el asistente una sola vez (así no se cierra solo al elegir destino a mitad).
   const [autoOpened, setAutoOpened] = useState(false)
@@ -147,7 +142,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
         <div className="min-w-0 space-y-5">
         {editingProfile && (
           <ProfileEditor me={me} onClose={() => setEditingProfile(false)}
-            onSave={(p) => { setMe(updateProfile(p)); void pushProfile(p); setEditingProfile(false) }} />
+            onSave={(p) => { updateProfile({ ...profile, ...p, id: profile.id }); setEditingProfile(false) }} />
         )}
 
         {swiping && (

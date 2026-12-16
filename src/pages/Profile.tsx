@@ -9,7 +9,6 @@ import { setScheme, useScheme } from '../lib/colorScheme'
 import { useI18n } from '../lib/i18n'
 import { saveProfile, updateProfile } from '../lib/rooms'
 import { WORLD_HREF, useProfile } from '../lib/useProfile'
-import { pushProfile } from '../sync/auth'
 import { useTitle } from '../lib/useTitle'
 
 /**
@@ -30,7 +29,7 @@ export default function Profile() {
       <main className="relative z-10 mx-auto max-w-2xl space-y-4 px-4 pb-16 sm:px-6">
         {editing && me && (
           <ProfileEditor me={me} onClose={() => setEditing(false)}
-            onSave={(p) => { void pushProfile(updateProfile(p)); setEditing(false) }} />
+            onSave={(p) => { updateProfile(p); setEditing(false) }} />
         )}
 
         {/* Tú. Sin perfil, se crea aquí mismo con el nombre. */}

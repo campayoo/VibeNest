@@ -13,7 +13,15 @@ export interface Profile {
   color: string
   /** Emoji de avatar opcional (sustituye a la inicial). */
   emoji?: string
+  /**
+   * Solo en este dispositivo (nunca se sube al viaje): ids que usaste antes como invitado en otros
+   * dispositivos. Con cuenta, todos pasan a usar el mismo id y los viajes antiguos te siguen reconociendo.
+   */
+  aliases?: string[]
 }
+
+/** Lo que ve el grupo de un perfil: sin los datos solo locales (`aliases`). */
+export const publicProfile = ({ id, name, color, emoji }: Profile): Profile => (emoji ? { id, name, color, emoji } : { id, name, color })
 
 /** Vista completa de un viaje (meta + miembros) tal como la usa la interfaz. */
 export interface Room {
@@ -113,7 +121,7 @@ export const tripDays = (t: Pick<Trip, 'start' | 'end'>) =>
   Math.max(1, Math.round((Date.parse(t.end) - Date.parse(t.start)) / 86_400_000) + 1)
 
 export const PROFILE_KEY = 'vn.profile'
-const RECENT_KEY = 'vn.recent'
+export const RECENT_KEY = 'vn.recent'
 export const PROFILE_COLORS = ['#a78bfa', '#34d399', '#f472b6', '#fbbf24', '#60a5fa', '#fb923c', '#f87171', '#2dd4bf']
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -142,6 +150,7 @@ export function saveProfile(name: string): Profile {
     name: name.trim(),
     color: prev?.color ?? PROFILE_COLORS[Math.floor(Math.random() * PROFILE_COLORS.length)],
     emoji: prev?.emoji,
+    aliases: prev?.aliases,
   }
   return updateProfile(p)
 }
@@ -167,9 +176,14 @@ export interface RecentTrip {
   start?: string
   end?: string
   people?: number
+  /** Última vez que se abrió o cambió (ms): ordena la lista y decide qué dispositivo tiene lo más nuevo. */
+  at?: number
 }
 
-/** Viajes abiertos recientemente en este dispositivo (solo código y nombre). */
+/** Evento al cambiar la lista de viajes (para la pantalla de inicio y la copia en la cuenta). */
+export const RECENT_EVENT = 'vn-recent'
+
+/** Viajes abiertos recientemente en este dispositivo (con cuenta, los de todos tus dispositivos), el último primero. */
 export function loadRecent(): RecentTrip[] {
   try {
     const r = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')
@@ -181,13 +195,24 @@ export function loadRecent(): RecentTrip[] {
 
 /** Guarda (o actualiza) el viaje en la lista del dispositivo, el más reciente primero. */
 export function rememberTrip(code: string, name: string, details: Omit<RecentTrip, 'code' | 'name'> = {}) {
-  const rest = loadRecent().filter((r) => r.code !== code)
-  localStorage.setItem(RECENT_KEY, JSON.stringify([{ code, name, ...details }, ...rest].slice(0, 20)))
+  const list = loadRecent()
+  const prev = list.find((r) => r.code === code)
+  const next: RecentTrip = { code, name, ...details }
+  // Volver a pintar el viaje que ya está el primero y sin cambios no hace nada (ni sube a la cuenta).
+  if (prev && list[0]?.code === code && JSON.stringify({ ...prev, at: 0 }) === JSON.stringify({ ...next, at: 0 })) return
+  next.at = Date.now()
+  saveRecent([next, ...list.filter((r) => r.code !== code)])
+}
+
+/** Sustituye la lista entera (la fusión con la cuenta) y avisa a quien la pinta. */
+export function saveRecent(list: RecentTrip[]) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 50))) } catch { /* sin espacio */ }
+  window.dispatchEvent(new Event(RECENT_EVENT))
 }
 
 /** Quita un viaje de la lista de este dispositivo (el viaje sigue existiendo para el grupo). */
 export function forgetTrip(code: string) {
-  localStorage.setItem(RECENT_KEY, JSON.stringify(loadRecent().filter((r) => r.code !== code)))
+  saveRecent(loadRecent().filter((r) => r.code !== code))
 }
 
 /** Resumen de un viaje para la lista del dispositivo. */

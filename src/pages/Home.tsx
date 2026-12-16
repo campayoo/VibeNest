@@ -6,10 +6,11 @@ import { Button, TextField } from '../components/ui'
 import { useI18n } from '../lib/i18n'
 import { staticHref } from '../lib/sitePaths'
 import { openByCode } from '../lib/join'
-import { loadRecent, newCode, type Profile, type RecentTrip } from '../lib/rooms'
+import { newCode, type Profile, type RecentTrip } from '../lib/rooms'
 import { createTrip } from '../lib/tripDoc'
 import { tripPhase } from '../lib/tripInfo'
 import { navigate } from '../lib/useHashRoute'
+import { useRecent } from '../lib/useProfile'
 import { useTitle } from '../lib/useTitle'
 
 /** Reparte los viajes guardados: próximos o en curso (por fecha), sin fechas y ya hechos (el último primero). */
@@ -37,7 +38,7 @@ export default function Home({ me }: { me: Profile }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const { next, more, past } = groupTrips(loadRecent())
+  const { next, more, past } = groupTrips(useRecent())
 
   /** Crea el viaje al momento: el asistente se abre solo dentro para elegir destino y fechas. */
   const create = () => {

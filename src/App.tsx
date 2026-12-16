@@ -4,12 +4,13 @@ import Crashed from './components/Crashed'
 import ConsentGate from './components/legal/ConsentGate'
 import ErrorBoundary from './components/ErrorBoundary'
 import { I18nProvider } from './lib/I18nProvider'
-import { loadProfile, loadRecent, parseHash } from './lib/rooms'
+import { parseHash } from './lib/rooms'
 import { useHashRoute } from './lib/useHashRoute'
-import { isProfileRoute, isWorldRoute } from './lib/useProfile'
+import { isProfileRoute, isWorldRoute, useProfile, useRecent } from './lib/useProfile'
 import Home from './pages/Home'
 import Landing from './pages/Landing'
 import './sync/auth' // escucha la sesión (y el regreso del enlace mágico) desde el arranque
+import './lib/colorScheme' // aplica el modo claro/oscuro elegido en otro dispositivo de tu cuenta
 
 // Pantallas grandes en trozos aparte: la portada y «Tus viajes» cargan primero y rápido.
 const Lobby = lazy(() => import('./pages/Lobby'))
@@ -26,13 +27,15 @@ const World = lazy(() => import('./pages/World'))
 function Router() {
   const hash = useHashRoute()
   const code = useMemo(() => parseHash(hash), [hash])
-  const me = loadProfile() // el router solo se re-renderiza al cambiar de ruta
+  // Perfil y viajes al día: si llegan de tu cuenta (otro dispositivo), el inicio cambia solo.
+  const me = useProfile()
+  const recent = useRecent()
   if (isProfileRoute(hash)) return <Profile />
   if (isWorldRoute(hash)) return <World />
   const planner = hash.match(/^#\/planificar\/([a-z0-9-]+)/)
   if (planner) return <Planner key={planner[1]} destId={planner[1]} />
   if (code && me) return <Lobby key={code} code={code} me={me} />
-  return me && !code && loadRecent().length > 0 ? <Home me={me} /> : <Landing invite={code} />
+  return me && !code && recent.length > 0 ? <Home me={me} /> : <Landing invite={code} />
 }
 
 export default function App() {

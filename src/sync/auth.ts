@@ -1,11 +1,12 @@
 /**
  * Cuenta opcional (Supabase Auth). La app sigue funcionando como invitado;
- * con sesión, «Mi mundo» y tus viajes se guardan en la nube y se ven en cualquier dispositivo.
+ * con sesión, todo lo tuyo (perfil, viajes, «Mi mundo», preferencias) se guarda en la cuenta y es lo mismo
+ * en cualquier dispositivo (sync/account.ts).
  */
 import { useSyncExternalStore } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { pendingAcceptance, TERMS_VERSION } from '../lib/legal'
-import { loadProfile, loadRecent, rememberTrip, updateProfile, type Profile } from '../lib/rooms'
+import { startAccountSync, stopAccountSync } from './account'
 import { supabase } from './supabase'
 
 const RETURN_KEY = 'vn.afterLogin'
@@ -18,7 +19,7 @@ let termsOk: boolean | null = null
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
-/** Al entrar: quita `?code=` de la URL y sincroniza el perfil local con el de la cuenta. */
+/** Al entrar: quita `?code=` de la URL, comprueba el consentimiento y fusiona los datos del dispositivo con la cuenta. */
 async function onSignedIn(s: Session) {
   if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + location.hash)
   // El enlace vuelve a la raíz (Supabase no admite #/… al validar la URL): retomamos la pantalla de origen.
@@ -27,37 +28,14 @@ async function onSignedIn(s: Session) {
     localStorage.removeItem(RETURN_KEY)
     if (!location.hash || location.hash === '#/') location.hash = back
   }
-  const local = loadProfile()
-  const { data } = await supabase!.from('profiles').select('name,color,emoji,terms_version').eq('id', s.user.id).maybeSingle()
+  const { data } = await supabase!.from('profiles').select('terms_version').eq('id', s.user.id).maybeSingle()
   // Consentimiento: si se aceptó en la casilla antes de entrar, queda registrado ahora en la cuenta.
   if (data?.terms_version === TERMS_VERSION) termsOk = true
   else if (pendingAcceptance()) await acceptTerms().catch(() => { termsOk = false })
   else termsOk = false
   emit()
-  if (data?.name && !local) {
-    // Dispositivo nuevo: se recupera el perfil de la cuenta.
-    updateProfile({ id: crypto.randomUUID(), name: data.name, color: data.color, emoji: data.emoji ?? undefined })
-  } else if (local) {
-    await pushProfile(local)
-  }
-  // Viajes: une los de la cuenta con los recientes de este dispositivo (en ambos sentidos).
-  const { data: trips } = await supabase!.from('user_trips').select('code,name').order('added_at')
-  const known = new Set((trips ?? []).map((t) => t.code))
-  for (const t of trips ?? []) if (!loadRecent().some((r) => r.code === t.code)) rememberTrip(t.code, t.name)
-  const missing = loadRecent().filter((r) => !known.has(r.code))
-  if (missing.length) await supabase!.from('user_trips').upsert(missing)
-}
-
-/** Guarda un viaje en la cuenta para encontrarlo desde cualquier dispositivo. */
-export async function pushTrip(code: string, name: string) {
-  if (!supabase || !session) return
-  await supabase.from('user_trips').upsert({ code, name: name.slice(0, 60) })
-}
-
-/** Copia el perfil (apodo, color, emoji) a la cuenta, si hay sesión. */
-export async function pushProfile(p: Profile) {
-  if (!supabase || !session) return
-  await supabase.from('profiles').upsert({ id: session.user.id, name: p.name, color: p.color, emoji: p.emoji ?? null })
+  // Perfil, viajes, «Mi mundo» y preferencias: se fusionan con la cuenta solo tras aceptar los términos.
+  if (termsOk) await startAccountSync(s.user.id)
 }
 
 /** Registra en la cuenta qué versión de los términos se aceptó y cuándo (prueba del consentimiento). */
@@ -65,8 +43,10 @@ export async function acceptTerms() {
   if (!supabase || !session) return
   const { error } = await supabase.from('profiles').upsert({ id: session.user.id, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() })
   if (error) throw error
+  const first = !termsOk
   termsOk = true
   emit()
+  if (first) void startAccountSync(session.user.id)
 }
 
 /** Borra la cuenta y todo lo suyo (perfil, «Mi mundo», lista de viajes). Los viajes del grupo siguen para los demás. */
@@ -81,9 +61,13 @@ if (supabase) {
   supabase.auth.onAuthStateChange((event, s) => {
     const wasIn = !!session
     session = s
-    if (!s) termsOk = null
+    if (!s) {
+      termsOk = null
+      if (wasIn) stopAccountSync()
+    }
     emit()
-    if (s && !wasIn && event !== 'TOKEN_REFRESHED') void onSignedIn(s)
+    // Fuera del callback: Supabase recomienda no llamar a la API dentro (puede bloquearse).
+    if (s && !wasIn && event !== 'TOKEN_REFRESHED') setTimeout(() => void onSignedIn(s), 0)
   })
 }
 

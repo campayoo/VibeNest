@@ -4,6 +4,7 @@ import { CAT_EMOJI, tripSuggestions, type ActCat, type Activity, type ActDraft }
 import { euros } from '../../lib/budget'
 import { cx } from '../../lib/cx'
 import { useI18n } from '../../lib/i18n'
+import { writePref } from '../../lib/prefs'
 import type { Profile, Trip } from '../../lib/rooms'
 import { Avatar, Button } from '../ui'
 import Dialog from '../Dialog'
@@ -20,7 +21,7 @@ const MAX_IDEAS = 30
 /** Carta del mazo: un plan ya propuesto por alguien del grupo o una idea nueva. */
 type Card = { key: string; act?: Activity; draft: ActDraft }
 
-/** Cartas descartadas por mí en este viaje (solo en este dispositivo: un «no» no se comparte). */
+/** Cartas descartadas por mí en este viaje (un «no» no se comparte con el grupo; con cuenta, sí con tus otros dispositivos). */
 const skippedKey = (code: string, me: string) => `vn.swiped.${code}.${me}`
 function loadSkipped(code: string, me: string): Set<string> {
   try {
@@ -74,7 +75,7 @@ export default function SwipeDeck({ code, trip, me, members, activities, votes, 
       setLeaving(null)
       if (dir === -1) {
         const s = new Set(skipped).add(top.key)
-        localStorage.setItem(skippedKey(code, me.id), JSON.stringify([...s]))
+        writePref(skippedKey(code, me.id), JSON.stringify([...s]))
         return setSkipped(s)
       }
       setLiked((l) => new Set(l).add(top.key))
