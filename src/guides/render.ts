@@ -21,7 +21,7 @@ import { pennants, styleFor } from '../lib/roomStyle'
 import { defaultTrip, type Trip, type TripMode } from '../lib/rooms'
 import { STATIC_PATHS } from '../lib/sitePaths'
 import { legalPages } from './legal'
-import { guidePath } from './slugs'
+import { guidePath, invitePath } from './slugs'
 
 export interface Page {
   /** Ruta relativa a la base (sin barra inicial), p. ej. «guias/lisboa/» o «en/guides/lisbon/». */
@@ -63,6 +63,7 @@ const TX = {
     locale: 'es_ES', allYear: 'todo el año', guides: 'Guías', trips: 'Viajes', world: 'Mi mundo', profile: 'Perfil', privacy: 'Privacidad', terms: 'Términos', allGuides: 'Todas las guías',
     other: 'English', footer: `Precios orientativos para ${DAYS} días y ${PEOPLE} personas saliendo de Madrid (vuelo, alojamiento, comida y planes). Fotos: Wikimedia Commons.`,
     days: 'días', perPersonNight: '/pers. y noche', perPerson: 'por persona', free: 'Gratis', mustSee: 'Imprescindible', arrival: 'llegada y paseo libre',
+    inviteTitle: (c: string) => `Te invitan a un viaje a ${c}`, inviteDesc: 'Únete al grupo en VibeNest: votad fechas y planes, cada uno pone su presupuesto en secreto y el viaje se organiza solo. Gratis y sin registrarse.', inviteOpen: 'Abrir la invitación',
     houseOf: (c: string) => `Vuestra casa en ${c}`, houseTitle: (style: string) => `Una casa ${style.toLowerCase()}`,
     houseText: 'En VibeNest cada destino tiene su propia casa, y cada objeto es una parte del viaje. Tocad uno para ver qué abre.',
     houseWait: 'Preparando la casa…', houseHint: 'Toca la maleta, la hucha, la pizarra o las camas', houseCta: 'Montar el viaje y decorar la casa',
@@ -90,6 +91,7 @@ const TX = {
     locale: 'en_GB', allYear: 'all year', guides: 'Guides', trips: 'Trips', world: 'My world', profile: 'Profile', privacy: 'Privacy', terms: 'Terms', allGuides: 'All guides',
     other: 'Español', footer: `Rough prices for ${DAYS} days and ${PEOPLE} people from Madrid (flight, stay, food and activities). Photos: Wikimedia Commons.`,
     days: 'days', perPersonNight: '/person/night', perPerson: 'per person', free: 'Free', mustSee: 'Must-see', arrival: 'arrival and a free stroll',
+    inviteTitle: (c: string) => `You're invited on a trip to ${c}`, inviteDesc: 'Join the group on VibeNest: vote on dates and plans, everyone sets their budget in secret and the trip plans itself. Free, no sign-up.', inviteOpen: 'Open the invite',
     houseOf: (c: string) => `Your house in ${c}`, houseTitle: (style: string) => `A ${style.toLowerCase()} house`,
     houseText: 'In VibeNest every destination has its own house, and every object is a part of the trip. Tap one to see what it opens.',
     houseWait: 'Getting the house ready…', houseHint: 'Tap the suitcase, the piggy bank, the whiteboard or the beds', houseCta: 'Set up the trip and decorate the house',
@@ -296,6 +298,37 @@ const destRow = (base: string, lang: Lang, d: Destination, rank?: number) => {
 const ctaBar = (title: string, sub: string, href: string, label: string) =>
   `<span class="hidden min-w-0 flex-1 text-sm lg:block"><b class="block truncate text-ink">${title}</b><span class="text-ink-3">${sub}</span></span><a class="${C.btn} max-lg:w-full max-lg:shadow-lg" href="${href}">${label}</a>`
 
+/* ——— Invitación a un viaje ——— */
+
+/**
+ * Página de invitación de un destino (ver invitePath en slugs.ts): solo existe para que WhatsApp, Telegram o
+ * iMessage enseñen «Te invitan a un viaje a Lisboa» con su foto. Al abrirla reenvía al viaje (el código va tras «#»).
+ * No se indexa ni entra en el sitemap: no tiene contenido propio.
+ */
+function invitePage(base: string, site: string, lang: Lang, d: Destination): Page | undefined {
+  const path = invitePath(d, lang)
+  if (!path) return
+  const tx = TX[lang]
+  const title = `${d.flag} ${tx.inviteTitle(cityName(d, lang))}`
+  const image = DEST_PHOTOS[d.id] ?? `${site}og.jpg`
+  const guide = base + guidePath(d, lang)
+  return {
+    path,
+    html: `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} · VibeNest</title><meta name="robots" content="noindex">
+<meta name="description" content="${esc(tx.inviteDesc)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="VibeNest"><meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(tx.inviteDesc)}"><meta property="og:image" content="${esc(image)}"><meta property="og:url" content="${site}${path}">
+<meta property="og:locale" content="${tx.locale}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf6f0">
+<link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+<script>var c=location.hash.slice(1).toUpperCase();location.replace(/^[A-Z0-9-]{4,16}$/.test(c)?'${base}#/sala/'+c:'${guide}')</script>
+</head><body style="background:#faf6f0;font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0">
+<a href="${guide}" style="color:#c24e31">${esc(tx.inviteOpen)}</a>
+</body></html>`,
+  }
+}
+
 /* ——— Guía de un destino ——— */
 
 /** Marcador que scripts/build-guides.mjs cambia por el script que monta la casa 3D. */
@@ -476,5 +509,7 @@ export function buildSite(base: string, site: string): Page[] {
   pages.push(...legalPages(base, site).map((l) => ({ path: l.path, html: shell({ ...l, guides: false, body: `<div class="legal">${l.body}</div>` }) })))
   const today = new Date().toISOString().slice(0, 10)
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[{ path: '' }, ...pages].map((p) => `<url><loc>${site}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`
-  return [...pages, { path: 'sitemap.xml', html: sitemap }]
+  // Las invitaciones van fuera del sitemap (noindex).
+  const invites = LANGS.flatMap((lang) => DESTINATIONS.map((d) => invitePage(base, site, lang, d)).filter((p): p is Page => !!p))
+  return [...pages, ...invites, { path: 'sitemap.xml', html: sitemap }]
 }

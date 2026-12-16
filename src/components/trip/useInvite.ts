@@ -9,10 +9,10 @@ import { displayName, shareLink, type Room } from '../../lib/rooms'
  * También da el enlace de WhatsApp con el texto ya escrito.
  */
 export function useInvite(room: Room) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [copied, setCopied] = useState(false)
   const dest = room.trip.destination
-  const link = shareLink(room.code)
+  const link = shareLink(room.code, dest, lang)
   const text = `${t('inviteText')} ${dest ? `${dest.flag} ${dest.city}` : displayName(room.name, room.code)}`
 
   /** `from`: el botón pulsado, de donde sale volando el pájaro. */

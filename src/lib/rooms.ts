@@ -4,6 +4,8 @@ import type { Interest } from '../data/destinations'
 import type { StayChoice } from '../data/stays'
 import type { BaseCategory } from './budget'
 import type { TripTheme } from './theme'
+import { invitePath } from '../guides/slugs'
+import type { Lang } from './i18n'
 
 export type TripMode = 'low' | 'mid' | 'high'
 
@@ -238,7 +240,15 @@ export const tripPlace = (t: Pick<Trip, 'destination' | 'candidates'>) =>
 export const displayName = (name: string, code: string, city?: string, untitled?: string) =>
   name && name !== code ? name : city ?? untitled ?? code
 
-export const shareLink = (code: string) => `${location.origin}${location.pathname}#/sala/${code}`
+/**
+ * Enlace para invitar al grupo. Con un destino de la lista va a su página de invitación (vista previa con la
+ * ciudad y su foto al pegarlo en WhatsApp), que reenvía al viaje; si no, directo al viaje.
+ */
+export function shareLink(code: string, dest?: { id?: string }, lang: Lang = 'es'): string {
+  const root = `${location.origin}${location.pathname}`
+  const invite = dest?.id ? invitePath({ id: dest.id }, lang) : undefined
+  return invite ? `${root}${invite}#${code}` : `${root}#/sala/${code}`
+}
 
 /** Lee la ruta hash #/sala/CODIGO y devuelve el código si es válido. */
 export function parseHash(hash: string): string | null {

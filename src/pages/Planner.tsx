@@ -59,7 +59,7 @@ export default function Planner({ destId }: { destId: string }) {
     const code = newCode()
     createTrip(code, '', MODE, me, trip, plan.map((a) => ({ ...a, by: me.id })))
     if (share) {
-      const text = `${t('inviteText')} ${dest.flag} ${cityName(dest, lang)}: ${shareLink(code)}`
+      const text = `${t('inviteText')} ${dest.flag} ${cityName(dest, lang)}: ${shareLink(code, dest, lang)}`
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
     }
     navigate(`#/sala/${code}`)
