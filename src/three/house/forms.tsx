@@ -6,13 +6,19 @@
  */
 import { ROOM_D, ROOM_W } from '../../lib/layout'
 import { material } from '../materials'
+import type { RoomStyleId } from '../../lib/roomStyle'
 import type { RoomTheme } from '../theme'
+import Neighborhood from './neighborhood'
 import {
   Box, Bush, Courses, courses, Eave, Fence, Floor, HD, HW, LeafTree, Mound, mix, Palm, Pine, Plot, Skirting, SolidWall, Wall, WALL_T,
   poles, WallWithWindow, WindowUnit, WIN, type V3,
 } from './parts'
 
-interface FormProps { theme: RoomTheme }
+interface FormProps {
+  theme: RoomTheme
+  /** Estilo del país: decide el barrio que rodea al ático. */
+  style?: RoomStyleId
+}
 
 /** Piso de siempre: dos paredes lisas sobre un zócalo (la casa original). */
 export function FlatHouse({ theme }: FormProps) {
@@ -161,15 +167,10 @@ export function Cabin({ theme }: FormProps) {
 /* ——— Ático en la ciudad ——— */
 
 /** Edificios del fondo: [x, z, ancho, fondo, alto, color]. Arrancan a la altura de la base del ático. */
-const SKYLINE: Array<[number, number, number, number, number, string]> = [
-  [-2.5, -4.6, 1.9, 1.4, 4.8, '#c7cfd9'], [-0.4, -4.7, 1.6, 1.6, 4.4, '#e2d4c1'], [1.6, -4.5, 1.8, 1.2, 5.6, '#b8c2cf'],
-  [3.5, -4.6, 1.3, 1.4, 4.9, '#d9c6ba'], [-4.6, -2.6, 1.4, 1.8, 4.6, '#d6dbe2'], [-4.5, -0.3, 1.2, 1.7, 5.2, '#c4cbbf'],
-  [-4.7, 2.0, 1.5, 1.9, 4.3, '#e4dbcc'],
-]
 const BASE_Y = -1.6
 
 /** Ático: azotea sobre un edificio con su fachada, pared de ladrillo visto, ventanal de fábrica y skyline. */
-export function CityRooftop({ theme }: FormProps) {
+export function CityRooftop({ theme, style }: FormProps) {
   const h = 3
   const brick = mix(theme.accentWall, '#b8684a', 0.45)
   const facade = '#d8cfc2'
@@ -197,21 +198,7 @@ export function CityRooftop({ theme }: FormProps) {
       <Box size={[ROOM_W + WALL_T + 0.1, 0.1, WALL_T + 0.1]} position={[-WALL_T / 2, h + 0.05, -HD - WALL_T / 2]} kind="metal" color="#3a3f46" />
       <Box size={[WALL_T + 0.1, 0.1, ROOM_D + 0.1]} position={[-HW - WALL_T / 2, h + 0.05, 0]} kind="metal" color="#3a3f46" />
 
-      {SKYLINE.map(([x, z, w, d, bh, c]) => (
-        <Box key={`${x}${z}`} size={[w, bh, d]} position={[x, BASE_Y + bh / 2, z]} kind="facade" color={c} shadow={false} />
-      ))}
-      {/* Depósito de agua en una azotea vecina */}
-      <group position={[1.6, BASE_Y + 5.6, -4.5]}>
-        {[[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]].map(([x, z]) => (
-          <Box key={`${x}${z}`} size={[0.05, 0.4, 0.05]} position={[x, 0.2, z]} kind="wood" color="#4a3a2e" />
-        ))}
-        <mesh position={[0, 0.75, 0]} castShadow material={material('wood', '#8a6a4a')}>
-          <cylinderGeometry args={[0.38, 0.38, 0.7, 14]} />
-        </mesh>
-        <mesh position={[0, 1.22, 0]} material={material('metal', '#3a3f46')}>
-          <coneGeometry args={[0.42, 0.25, 14]} />
-        </mesh>
-      </group>
+      <Neighborhood style={style} baseY={BASE_Y} />
     </group>
   )
 }

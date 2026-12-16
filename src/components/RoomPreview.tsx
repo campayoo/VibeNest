@@ -53,7 +53,7 @@ export default function RoomPreview({ mode = 'mid', travelers = 4, interactive =
   return (
     <div className="relative h-full w-full">
       <Stage fit={Math.max(ROOM_W, ROOM_D) + (margin ?? (interactive ? -0.5 : 0.4)) + FORM_MARGIN[house]} lookY={FORM_LOOK_Y[house]} autoRotate={!interactive}>
-        <HouseShell form={house} theme={shell ?? styleShell(roomStyle, mode)} />
+        <HouseShell form={house} theme={shell ?? styleShell(roomStyle, mode)} style={roomStyle} />
         <RoomDataContext.Provider value={data}>
           <Furniture layout={layout} onAction={onAction} onHover={onAction ? setHover : undefined} edit={edit} />
         </RoomDataContext.Provider>
