@@ -11,6 +11,7 @@ import type { Group, Mesh, MeshBasicMaterial } from 'three'
 import { snap, type Item } from '../lib/layout'
 import { PIECES } from './furniture/catalog'
 import { ACTION_OF, SPECS, type RoomAction } from './furniture/specs'
+import { TAP_DELAY } from './furniture/tapAnim'
 
 export interface FurnitureEvents {
   /** Al tocar un objeto con acción. */
@@ -55,6 +56,9 @@ const Placed = memo(function Placed({ item, onAction, onHover, edit, onGrab }: {
   const selected = edit?.selected === item.id
   const [hover, setHover] = useState(false)
   const lift = useRef<Group>(null)
+  /** Momento (reloj de la escena) del último toque: la pieza lo usa para animarse. */
+  const [tap, setTap] = useState<number>()
+  const clock = useThree((s) => s.clock)
 
   // Elevación suave al pasar por encima (o mientras está seleccionado).
   useFrame(() => {
@@ -67,7 +71,7 @@ const Placed = memo(function Placed({ item, onAction, onHover, edit, onGrab }: {
   const piece = (
     <group position={[item.x, 0, item.z]} rotation={[0, (-item.rot * Math.PI) / 2, 0]}>
       <group ref={lift}>
-        <Piece color={item.color} />
+        <Piece color={item.color} tap={tap} />
       </group>
       {selected && <Halo radius={radius} active color={SELECT_COLOR} />}
       {action && item.type !== 'wallmap' && <Halo radius={radius} active={hover} />}
@@ -90,7 +94,11 @@ const Placed = memo(function Placed({ item, onAction, onHover, edit, onGrab }: {
     e.stopPropagation()
     if (e.delta > DRAG_TOLERANCE) return
     if (edit) edit.onSelect(item.id)
-    else if (action) onAction?.(action)
+    else if (action) {
+      // Primero se anima el objeto (abrir la maleta, la moneda…) y después se abre su parte del viaje.
+      setTap(clock.elapsedTime)
+      setTimeout(() => onAction?.(action), TAP_DELAY)
+    }
   }
   const down = (e: ThreeEvent<PointerEvent>) => {
     if (!selected) return

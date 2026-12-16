@@ -2,40 +2,56 @@
  * Muebles procedurales (medidas en metros, origen en el suelo y centrados).
  * Cada pieza acepta un `color` principal para personalizarla desde el estudio.
  */
-import { useEffect, useMemo } from 'react'
-import { DoubleSide, type CanvasTexture } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { DoubleSide, Shape, type CanvasTexture, type Group } from 'three'
 import { landTexture, toTexture } from '../globe/landTexture'
 import { useRoomData, type RoomData } from '../RoomData'
 import { Block, Cyl, Legs, Soft } from './parts'
+import { clamp01, easeOutBack, hump, useTapAnim } from './tapAnim'
 
 export interface PieceProps {
   color?: string
+  /** Segundo del reloj de la escena en que se tocó (anima el objeto). Ver tapAnim.ts. */
+  tap?: number
 }
 
 /** Cama de madera con cabecero, colchón, edredón y una almohada por plaza (doble o individual según el ancho). */
-function BedFrame({ color, w }: { color: string; w: number }) {
+function BedFrame({ color, w, tap }: { color: string; w: number; tap?: number }) {
   const pillows = w > 1.2 ? [-w * 0.23, w * 0.23] : [0]
+  // Al tocarla, el edredón se ahueca (sube, ondea y vuelve a caer) y las almohadas dan un saltito.
+  const duvet = useRef<Group>(null)
+  const pills = useRef<Group>(null)
+  useTapAnim(tap, 0.9, (k) => {
+    if (!duvet.current || !pills.current) return
+    duvet.current.position.y = 0.14 * hump(k / 0.7)
+    duvet.current.rotation.x = 0.08 * Math.sin(k * Math.PI * 3) * (1 - k)
+    pills.current.position.y = 0.06 * hump((k - 0.15) / 0.5)
+  })
   return (
     <group>
       <Block size={[w, 0.28, 2.05]} position={[0, 0.2, 0]} kind="wood" color="#a47551" />
       <Block size={[w, 0.9, 0.07]} position={[0, 0.45, -1.02]} kind="wood" color="#8b5e3c" />
       <Soft size={[w - 0.08, 0.22, 1.95]} position={[0, 0.44, 0.02]} kind="fabric" color="#f5f2ec" radius={0.08} />
-      <Soft size={[w - 0.04, 0.08, 1.35]} position={[0, 0.58, 0.32]} kind="fabric" color={color} radius={0.04} />
-      {pillows.map((x) => (
-        <Soft key={x} size={[Math.min(0.58, w - 0.3), 0.14, 0.36]} position={[x, 0.62, -0.72]} rotation={[-0.25, 0, 0]} kind="fabric" color="#ffffff" radius={0.07} />
-      ))}
+      <group ref={duvet}>
+        <Soft size={[w - 0.04, 0.08, 1.35]} position={[0, 0.58, 0.32]} kind="fabric" color={color} radius={0.04} />
+      </group>
+      <group ref={pills}>
+        {pillows.map((x) => (
+          <Soft key={x} size={[Math.min(0.58, w - 0.3), 0.14, 0.36]} position={[x, 0.62, -0.72]} rotation={[-0.25, 0, 0]} kind="fabric" color="#ffffff" radius={0.07} />
+        ))}
+      </group>
     </group>
   )
 }
 
 /** Cama doble (dos plazas). */
-export function Bed({ color = '#8aa1b8' }: PieceProps) {
-  return <BedFrame color={color} w={1.5} />
+export function Bed({ color = '#8aa1b8', tap }: PieceProps) {
+  return <BedFrame color={color} w={1.5} tap={tap} />
 }
 
 /** Cama individual: para quien viaja solo o la plaza impar del grupo. */
-export function SingleBed({ color = '#9bb0a0' }: PieceProps) {
-  return <BedFrame color={color} w={0.95} />
+export function SingleBed({ color = '#9bb0a0', tap }: PieceProps) {
+  return <BedFrame color={color} w={0.95} tap={tap} />
 }
 
 /** Escritorio de madera con patas metálicas, monitor y taza. */
@@ -77,12 +93,35 @@ export function Rug({ color = '#d9c7a7' }: PieceProps) {
   return <Soft size={[1.8, 0.015, 1.2]} position={[0, 0.008, 0]} kind="fabric" color={color} radius={0.007} />
 }
 
-/** Maleta rígida de cabina con asa y ruedas. */
-export function Suitcase({ color = '#2f8f83' }: PieceProps) {
+/**
+ * Maleta rígida de cabina con asa y ruedas, en dos mitades: al tocarla la tapa se abre sobre su bisagra,
+ * la ropa de dentro da un saltito y, al rato, se vuelve a cerrar.
+ */
+export function Suitcase({ color = '#2f8f83', tap }: PieceProps) {
+  const lid = useRef<Group>(null)
+  const clothes = useRef<Group>(null)
+  useTapAnim(tap, 2.6, (k) => {
+    if (!lid.current || !clothes.current) return
+    // Abre (0-25 %) con un pequeño rebote, se queda abierta y cierra al final (80-100 %).
+    const open = k < 0.25 ? easeOutBack(k / 0.25) : k < 0.8 ? 1 : 1 - clamp01((k - 0.8) / 0.2)
+    lid.current.rotation.y = -1.9 * open
+    clothes.current.position.y = 0.1 * hump((k - 0.12) / 0.3)
+    clothes.current.visible = k > 0.02 && k < 0.98
+  })
   return (
     <group>
-      <Soft size={[0.42, 0.62, 0.25]} position={[0, 0.36, 0]} kind="plastic" color={color} radius={0.05} />
-      <Block size={[0.2, 0.03, 0.03]} position={[0, 0.69, 0]} kind="plastic" color="#1d1d1f" />
+      <Soft size={[0.42, 0.62, 0.13]} position={[0, 0.36, -0.06]} kind="plastic" color={color} radius={0.05} />
+      {/* Ropa: camiseta azul, jersey granate y el pasaporte. Solo se ve con la tapa abierta. */}
+      <group ref={clothes} visible={false}>
+        <Block size={[0.3, 0.16, 0.05]} position={[0, 0.5, 0.02]} kind="fabric" color="#3b82f6" />
+        <Block size={[0.3, 0.14, 0.05]} position={[0, 0.32, 0.02]} kind="fabric" color="#9f1239" />
+        <Block size={[0.09, 0.12, 0.02]} position={[0.08, 0.66, 0.03]} kind="plastic" color="#7a2335" />
+      </group>
+      {/* Tapa: gira sobre el canto izquierdo (la bisagra). */}
+      <group ref={lid} position={[-0.21, 0, 0.005]}>
+        <Soft size={[0.42, 0.62, 0.12]} position={[0.21, 0.36, 0.06]} kind="plastic" color={color} radius={0.05} />
+      </group>
+      <Block size={[0.2, 0.03, 0.03]} position={[0, 0.69, -0.06]} kind="plastic" color="#1d1d1f" />
       {[-0.16, 0.16].map((x) => (
         <Cyl key={x} r={0.025} h={0.03} position={[x, 0.03, 0.08]} kind="plastic" color="#1d1d1f" segments={10} />
       ))}
@@ -148,7 +187,23 @@ export function Sofa({ color = '#6b7c93' }: PieceProps) {
 }
 
 /** Pizarra blanca con caballete: abrirá el itinerario del viaje. */
-export function Whiteboard({ color = '#f8fafc' }: PieceProps) {
+/** Notas adhesivas que se clavan en la pizarra al tocarla: [x, y, color, giro]. */
+const STICKIES: Array<[number, number, string, number]> = [[-0.36, 1.45, '#fde68a', -0.12], [0.34, 1.42, '#bfdbfe', 0.1], [0.02, 1.04, '#fbcfe8', -0.06]]
+
+export function Whiteboard({ color = '#f8fafc', tap }: PieceProps) {
+  // Al tocarla, la pizarra se balancea un poco y caen tres notas que se quedan un momento.
+  const board = useRef<Group>(null)
+  const notes = useRef<Group>(null)
+  useTapAnim(tap, 2.4, (k) => {
+    if (!board.current || !notes.current) return
+    board.current.rotation.z = 0.025 * Math.sin(k * Math.PI * 6) * (1 - clamp01(k / 0.4))
+    notes.current.children.forEach((n, i) => {
+      const a = clamp01((k - i * 0.07) / 0.15)
+      const out = clamp01((k - 0.85) / 0.15)
+      n.scale.setScalar(Math.max(0.001, a < 1 ? easeOutBack(a) : 1 - out))
+      n.position.y = STICKIES[i][1] + 0.25 * (1 - a) * (1 - a)
+    })
+  })
   const data = useRoomData()
   const key = data?.board ? [data.boardTitle, data.boardEmpty, ...data.board].join('\n') : ''
   // La textura solo se rehace cuando cambia el texto de la pizarra.
@@ -156,7 +211,15 @@ export function Whiteboard({ color = '#f8fafc' }: PieceProps) {
   const writing = useMemo(() => (data?.board ? boardTexture({ ...data, board: data.board }) : null), [key])
   useEffect(() => () => writing?.dispose(), [writing])
   return (
-    <group>
+    <group ref={board}>
+      <group ref={notes}>
+        {STICKIES.map(([x, y, c, r]) => (
+          <group key={c} position={[x, y, 0.03]} rotation={[0, 0, r]} scale={0.001}>
+            <Block size={[0.2, 0.2, 0.006]} kind="plastic" color={c} />
+            <mesh position={[0, 0.08, 0.008]}><sphereGeometry args={[0.018, 10, 8]} /><meshStandardMaterial color="#e11d48" /></mesh>
+          </group>
+        ))}
+      </group>
       <Block size={[1.2, 0.8, 0.04]} position={[0, 1.25, 0]} kind="ceramic" color={color} />
       <Block size={[1.26, 0.86, 0.03]} position={[0, 1.25, -0.02]} kind="metal" color="#9aa0a6" />
       {writing ? (
@@ -210,11 +273,31 @@ function boardTexture({ boardTitle, board, boardEmpty }: RoomData & { board: str
 }
 
 /** Hucha cerdito sobre un taburete: abrirá el presupuesto del grupo. */
-export function PiggyBank({ color = '#f9a8d4' }: PieceProps) {
+export function PiggyBank({ color = '#f9a8d4', tap }: PieceProps) {
+  // Al tocarla cae una moneda por la ranura y el cerdito da un salto con aplastamiento.
+  const pig = useRef<Group>(null)
+  const coin = useRef<Group>(null)
+  useTapAnim(tap, 1.2, (k) => {
+    if (!pig.current || !coin.current) return
+    const fall = clamp01(k / 0.35)
+    coin.current.position.y = 0.62 + 0.62 * (1 - fall * fall) + 0.14
+    coin.current.rotation.y = k * 12
+    coin.current.visible = k < 0.36
+    const hop = hump((k - 0.35) / 0.45)
+    pig.current.position.y = 0.62 + 0.1 * hop
+    pig.current.scale.set(1 + 0.08 * hump((k - 0.33) / 0.12), 1 - 0.12 * hump((k - 0.33) / 0.12), 1)
+    pig.current.rotation.z = 0.12 * Math.sin(k * Math.PI * 4) * (1 - k)
+  })
   return (
     <group>
       <Cyl r={0.2} h={0.45} position={[0, 0.225, 0]} kind="wood" color="#c49a6c" />
-      <group position={[0, 0.62, 0]}>
+      <group ref={coin} visible={false} rotation={[0, 0, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.06, 0.06, 0.016, 20]} />
+          <meshStandardMaterial color="#f5b82e" metalness={0.6} roughness={0.3} />
+        </mesh>
+      </group>
+      <group ref={pig} position={[0, 0.62, 0]}>
         <mesh scale={[1.25, 1, 1]} castShadow>
           <sphereGeometry args={[0.16, 24, 16]} />
           <meshStandardMaterial color={color} roughness={0.3} />
@@ -244,11 +327,47 @@ export function Chair({ color = '#334155' }: PieceProps) {
   )
 }
 
+/** Avión de papel visto de lado (apunta a +x), para el vuelo sobre el mapa. */
+const PAPER_PLANE = new Shape([[0.1, 0], [-0.08, 0.06], [-0.05, 0], [-0.08, -0.06]].map(([x, y]) => ({ x, y }) as never))
+
 /** Mapamundi enmarcado colgado en la pared (misma trama de puntos que el globo): abre la ruta. */
-export function WallMap({ color = '#8b5e3c' }: PieceProps) {
+export function WallMap({ color = '#8b5e3c', tap }: PieceProps) {
   const map = useMemo(() => landTexture(), [])
+  // Al tocarlo, un avión de papel cruza el mapa en arco dejando un rastro de puntos.
+  const plane = useRef<Group>(null)
+  const dots = useRef<Group>(null)
+  useTapAnim(tap, 0.9, (k) => {
+    if (!plane.current || !dots.current) return
+    const p = clamp01(k / 0.8)
+    const at = (t: number): [number, number] => [-0.6 + 1.2 * t, -0.15 + 0.32 * Math.sin(t * Math.PI)]
+    const [x, y] = at(p)
+    const [x2, y2] = at(Math.min(p + 0.01, 1))
+    plane.current.position.set(x, y, 0.03)
+    plane.current.rotation.z = Math.atan2(y2 - y, x2 - x)
+    plane.current.visible = k < 0.82
+    dots.current.children.forEach((d, i) => {
+      const t = (i + 1) / (dots.current!.children.length + 1)
+      const [dx, dy] = at(t)
+      d.position.set(dx, dy, 0.025)
+      d.visible = p > t && k < 0.98
+    })
+  })
   return (
     <group position={[0, 1.95, 0]}>
+      <group ref={plane} visible={false}>
+        <mesh>
+          <shapeGeometry args={[PAPER_PLANE]} />
+          <meshBasicMaterial color="#ffffff" side={DoubleSide} />
+        </mesh>
+      </group>
+      <group ref={dots}>
+        {Array.from({ length: 12 }, (_, i) => (
+          <mesh key={i} visible={false}>
+            <circleGeometry args={[0.018, 10]} />
+            <meshBasicMaterial color="#f5a524" />
+          </mesh>
+        ))}
+      </group>
       <Block size={[1.6, 0.86, 0.04]} position={[0, 0, -0.01]} kind="wood" color={color} />
       <mesh position={[0, 0, 0.012]}>
         <planeGeometry args={[1.5, 0.76]} />
