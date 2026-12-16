@@ -11,7 +11,7 @@ import { Vector3 } from 'three'
 import type { LatLon } from '../../lib/geo'
 import { countryCenter } from './countryShapes'
 import { flagOverlay } from './flagOverlay'
-import { CityDot, Marker, Planet } from './Globe'
+import { CityDot, Marker, Planet, ZoomFeel } from './Globe'
 import { toVec3 } from './geo3d'
 import ViewCanvas from '../ViewCanvas'
 
@@ -83,7 +83,8 @@ export default function WorldGlobe({ countries, cities, color, focus }: WorldGlo
       {cities.map((c, i) => <CityDot key={i} at={c} />)}
       {pin && !cities.length && <Marker at={pin} color={color} />}
       <FlyTo focus={focus} />
-      <OrbitControls makeDefault autoRotate autoRotateSpeed={0.35} enablePan={false} minDistance={1.5} maxDistance={4.2} rotateSpeed={0.5} zoomSpeed={0.6} />
+      <OrbitControls makeDefault autoRotate enablePan={false} minDistance={1.15} maxDistance={4.2} />
+      <ZoomFeel />
     </ViewCanvas>
   )
 }

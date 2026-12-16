@@ -1,6 +1,6 @@
 /**
  * Capa transparente que va encima de la Tierra en «Mi mundo»: fronteras finas de todos los países y,
- * en los que has visitado, su bandera recortada con la forma del país y un borde blanco.
+ * en los que has visitado, su bandera algo translúcida recortada con la forma del país y un borde blanco fino.
  * Las banderas (SVG de flag-icons) se descargan solo para los países marcados.
  */
 import { CanvasTexture, SRGBColorSpace } from 'three'
@@ -95,7 +95,7 @@ let last: { key: string; tex: CanvasTexture } | null = null
 
 /**
  * Crea la capa para los países indicados: [ISO alfa-2, id numérico]. Se reutiliza si no cambian.
- * `accent` colorea el borde luminoso de los países y los que no tienen bandera descargable.
+ * `accent` rellena los países que no tienen bandera descargable.
  */
 export async function flagOverlay(countries: ReadonlyArray<readonly [code: string, id: string]>, accent: string): Promise<CanvasTexture> {
   const { w, h } = size()
@@ -113,7 +113,7 @@ export async function flagOverlay(countries: ReadonlyArray<readonly [code: strin
   // Fronteras de todo el mundo, muy suaves: orientan sin ensuciar la foto de la Tierra.
   tracePolygons(ctx, allShapes(), w, h)
   ctx.lineWidth = 0.6 * k
-  ctx.strokeStyle = 'rgba(255,255,255,0.32)'
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'
   ctx.stroke()
 
   countries.forEach(([, id], i) => {
@@ -124,6 +124,8 @@ export async function flagOverlay(countries: ReadonlyArray<readonly [code: strin
       ctx.save()
       tracePolygons(ctx, group.polys.map((coordinates): Polygon => ({ type: 'Polygon', coordinates })), w, h)
       ctx.clip('evenodd')
+      // Un poco translúcida: se intuye el mapa debajo y la bandera no «grita» sobre el globo.
+      ctx.globalAlpha = 0.78
       if (img) drawCover(ctx, img, group.box, w, h)
       else {
         ctx.fillStyle = accent
@@ -131,16 +133,12 @@ export async function flagOverlay(countries: ReadonlyArray<readonly [code: strin
       }
       ctx.restore()
     }
-    // Borde blanco con un halo del color de acento: el país «se levanta» sobre el mapa.
+    // Borde blanco fino y semitransparente: delimita el país sin recargarlo.
     tracePolygons(ctx, polys.map((coordinates): Polygon => ({ type: 'Polygon', coordinates })), w, h)
-    ctx.save()
-    ctx.shadowColor = accent
-    ctx.shadowBlur = 10 * k
-    ctx.lineWidth = 1.6 * k
+    ctx.lineWidth = 1 * k
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#ffffff'
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'
     ctx.stroke()
-    ctx.restore()
   })
 
   // Países que no salen en el mapa (Malta, Singapur…): una «chapa» redonda con su bandera.
@@ -153,12 +151,13 @@ export async function flagOverlay(countries: ReadonlyArray<readonly [code: strin
     ctx.beginPath()
     ctx.ellipse(x, y, r * stretch, r, 0, 0, Math.PI * 2)
     ctx.clip()
+    ctx.globalAlpha = 0.85
     if (flags[i]) ctx.drawImage(flags[i]!, x - r * 1.34 * stretch, y - r, r * 2.67 * stretch, r * 2)
     else { ctx.fillStyle = accent; ctx.fill() }
     ctx.restore()
     ctx.beginPath()
     ctx.ellipse(x, y, r * stretch, r, 0, 0, Math.PI * 2)
-    ctx.lineWidth = 1.4 * k
+    ctx.lineWidth = 1 * k
     ctx.strokeStyle = '#ffffff'
     ctx.stroke()
   })

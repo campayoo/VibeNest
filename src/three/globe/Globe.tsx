@@ -1,5 +1,5 @@
 /**
- * Globo terráqueo con la ruta del viaje: la Tierra real con nubes y atmósfera,
+ * Globo terráqueo con la ruta del viaje: la Tierra ilustrada con atmósfera,
  * marcadores pulsantes en origen y destino y un avión que recorre el arco.
  */
 import { useLayoutEffect, useMemo, useRef } from 'react'
@@ -19,8 +19,11 @@ export interface GlobeProps {
 const ORIGIN_COLOR = '#38bdf8'
 const ROUTE = '#facc15'
 
-/** Archivos de la Tierra (public/globe): foto de la NASA «Blue Marble» (dominio público), máscara de mar y nubes. */
-const FILES = ['globe/earth.jpg', 'globe/earth-hd.jpg', 'globe/water.jpg', 'globe/clouds.jpg'].map((f) => import.meta.env.BASE_URL + f)
+/**
+ * Archivos de la Tierra (public/globe): mapa ilustrado estilo atlas (scripts/gen-earth.py, a partir de la
+ * foto NASA Blue Marble, dominio público) y máscara de mar para el brillo del agua.
+ */
+const FILES = ['globe/earth.jpg', 'globe/earth-hd.jpg', 'globe/water.jpg'].map((f) => import.meta.env.BASE_URL + f)
 
 const VERT = `varying vec3 vN; varying vec3 vV; void main(){ vec4 p = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }`
 /**
@@ -31,7 +34,7 @@ const HALO = { vertexShader: VERT, fragmentShader: `varying vec3 vN; varying vec
 /** Bruma azul sobre el borde del disco (esfera delantera), como en las fotos desde el espacio. */
 const HAZE = { vertexShader: VERT, fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - max(dot(vN, vV), 0.0); gl_FragColor = vec4(0.45,0.7,1.0,1.0) * pow(f, 4.0) * 0.4; }` }
 
-/** Sol que acompaña a la cámara (algo a la derecha y arriba): la cara que miras siempre está de día y el borde se oscurece. */
+/** Sol que acompaña a la cámara (algo a la derecha y arriba): la cara que miras siempre está iluminada y el borde se sombrea un poco. */
 function Sun() {
   const light = useRef<DirectionalLight>(null)
   useFrame(({ camera }) => {
@@ -41,47 +44,39 @@ function Sun() {
   })
   return (
     <>
-      <ambientLight intensity={0.55} />
-      <directionalLight ref={light} intensity={2.2} />
+      <ambientLight intensity={0.95} />
+      <directionalLight ref={light} intensity={1.5} />
     </>
   )
 }
 const Y_AXIS = new Vector3(0, 1, 0)
 
 /**
- * La Tierra con su foto real, reflejos del sol solo en el mar, nubes que se mueven despacio y atmósfera.
+ * La Tierra ilustrada, con un brillo suave del sol solo en el mar y atmósfera.
  * `overlay` es una capa transparente encima (fronteras y banderas en «Mi mundo»). En pantallas grandes se usa
- * la foto en alta resolución; en móvil, la ligera.
+ * el mapa en alta resolución (para poder acercarse); en móvil, el ligero.
  */
 export function Planet({ overlay }: { overlay?: Texture }) {
   const hd = useThree((s) => Math.max(s.size.width, s.size.height) * s.viewport.dpr >= 900)
-  // La foto es color (sRGB); máscara de mar y nubes son datos lineales y se dejan como vienen.
-  const [day, water, clouds] = useTexture([hd ? FILES[1] : FILES[0], FILES[2], FILES[3]], ([photo]) => {
+  // El mapa es color (sRGB); la máscara de mar es un dato lineal y se deja como viene.
+  const [day, water] = useTexture([hd ? FILES[1] : FILES[0], FILES[2]], ([photo]) => {
     photo.colorSpace = SRGBColorSpace
     photo.anisotropy = 8
-  })
-  const sky = useRef<Mesh>(null)
-  useFrame((_, dt) => {
-    if (sky.current) sky.current.rotation.y += dt * 0.006
   })
   return (
     <>
       <Sun />
       <mesh>
         <sphereGeometry args={[1, 96, 64]} />
-        <meshPhongMaterial map={day} specularMap={water} specular="#3d4f63" shininess={18} />
-      </mesh>
-      <mesh ref={sky} scale={1.008}>
-        <sphereGeometry args={[1, 72, 48]} />
-        <meshLambertMaterial color="#ffffff" alphaMap={clouds} transparent opacity={overlay ? 0.55 : 0.8} depthWrite={false} />
+        <meshPhongMaterial map={day} specularMap={water} specular="#2c3a48" shininess={14} />
       </mesh>
       {overlay && (
-        <mesh scale={1.012}>
+        <mesh scale={1.002}>
           <sphereGeometry args={[1, 96, 64]} />
           <meshLambertMaterial map={overlay} transparent depthWrite={false} />
         </mesh>
       )}
-      <mesh scale={1.016}>
+      <mesh scale={1.008}>
         <sphereGeometry args={[1, 64, 48]} />
         <shaderMaterial {...HAZE} blending={AdditiveBlending} transparent depthWrite={false} />
       </mesh>
@@ -93,11 +88,27 @@ export function Planet({ overlay }: { overlay?: Texture }) {
   )
 }
 
+/**
+ * Ajusta los controles a la distancia: de cerca el globo gira y se acerca más despacio (si no, un gesto
+ * pequeño te manda al otro lado del mundo), y el giro automático casi se para para poder mirar con calma.
+ */
+export function ZoomFeel() {
+  useFrame(({ camera, controls }) => {
+    const c = controls as unknown as { rotateSpeed: number; zoomSpeed: number; autoRotateSpeed: number } | null
+    if (!c) return
+    const near = Math.min(Math.max((camera.position.length() - 1) / 2.4, 0.06), 1)
+    c.rotateSpeed = 0.5 * near
+    c.zoomSpeed = 0.35 + 0.35 * near
+    c.autoRotateSpeed = 0.35 * near
+  })
+  return null
+}
+
 /** Punto de origen/destino con un anillo que late, orientado según la normal de la esfera. */
 export function Marker({ at, color }: { at: LatLon; color: string }) {
   const ring = useRef<Mesh>(null)
   const { pos, quat } = useMemo(() => {
-    const p = toVec3(at, 1.016)
+    const p = toVec3(at, 1.006)
     return { pos: p, quat: new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), p.clone().normalize()) }
   }, [at])
   useFrame(({ clock }) => {
@@ -123,7 +134,7 @@ export function Marker({ at, color }: { at: LatLon; color: string }) {
 /** Ciudad visitada: punto blanco con borde oscuro, pegado al suelo (no late, para que veinte ciudades no mareen). */
 export function CityDot({ at }: { at: LatLon }) {
   const { pos, quat } = useMemo(() => {
-    const p = toVec3(at, 1.018)
+    const p = toVec3(at, 1.006)
     return { pos: p, quat: new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), p.clone().normalize()) }
   }, [at])
   return (
@@ -196,7 +207,8 @@ export default function Globe({ points }: GlobeProps) {
         {stops.length > 0 && <Route points={points} />}
       </group>
       <FrameRoute points={points} />
-      <OrbitControls makeDefault enablePan={false} minDistance={1.6} maxDistance={4.5} rotateSpeed={0.5} zoomSpeed={0.6} />
+      <OrbitControls makeDefault enablePan={false} minDistance={1.2} maxDistance={4.5} />
+      <ZoomFeel />
     </ViewCanvas>
   )
 }
