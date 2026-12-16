@@ -10,6 +10,8 @@ export interface LegalShell {
   base: string
   site: string
   path: string
+  /** La misma página en el otro idioma. */
+  alt: string
   title: string
   description: string
   body: string
@@ -245,6 +247,6 @@ export function legalPages(base: string, site: string): LegalShell[] {
   return (['es', 'en'] as const).flatMap((lang) => (Object.keys(DOCS) as LegalPage[]).map((page) => {
     const d = DOCS[page](lang, base)
     const path = LEGAL_PATHS[lang][page]
-    return { base, site, path, lang, title: d.title, description: d.description, body: legalNav(base, lang, page) + d.body }
+    return { base, site, path, alt: LEGAL_PATHS[lang === 'es' ? 'en' : 'es'][page], lang, title: d.title, description: d.description, body: legalNav(base, lang, page) + d.body }
   }))
 }
