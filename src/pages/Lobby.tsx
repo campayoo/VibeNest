@@ -61,7 +61,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   /** Tablero del plan (se abre con la pizarra de la casa). */
   const [boardOpen, setBoardOpen] = useState(false)
   /** Resumen del viaje para compartir (al volver). */
-  const [wrapped, setWrapped] = useState(false)
+  /** Story abierta: «plan» (Nos vamos) antes del viaje o «wrapped» (resumen) al volver. */
+  const [story, setStory] = useState<'plan' | 'wrapped' | null>(null)
   /** Decidir deslizando (planes con «match» del grupo). */
   const [swiping, setSwiping] = useState(false)
 
@@ -159,7 +160,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
           <SwipeDeck code={code} trip={trip} me={me} members={room.members} activities={activities} votes={votes}
             onPut={putActivity} onVote={toggleVote} onClose={() => { setSwiping(false); go('plan') }} />
         )}
-        {wrapped && <StorySheet room={room} activities={activities} expenses={expenses} kind="wrapped" onClose={() => setWrapped(false)} />}
+        {story && <StorySheet room={room} activities={activities} expenses={expenses} kind={story} onClose={() => setStory(null)} />}
         {boardOpen && (
           <TripBoard room={room} activities={activities} expenses={expenses} photos={photos} pack={packs.get(me.id) ?? EMPTY_PACK} onClose={() => setBoardOpen(false)}
             onOpen={(target: BoardTarget) => {
@@ -193,7 +194,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                 {(section === 'plan' || section === 'money' || section === 'pack') && <TripStrip room={room} title={t(`nav_${section}`)} />}
                 {section === 'summary' && (
                   <Summary room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} datesMarked={availability.size}
-                    me={me} destVotes={destVotes} onVoteDest={voteDestination} onTrip={updateTrip} onEdit={setEditing} go={go} onWrapped={() => setWrapped(true)} />
+                    me={me} destVotes={destVotes} onVoteDest={voteDestination} onTrip={updateTrip} onEdit={setEditing} go={go} onStory={setStory} />
                 )}
                 {section === 'plan' && (
                   <PlanBoard trip={trip} me={me} members={room.members} activities={activities} votes={votes}

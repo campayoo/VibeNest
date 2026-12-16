@@ -1,4 +1,4 @@
-import { CalendarHeart, Check, ChevronRight, Images } from 'lucide-react'
+import { CalendarHeart, Check, ChevronRight, Images, Share2 } from 'lucide-react'
 import { stayTitle } from '../../data/stays'
 import type { Activity } from '../../lib/activities'
 import { useI18n, type TKey } from '../../lib/i18n'
@@ -34,15 +34,15 @@ interface Props {
   onEdit: (s: Step) => void
   /** Cambia de sección del viaje. */
   go: (s: Section) => void
-  /** Abre el resumen para compartir (al terminar el viaje). */
-  onWrapped: () => void
+  /** Abre la story para compartir: «Nos vamos» antes del viaje, el resumen al volver. */
+  onStory: (kind: 'plan' | 'wrapped') => void
 }
 
 /**
  * Resumen del viaje: cuánto falta, qué queda por hacer (cada paso lleva a su sitio)
  * (el alojamiento incluido), lo práctico del destino, cuándo podéis ir y la ruta.
  */
-export default function Summary({ room, activities, pack, datesMarked, me, destVotes, onVoteDest, onTrip, onEdit, go, onWrapped }: Props) {
+export default function Summary({ room, activities, pack, datesMarked, me, destVotes, onVoteDest, onTrip, onEdit, go, onStory }: Props) {
   const { t, lang } = useI18n()
   const { invite } = useInvite(room)
   const { trip } = room
@@ -92,9 +92,16 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
               </div>
             </div>
           </Ticket>
+          {/* Con destino y antes de salir: anunciarlo en stories («Nos vamos»). Cada story es una invitación a VibeNest. */}
+          {when.phase === 'before' && trip.destination && (
+            <button type="button" onClick={() => onStory('plan')}
+              className="-mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-2 text-sm font-medium text-accent transition hover:bg-accent/5">
+              <Share2 className="h-4 w-4" /> {t('st_going')}
+            </button>
+          )}
 
           {when.phase === 'after' && (
-            <button type="button" onClick={onWrapped} className="flex w-full items-center gap-3 rounded-3xl bg-[#b07d52] p-5 text-left text-white shadow-md transition hover:brightness-105">
+            <button type="button" onClick={() => onStory('wrapped')} className="flex w-full items-center gap-3 rounded-3xl bg-[#b07d52] p-5 text-left text-white shadow-md transition hover:brightness-105">
               <Images className="h-7 w-7 shrink-0" />
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-xl font-semibold">{t('st_wrapped')}</span>

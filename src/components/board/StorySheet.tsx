@@ -57,7 +57,7 @@ export default function StorySheet({ room, activities, expenses, kind, onClose }
       const when = tripPhase(trip.start, trip.end)
       const cost = estimateTrip(trip, room.mode)
       return {
-        ...base, kicker: t('tb_title'), stamp: t('tb_target'),
+        ...base, kicker: t(when.phase === 'before' ? 'st_kickerGoing' : 'tb_title'), stamp: t('tb_target'),
         notes: [
           { label: t('tb_when'), value: dates(trip), sub: when.phase === 'before' ? `${when.left} ${t(when.left === 1 ? 'dayToGo' : 'daysToGo')}` : undefined },
           { label: t('tb_budget'), value: cost ? `≈ ${euros(cost.perPerson, lang)}` : '—', sub: t('perPerson') },

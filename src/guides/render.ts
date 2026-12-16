@@ -69,7 +69,7 @@ const TX = {
     houseWait: 'Preparando la casa…', houseHint: 'Toca la maleta, la hucha, la pizarra o las camas', houseCta: 'Montar el viaje y decorar la casa',
     parts: ['Vuelo', 'Alojamiento', 'Comida', 'Planes y transporte'], modes: ['Ahorrando', 'Equilibrado', 'Con caprichos'],
     title: (c: string, p: string) => `${c} con amigos: qué hacer y cuánto cuesta (${p} en ${DAYS} días)`,
-    description: (c: string, low: string, months: string) => `Guía de ${c} para ir en grupo: presupuesto de ${DAYS} días desde ${low}, mejores planes, plan de fin de semana, dónde dormir y mejor época (${months}).`,
+    description: (c: string, mid: string, low: string, months: string) => `Guía de ${c} para ir en grupo: ${DAYS} días por unos ${mid} por persona (${low} ahorrando), mejores planes, plan de fin de semana, dónde dormir y mejor época (${months}).`,
     h1: (c: string) => `${c} en grupo: qué hacer y cuánto cuesta`,
     intro: (c: string, country: string, tags: string) => `${c} (${country}) es un destino de ${tags}. Aquí tienes lo que cuesta de verdad una escapada de ${DAYS} días con amigos desde Madrid, los mejores planes y un plan de fin de semana listo para usar.`,
     daily: 'Gasto al día', flight: 'Vuelo desde Madrid', roundTrip: 'i/v', season: 'Mejor época', plugs: 'Moneda y enchufes', euro: 'Euro', adapter: 'adaptador', likeSpain: 'como en España',
@@ -97,7 +97,7 @@ const TX = {
     houseWait: 'Getting the house ready…', houseHint: 'Tap the suitcase, the piggy bank, the whiteboard or the beds', houseCta: 'Set up the trip and decorate the house',
     parts: ['Flight', 'Stay', 'Food', 'Activities and transport'], modes: ['On a budget', 'Balanced', 'Treat yourselves'],
     title: (c: string, p: string) => `${c} with friends: what to do and what it costs (${p} for ${DAYS} days)`,
-    description: (c: string, low: string, months: string) => `A guide to ${c} for groups: a ${DAYS}-day budget from ${low}, the best things to do, a weekend plan, where to stay and the best time to go (${months}).`,
+    description: (c: string, mid: string, low: string, months: string) => `A guide to ${c} for groups: ${DAYS} days for about ${mid} per person (${low} on a budget), the best things to do, a weekend plan, where to stay and the best time to go (${months}).`,
     h1: (c: string) => `${c} as a group: what to do and what it costs`,
     intro: (c: string, country: string, tags: string) => `${c} (${country}) is a destination for ${tags}. Here’s what a ${DAYS}-day trip with friends from Madrid really costs, the best things to do and a ready-made weekend plan.`,
     daily: 'Daily spend', flight: 'Flight from Madrid', roundTrip: 'return', season: 'Best time', plugs: 'Currency and plugs', euro: 'Euro', adapter: 'adapter', likeSpain: 'same as Spain',
@@ -386,7 +386,8 @@ function guidePage(base: string, site: string, lang: Lang, d: Destination): Page
   const plannerUrl = `${base}#/planificar/${d.id}`
 
   const title = tx.title(city, money(c.perPerson))
-  const description = tx.description(city, money(cost(d, 'low').perPerson), monthRanges(d.months, lang))
+  // Una sola cifra de referencia en título, descripción y cabecera (la equilibrada); la de ahorrar, como matiz.
+  const description = tx.description(city, money(c.perPerson), money(cost(d, 'low').perPerson), monthRanges(d.months, lang))
   const MODES: TripMode[] = ['low', 'mid', 'high']
 
   const body = `
