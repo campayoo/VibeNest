@@ -1,20 +1,25 @@
 /**
- * Globo de «Mi mundo»: el planeta con tus países visitados iluminados y un pin que late en cada uno.
+ * Globo de «Mi mundo»: la Tierra real con tus países pintados con su bandera y un punto en cada ciudad.
  * Gira solo despacio y se puede mover con el dedo o el ratón. Al marcar un país nuevo, el globo
  * vuela hasta él para que lo veas encenderse.
  */
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
+import type { Texture } from 'three'
 import { Vector3 } from 'three'
-import { Marker, Planet } from './Globe'
+import type { LatLon } from '../../lib/geo'
+import { countryCenter } from './countryShapes'
+import { flagOverlay } from './flagOverlay'
+import { CityDot, Marker, Planet } from './Globe'
 import { toVec3 } from './geo3d'
-import { countryCenter, visitedTexture } from './visitedTexture'
 import ViewCanvas from '../ViewCanvas'
 
 export interface WorldGlobeProps {
-  /** Ids numéricos ISO de los países visitados. */
-  ids: readonly string[]
+  /** Países visitados: [ISO alfa-2, id numérico ISO]. */
+  countries: ReadonlyArray<readonly [code: string, id: string]>
+  /** Ciudades visitadas con coordenadas (un punto en cada una). */
+  cities: readonly LatLon[]
   /** Color de resaltado (acento del tema). */
   color: string
   /** País al que mirar (el último que has marcado). */
@@ -22,7 +27,7 @@ export interface WorldGlobeProps {
 }
 
 /** Vista inicial sobre Europa y el Atlántico, donde vive la mayoría de usuarios. */
-const START = toVec3({ lat: 32, lon: -8 }).multiplyScalar(3.3).toArray()
+const START = toVec3({ lat: 32, lon: -8 }).multiplyScalar(3.6).toArray()
 /** Duración del vuelo hacia un país y pausa del giro automático después (s). */
 const FLY = 1.4
 const REST = 5
@@ -63,17 +68,22 @@ function FlyTo({ focus }: { focus?: string }) {
   return null
 }
 
-export default function WorldGlobe({ ids, color, focus }: WorldGlobeProps) {
-  const map = useMemo(() => visitedTexture(ids, color), [ids, color])
-  const pins = useMemo(() => ids.map((id) => [id, countryCenter(id)] as const).filter((p) => !!p[1]), [ids])
+export default function WorldGlobe({ countries, cities, color, focus }: WorldGlobeProps) {
+  // La capa de banderas se monta en segundo plano (descarga solo las banderas que hacen falta).
+  const [overlay, setOverlay] = useState<Texture>()
+  useEffect(() => {
+    let live = true
+    void flagOverlay(countries, color).then((t) => live && setOverlay(t))
+    return () => { live = false }
+  }, [countries, color])
+  const pin = focus ? countryCenter(focus) : undefined
   return (
     <ViewCanvas dpr={[1, 2]} camera={{ fov: 38, near: 0.1, far: 20, position: START }} gl={{ antialias: true }}>
-      <ambientLight intensity={1.15} />
-      <directionalLight position={[3, 2, 4]} intensity={1.5} />
-      <Planet map={map} />
-      {pins.map(([id, at]) => <Marker key={id} at={at!} color={color} />)}
+      <Planet overlay={overlay} />
+      {cities.map((c, i) => <CityDot key={i} at={c} />)}
+      {pin && !cities.length && <Marker at={pin} color={color} />}
       <FlyTo focus={focus} />
-      <OrbitControls makeDefault autoRotate autoRotateSpeed={0.35} enablePan={false} minDistance={1.6} maxDistance={4.2} rotateSpeed={0.5} zoomSpeed={0.6} />
+      <OrbitControls makeDefault autoRotate autoRotateSpeed={0.35} enablePan={false} minDistance={1.5} maxDistance={4.2} rotateSpeed={0.5} zoomSpeed={0.6} />
     </ViewCanvas>
   )
 }

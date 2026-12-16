@@ -9,16 +9,16 @@ import { useI18n, type TKey } from '../lib/i18n'
 import { loadRecent } from '../lib/rooms'
 import { useProfile } from '../lib/useProfile'
 import { useTitle } from '../lib/useTitle'
-import { countryRow, syncVisits, useVisits, worldStats } from '../lib/world'
+import { citiesOf, countryRow, syncVisits, useVisits, worldStats } from '../lib/world'
 import { useSession } from '../sync/auth'
 
-/** Dorado para «tus sitios» (igual que la ruta en el globo del viaje): contrasta con la trama violeta del planeta. */
+/** Dorado para el halo de tus países (igual que la ruta en el globo del viaje): contrasta con el azul del mar. */
 const VISITED = '#fbbf24'
 
 const WorldGlobe = lazy(() => import('../three/globe/WorldGlobe'))
 
 /**
- * Mi mundo: tus cifras viajeras, los países donde has estado iluminados en el globo y sellados en tu
+ * Mi mundo: tus cifras viajeras, los países donde has estado pintados con su bandera en el globo y sellados en tu
  * pasaporte. Es una de las tres zonas de la app (Guías · Viajes · Mi mundo).
  */
 export default function World() {
@@ -37,7 +37,9 @@ export default function World() {
   const stats = worldStats(visits)
   const key = [...new Set(visits.map((v) => v.country))].sort().join(',')
   // Misma referencia mientras no cambien los países, así la textura del globo no se regenera.
-  const ids = useMemo(() => (key ? key.split(',') : []).map((c) => countryRow(c)?.[1]).filter((x): x is string => !!x), [key])
+  const countries = useMemo(() => (key ? key.split(',') : []).map((c) => [c, countryRow(c)?.[1]] as const).filter((x): x is readonly [string, string] => !!x[1]), [key])
+  // Puntos del globo: solo las ciudades con coordenadas (las escritas a mano no sabemos dónde caen).
+  const cities = useMemo(() => citiesOf(visits).filter((c) => c.lat !== undefined).map((c) => ({ lat: c.lat!, lon: c.lon! })), [visits])
 
   const KPIS: ReadonlyArray<{ icon: typeof Flag; value: string; label: TKey }> = [
     { icon: Plane, value: String(Math.max(stats.trips, loadRecent().length)), label: 'tripsWord' },
@@ -68,9 +70,15 @@ export default function World() {
 
         {/* El globo con tus países y, al lado, marcar dónde has estado y el pasaporte. */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]">
-          <Panel3D className="dark aspect-square w-full bg-[#0d1024]! lg:sticky lg:top-6 lg:self-start">
-            <WorldGlobe ids={ids} color={VISITED} focus={countryRow(visits[visits.length - 1]?.country ?? '')?.[1]} />
-          </Panel3D>
+          <figure className="lg:sticky lg:top-6 lg:self-start">
+            <Panel3D className="dark aspect-square w-full bg-[radial-gradient(circle_at_50%_45%,#16213f_0%,#070b18_70%)]!">
+              <WorldGlobe countries={countries} cities={cities} color={VISITED} focus={countryRow(visits[visits.length - 1]?.country ?? '')?.[1]} />
+            </Panel3D>
+            {/* Créditos que piden las licencias: foto de la Tierra (NASA, dominio público) y ciudades (GeoNames, CC BY 4.0). */}
+            <figcaption className="mt-1.5 text-right text-[11px] text-ink-4">
+              {t('earthCredit')} NASA Blue Marble · {t('citiesCredit')} <a href="https://www.geonames.org/" target="_blank" rel="noopener" className="underline">GeoNames</a> (CC BY 4.0)
+            </figcaption>
+          </figure>
           <section className="flex flex-col gap-4">
             <VisitForm />
             <div>

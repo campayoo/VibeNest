@@ -1,14 +1,13 @@
 /**
- * Globo terráqueo con la ruta del viaje: planeta con trama de puntos, halo atmosférico,
+ * Globo terráqueo con la ruta del viaje: la Tierra real con nubes y atmósfera,
  * marcadores pulsantes en origen y destino y un avión que recorre el arco.
  */
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Line, OrbitControls } from '@react-three/drei'
-import { AdditiveBlending, BackSide, type Mesh, Quaternion, type Texture, Vector3 } from 'three'
+import { Line, OrbitControls, useTexture } from '@react-three/drei'
+import { AdditiveBlending, BackSide, type DirectionalLight, type Mesh, Quaternion, SRGBColorSpace, type Texture, Vector3 } from 'three'
 import type { LatLon } from '../../lib/geo'
 import { flightArc, toVec3 } from './geo3d'
-import { landTexture } from './landTexture'
 import ViewCanvas from '../ViewCanvas'
 
 export interface GlobeProps {
@@ -20,24 +19,75 @@ export interface GlobeProps {
 const ORIGIN_COLOR = '#38bdf8'
 const ROUTE = '#facc15'
 
-/** Halo: esfera trasera con brillo de Fresnel (más intenso en el borde). */
-const atmosphere = {
-  vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-  fragmentShader: `varying vec3 vN; void main(){ float i = pow(0.62 - dot(vN, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(0.45,0.68,1.0,1.0) * i; }`,
-}
+/** Archivos de la Tierra (public/globe): foto de la NASA «Blue Marble» (dominio público), máscara de mar y nubes. */
+const FILES = ['globe/earth.jpg', 'globe/earth-hd.jpg', 'globe/water.jpg', 'globe/clouds.jpg'].map((f) => import.meta.env.BASE_URL + f)
 
-/** Planeta con halo. Por defecto usa la textura de tierra compartida; «Mi mundo» pasa su variante con países resaltados. */
-export function Planet({ map }: { map?: Texture }) {
-  const land = useMemo(() => map ?? landTexture(), [map])
+const VERT = `varying vec3 vN; varying vec3 vV; void main(){ vec4 p = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }`
+/**
+ * Halo fuera del planeta (esfera trasera de radio 1.14): máximo pegado al borde de la Tierra (donde la normal
+ * forma ~61° con la vista, cos ≈ 0.48) y se apaga del todo en el borde exterior, sin dejar un anillo marcado.
+ */
+const HALO = { vertexShader: VERT, fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float i = pow(clamp(-dot(vN, vV) / 0.48, 0.0, 1.0), 3.0); gl_FragColor = vec4(0.38,0.62,1.0,1.0) * i * 0.45; }` }
+/** Bruma azul sobre el borde del disco (esfera delantera), como en las fotos desde el espacio. */
+const HAZE = { vertexShader: VERT, fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - max(dot(vN, vV), 0.0); gl_FragColor = vec4(0.45,0.7,1.0,1.0) * pow(f, 4.0) * 0.4; }` }
+
+/** Sol que acompaña a la cámara (algo a la derecha y arriba): la cara que miras siempre está de día y el borde se oscurece. */
+function Sun() {
+  const light = useRef<DirectionalLight>(null)
+  useFrame(({ camera }) => {
+    if (!light.current) return
+    light.current.position.copy(camera.position).applyAxisAngle(Y_AXIS, 0.4)
+    light.current.position.y += 0.9
+  })
   return (
     <>
+      <ambientLight intensity={0.55} />
+      <directionalLight ref={light} intensity={2.2} />
+    </>
+  )
+}
+const Y_AXIS = new Vector3(0, 1, 0)
+
+/**
+ * La Tierra con su foto real, reflejos del sol solo en el mar, nubes que se mueven despacio y atmósfera.
+ * `overlay` es una capa transparente encima (fronteras y banderas en «Mi mundo»). En pantallas grandes se usa
+ * la foto en alta resolución; en móvil, la ligera.
+ */
+export function Planet({ overlay }: { overlay?: Texture }) {
+  const hd = useThree((s) => Math.max(s.size.width, s.size.height) * s.viewport.dpr >= 900)
+  // La foto es color (sRGB); máscara de mar y nubes son datos lineales y se dejan como vienen.
+  const [day, water, clouds] = useTexture([hd ? FILES[1] : FILES[0], FILES[2], FILES[3]], ([photo]) => {
+    photo.colorSpace = SRGBColorSpace
+    photo.anisotropy = 8
+  })
+  const sky = useRef<Mesh>(null)
+  useFrame((_, dt) => {
+    if (sky.current) sky.current.rotation.y += dt * 0.006
+  })
+  return (
+    <>
+      <Sun />
       <mesh>
-        <sphereGeometry args={[1, 72, 48]} />
-        <meshStandardMaterial map={land} roughness={0.85} metalness={0.05} emissive="#1e1b4b" emissiveIntensity={0.35} />
+        <sphereGeometry args={[1, 96, 64]} />
+        <meshPhongMaterial map={day} specularMap={water} specular="#3d4f63" shininess={18} />
       </mesh>
-      <mesh scale={1.18}>
+      <mesh ref={sky} scale={1.008}>
+        <sphereGeometry args={[1, 72, 48]} />
+        <meshLambertMaterial color="#ffffff" alphaMap={clouds} transparent opacity={overlay ? 0.55 : 0.8} depthWrite={false} />
+      </mesh>
+      {overlay && (
+        <mesh scale={1.012}>
+          <sphereGeometry args={[1, 96, 64]} />
+          <meshLambertMaterial map={overlay} transparent depthWrite={false} />
+        </mesh>
+      )}
+      <mesh scale={1.016}>
+        <sphereGeometry args={[1, 64, 48]} />
+        <shaderMaterial {...HAZE} blending={AdditiveBlending} transparent depthWrite={false} />
+      </mesh>
+      <mesh scale={1.14}>
         <sphereGeometry args={[1, 48, 32]} />
-        <shaderMaterial {...atmosphere} side={BackSide} blending={AdditiveBlending} transparent depthWrite={false} />
+        <shaderMaterial {...HALO} side={BackSide} blending={AdditiveBlending} transparent depthWrite={false} />
       </mesh>
     </>
   )
@@ -47,7 +97,7 @@ export function Planet({ map }: { map?: Texture }) {
 export function Marker({ at, color }: { at: LatLon; color: string }) {
   const ring = useRef<Mesh>(null)
   const { pos, quat } = useMemo(() => {
-    const p = toVec3(at, 1.002)
+    const p = toVec3(at, 1.016)
     return { pos: p, quat: new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), p.clone().normalize()) }
   }, [at])
   useFrame(({ clock }) => {
@@ -65,6 +115,26 @@ export function Marker({ at, color }: { at: LatLon; color: string }) {
       <mesh ref={ring}>
         <ringGeometry args={[0.014, 0.019, 32]} />
         <meshBasicMaterial color={color} transparent depthWrite={false} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Ciudad visitada: punto blanco con borde oscuro, pegado al suelo (no late, para que veinte ciudades no mareen). */
+export function CityDot({ at }: { at: LatLon }) {
+  const { pos, quat } = useMemo(() => {
+    const p = toVec3(at, 1.018)
+    return { pos: p, quat: new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), p.clone().normalize()) }
+  }, [at])
+  return (
+    <group position={pos} quaternion={quat}>
+      <mesh>
+        <circleGeometry args={[0.0085, 20]} />
+        <meshBasicMaterial color="#1f2937" />
+      </mesh>
+      <mesh position-z={0.0005}>
+        <circleGeometry args={[0.0058, 20]} />
+        <meshBasicMaterial color="#ffffff" />
       </mesh>
     </group>
   )
@@ -119,8 +189,6 @@ export default function Globe({ points }: GlobeProps) {
   const [origin, ...stops] = points
   return (
     <ViewCanvas dpr={[1, 2]} camera={{ fov: 38, near: 0.1, far: 20, position: [0, 0, 3] }} gl={{ antialias: true }}>
-      <ambientLight intensity={1.1} />
-      <directionalLight position={[3, 2, 4]} intensity={1.6} />
       <group>
         <Planet />
         <Marker at={origin} color={ORIGIN_COLOR} />

@@ -16,10 +16,10 @@ const STEP = 0.75 // separación de la trama, en grados de latitud
 let base: HTMLCanvasElement | null = null
 let cached: CanvasTexture | null = null
 
-/** Traza (sin rellenar) polígonos GeoJSON en proyección equirectangular sobre el lienzo W×H. */
-export function tracePolygons(ctx: CanvasRenderingContext2D, geometries: Iterable<Geometry | null>) {
-  const x = (lon: number) => ((lon + 180) / 360) * W
-  const y = (lat: number) => ((90 - lat) / 180) * H
+/** Traza (sin rellenar) polígonos GeoJSON en proyección equirectangular sobre un lienzo w×h (W×H por defecto). */
+export function tracePolygons(ctx: CanvasRenderingContext2D, geometries: Iterable<Geometry | null>, w = W, h = H) {
+  const x = (lon: number) => ((lon + 180) / 360) * w
+  const y = (lat: number) => ((90 - lat) / 180) * h
   ctx.beginPath()
   for (const g of geometries) {
     if (!g) continue

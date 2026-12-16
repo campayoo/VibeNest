@@ -9,6 +9,13 @@ import { currentUserId } from '../sync/auth'
 import { supabase } from '../sync/supabase'
 import type { Lang } from './i18n'
 
+/** Ciudad visitada. Las elegidas de la lista llevan coordenadas (salen en el globo); las escritas a mano, solo nombre. */
+export interface VisitCity {
+  name: string
+  lat?: number
+  lon?: number
+}
+
 export interface Visit {
   id: string
   /** ISO alfa-2 (ES, FR…). */
@@ -16,6 +23,8 @@ export interface Visit {
   start?: string
   end?: string
   note?: string
+  /** Ciudades donde estuviste en esa visita. */
+  cities?: VisitCity[]
 }
 
 const KEY = 'vn.visits'
@@ -47,14 +56,14 @@ function set(next: Visit[]) {
   listeners.forEach((l) => l())
 }
 
-type Row = { id: string; country: string; start_date: string | null; end_date: string | null; note: string | null }
-const toRow = (v: Visit) => ({ id: v.id, country: v.country, start_date: v.start || null, end_date: v.end || null, note: v.note || null })
-const fromRow = (r: Row): Visit => ({ id: r.id, country: r.country, start: r.start_date ?? undefined, end: r.end_date ?? undefined, note: r.note ?? undefined })
+type Row = { id: string; country: string; start_date: string | null; end_date: string | null; note: string | null; cities: VisitCity[] | null }
+const toRow = (v: Visit) => ({ id: v.id, country: v.country, start_date: v.start || null, end_date: v.end || null, note: v.note || null, cities: v.cities?.length ? v.cities : null })
+const fromRow = (r: Row): Visit => ({ id: r.id, country: r.country, start: r.start_date ?? undefined, end: r.end_date ?? undefined, note: r.note ?? undefined, cities: r.cities ?? undefined })
 
 /** Descarga las visitas de la cuenta y sube las locales que aún no estén (fusión por id). */
 export async function syncVisits() {
   if (!supabase || !currentUserId()) return
-  const { data, error } = await supabase.from('visits').select('id,country,start_date,end_date,note').order('start_date')
+  const { data, error } = await supabase.from('visits').select('id,country,start_date,end_date,note,cities').order('start_date')
   if (error) return
   const remote = (data as Row[]).map(fromRow)
   const ids = new Set(remote.map((v) => v.id))
@@ -113,3 +122,13 @@ export function groupByCountry(list: Visit[]): { code: string; visits: Visit[] }
 }
 
 export const visitDays = days
+
+/** Ciudades distintas de una lista de visitas (por nombre), conservando las coordenadas si alguna las tiene. */
+export function citiesOf(list: Visit[]): VisitCity[] {
+  const map = new Map<string, VisitCity>()
+  for (const c of list.flatMap((v) => v.cities ?? [])) {
+    const key = c.name.toLowerCase()
+    if (!map.has(key) || (c.lat !== undefined && map.get(key)!.lat === undefined)) map.set(key, c)
+  }
+  return [...map.values()]
+}
