@@ -57,10 +57,11 @@ export default function Home({ me }: { me: Profile }) {
   return (
     <>
       <AppHeader />
-      <main className="relative z-10 mx-auto max-w-3xl space-y-7 px-4 pb-40 sm:px-6">
-        <div className="flex items-baseline justify-between gap-3">
+      <main className="relative z-10 mx-auto max-w-3xl space-y-7 px-4 pb-10 sm:px-6">
+        {/* Crear va junto al título: sin barra fija abajo que se apile con el menú del móvil. Las guías ya están en el menú. */}
+        <div className="flex items-center justify-between gap-3">
           <h1 className="text-4xl font-semibold text-ink">{t('yourTrips')}</h1>
-          <a href={staticHref(lang, 'guides')} className="text-sm font-medium text-accent hover:underline">{t('allGuides')} →</a>
+          <Button onClick={create} className="shrink-0 rounded-full px-4 py-2.5"><Plus className="h-5 w-5" /> {t('newTrip')}</Button>
         </div>
 
         {next && <TripCard trip={next} big />}
@@ -79,25 +80,23 @@ export default function Home({ me }: { me: Profile }) {
             {past.map((r) => <TripCard key={r.code} trip={r} />)}
           </section>
         )}
-      </main>
 
-      {/* Acciones fijas abajo en el móvil (al alcance del pulgar); en el ordenador quedan centradas igual. */}
-      <div className="fixed inset-x-0 bottom-(--navh) z-20 border-t border-line bg-page/95 backdrop-blur-lg lg:pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto max-w-3xl space-y-3 p-4 sm:px-6">
-          {joining && (
+        {/* Unirse con código: un enlace discreto al final (casi siempre se entra por el enlace de WhatsApp). */}
+        <section className="border-t border-line pt-5">
+          {joining ? (
             <form onSubmit={join} className="flex items-end gap-2">
               <TextField label={t('code')} placeholder={t('codePh')} value={code} maxLength={11} autoFocus className="flex-1"
                 onChange={(e) => { setCode(e.target.value.toUpperCase()); setError('') }} inputClassName="font-mono tracking-wider" />
               <Button type="submit" disabled={busy || !code.trim()}><DoorOpen className="h-4 w-4" /> {t('join')}</Button>
             </form>
+          ) : (
+            <button type="button" onClick={() => setJoining(true)} className="flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
+              <DoorOpen className="h-4 w-4" /> {t('haveCode')}
+            </button>
           )}
-          {error && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{error}</p>}
-          <div className="flex gap-3">
-            <Button onClick={create} className="flex-1 py-3 text-base"><Plus className="h-5 w-5" /> {t('newTrip')}</Button>
-            {!joining && <Button variant="ghost" onClick={() => setJoining(true)} className="py-3">{t('haveCode')}</Button>}
-          </div>
-        </div>
-      </div>
+          {error && <p role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
+        </section>
+      </main>
     </>
   )
 }
