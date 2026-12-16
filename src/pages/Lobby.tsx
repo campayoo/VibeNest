@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CloudOff } from 'lucide-react'
+import { cx } from '../lib/cx'
 import AppHeader from '../components/AppHeader'
 import BudgetPanel from '../components/trip/BudgetPanel'
 import TripWizard, { type Step } from '../components/wizard/TripWizard'
@@ -49,6 +50,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   } = useTripDoc(code, profile)
   useTitle(room ? displayName(room.name, room.code, tripPlace(room.trip), t('newTrip')) : null)
   const [editing, setEditing] = useState<Step | null>(null)
+  /** El asistente está creando el viaje (dos pantallas) y no cambiando un dato suelto. */
+  const [creating, setCreating] = useState(false)
   const [section, setSection] = useState<Section>('summary')
   const [moneyTab, setMoneyTab] = useState<'expenses' | 'budget'>('expenses')
   /** Cómo se abrió la casa grande: para decorar o para ver las camas. */
@@ -71,7 +74,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   const [autoOpened, setAutoOpened] = useState(false)
   if (room && !room.trip.destination && !room.trip.candidates?.length && !autoOpened) {
     setAutoOpened(true)
-    setEditing('kind')
+    setCreating(true)
+    setEditing('destination')
   }
 
   // Color del viaje (bandera o elegido). Hook antes de cualquier return.
@@ -138,8 +142,9 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
       {header}
       {/* En el ordenador, las secciones del viaje van en una columna fija a la izquierda desde arriba; en el móvil, en la barra inferior. */}
       <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6">
-        <TripSideNav value={section} onChange={(s) => { setEditing(null); go(s) }} />
-        <div className="min-w-0 space-y-5">
+        {/* Mientras se crea el viaje no hay secciones a las que ir: el asistente ocupa el centro. */}
+        {creating ? <div className="hidden lg:block" /> : <TripSideNav value={section} onChange={(s) => { setEditing(null); go(s) }} />}
+        <div className={cx('min-w-0 space-y-5', creating && 'lg:mx-auto lg:w-full lg:max-w-2xl')}>
         {editingProfile && (
           <ProfileEditor me={me} onClose={() => setEditingProfile(false)}
             onSave={(p) => { updateProfile({ ...profile, ...p, id: profile.id }); setEditingProfile(false) }} />
@@ -160,8 +165,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
             }} />
         )}
         {editing ? (
-          <TripWizard key={editing} room={room} initial={editing} onTrip={updateTrip}
-            onMode={(mode) => setMeta({ mode })} onDone={() => setEditing(null)} />
+          <TripWizard key={editing} room={room} create={creating} initial={editing} onTrip={updateTrip}
+            onMode={(mode) => setMeta({ mode })} onDone={() => { setEditing(null); setCreating(false) }} />
         ) : section === 'settings' ? (
           <TripSettings room={room} me={me} photos={photos} onBack={() => go('summary')} onTrip={updateTrip}
             onRename={(name) => setMeta({ name })} onEdit={setEditing} onEditProfile={() => setEditingProfile(true)} />
@@ -216,8 +221,8 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
         )}
         </div>
       </main>
-      {/* La barra del viaje está en todas sus pantallas (también álbum, ajustes, fechas y decorar). */}
-      <TripNav value={section} onChange={(s) => { setEditing(null); go(s) }} />
+      {/* La barra del viaje está en todas sus pantallas (también álbum, ajustes, fechas y decorar), menos en el asistente. */}
+      {!editing && <TripNav value={section} onChange={(s) => { setEditing(null); go(s) }} />}
     </>
   )
 }

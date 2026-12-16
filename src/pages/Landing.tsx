@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import AccessPanel from '../components/AccessPanel'
 import AppFooter from '../components/AppFooter'
@@ -34,29 +34,39 @@ export default function Landing({ invite }: { invite?: string | null }) {
   const { t, lang } = useI18n()
   useTitle()
   const [place, setPlace] = useState(SHOWCASE[0])
+  /** La casa va cambiando sola de país hasta que tocas uno (sin movimiento si el sistema lo pide). */
+  const [auto, setAuto] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    if (!auto) return
+    const id = setInterval(() => {
+      if (!document.hidden) setPlace((p) => SHOWCASE[(SHOWCASE.indexOf(p) + 1) % SHOWCASE.length])
+    }, 4500)
+    return () => clearInterval(id)
+  }, [auto])
+  const pick = (d: (typeof SHOWCASE)[number]) => { setAuto(false); setPlace(d) }
   return (
     <>
       <AppHeader plain />
       <main className="relative z-10 mx-auto max-w-6xl space-y-14 px-5 pb-16 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
-          <section className="flex flex-col gap-6">
-            {/* Con invitación, lo primero es a qué viaje te invitan y entrar; la promesa va debajo. */}
-            <div className={cx('max-w-md', invite ? 'order-first' : 'order-last')}><AccessPanel invite={invite} /></div>
-            <h1 className="text-5xl leading-[1.05] font-semibold text-ink sm:text-6xl">
-              {t('heroA')}
-              <br />
-              <span className="text-nest-500 italic">{t('heroB')}</span>
-            </h1>
-            <p className="max-w-lg text-lg text-ink-2">{t('heroText')}</p>
-          </section>
+        {/*
+          Cabecera. En el móvil va primero lo que nadie más tiene: titular y la casa del país; luego empezar y la explicación.
+          En el ordenador: titular, explicación y empezar a la izquierda, la casa a la derecha.
+          Con invitación, lo primero es a qué viaje te invitan y entrar.
+        */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:gap-x-10">
+          <h1 className="text-5xl leading-[1.05] font-semibold text-ink sm:text-6xl lg:col-start-1 lg:row-start-1">
+            {t('heroA')}
+            <br />
+            <span className="text-nest-500 italic">{t('heroB')}</span>
+          </h1>
 
           {/* La casa del país: se puede girar y cambiar de destino para ver que cada uno es distinto. */}
-          <section className="space-y-2">
+          <section className="space-y-2 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-center">
             <div className="relative">
-              <ScenePanel className="aspect-square w-full" place={place} />
+              <ScenePanel className="aspect-[5/4] w-full sm:aspect-square" place={place} />
               <div className="absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-1.5">
                 {SHOWCASE.map((d) => (
-                  <button key={d.id} type="button" onClick={() => setPlace(d)} aria-pressed={place === d} title={cityName(d, lang)}
+                  <button key={d.id} type="button" onClick={() => pick(d)} aria-pressed={place === d} title={cityName(d, lang)}
                     className={cx('rounded-full px-2.5 py-1 text-xs text-white ring-1 backdrop-blur transition',
                       place === d ? 'bg-slate-950/80 ring-white/50' : 'bg-slate-950/45 ring-white/10 hover:bg-slate-950/65')}>
                     {d.flag} <span className={place === d ? '' : 'hidden sm:inline'}>{cityName(d, lang)}</span>
@@ -66,6 +76,9 @@ export default function Landing({ invite }: { invite?: string | null }) {
             </div>
             <p className="text-center text-sm text-ink-3">{t('roomPerCountry')}</p>
           </section>
+
+          <div className={cx('max-w-md lg:col-start-1 lg:row-start-3', invite && 'order-first lg:order-none')}><AccessPanel invite={invite} /></div>
+          <p className="max-w-lg text-lg text-ink-2 lg:col-start-1 lg:row-start-2">{t('heroText')}</p>
         </div>
 
         <section>
