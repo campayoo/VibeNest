@@ -59,7 +59,7 @@ export default function HouseHero({ room, decor, board, onAction, onSettings }: 
           {/* Si el viaje se llama como la ciudad, no se repite: solo bandera y fechas. */}
           <p className="truncate text-sm text-ink-2">{dest ? `${dest.flag} ${name === dest.city ? '' : `${dest.city} · `}` : ''}{dates(trip)}</p>
         </div>
-        <button type="button" onClick={() => void invite()} className={cx(ROUND, 'pointer-events-auto grid')} aria-label={t('copyLink')} title={copied ? t('copied') : t('copyLink')}>
+        <button type="button" onClick={(e) => void invite(e.currentTarget)} className={cx(ROUND, 'pointer-events-auto grid')} aria-label={t('copyLink')} title={copied ? t('copied') : t('copyLink')}>
           {copied ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />}
         </button>
         <button type="button" onClick={onSettings} className={cx(ROUND, 'pointer-events-auto grid')} aria-label={t('settings')} title={t('settings')}>

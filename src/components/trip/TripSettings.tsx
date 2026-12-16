@@ -103,7 +103,7 @@ export default function TripSettings({ room, me, photos, onBack, onTrip, onRenam
             </div>
           ))}
           <div className="flex gap-2 border-t border-line p-3">
-            <Button variant="ghost" onClick={invite} className="flex-1">
+            <Button variant="ghost" onClick={(e) => void invite(e.currentTarget)} className="flex-1">
               {copied ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />} {copied ? t('copied') : t('copyLink')}
             </Button>
             <a href={whatsapp} target="_blank" rel="noreferrer" onClick={() => track('invite_share')}

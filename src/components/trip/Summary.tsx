@@ -53,7 +53,7 @@ export default function Summary({ room, activities, pack, datesMarked, me, destV
   const weather = wx === 'error' ? null : wx
 
   const open: Record<StepId, () => void> = {
-    dest: () => onEdit('destination'), invite, stay: () => onEdit('stay'), plans: () => go('plan'), pack: () => go('pack'),
+    dest: () => onEdit('destination'), invite: () => void invite(), stay: () => onEdit('stay'), plans: () => go('plan'), pack: () => go('pack'),
   }
   const detail = (s: NextStep) => {
     if (s.id === 'dest' && !s.done && trip.candidates?.length) return `${trip.candidates.length} ${t('destInVote')}`

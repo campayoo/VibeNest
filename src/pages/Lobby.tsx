@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CloudOff } from 'lucide-react'
 import { cx } from '../lib/cx'
+import { flyBird } from '../lib/bird'
 import { track } from '../lib/track'
 import AppHeader from '../components/AppHeader'
 import BudgetPanel from '../components/trip/BudgetPanel'
@@ -170,7 +171,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
         )}
         {editing ? (
           <TripWizard key={editing} room={room} create={creating} initial={editing} onTrip={updateTrip}
-            onMode={(mode) => setMeta({ mode })} onDone={() => { setEditing(null); setCreating(false) }} />
+            onMode={(mode) => setMeta({ mode })} onDone={() => { if (creating) flyBird(); setEditing(null); setCreating(false) }} />
         ) : section === 'settings' ? (
           <TripSettings room={room} me={me} photos={photos} onBack={() => go('summary')} onTrip={updateTrip}
             onRename={(name) => setMeta({ name })} onEdit={setEditing} onEditProfile={() => setEditingProfile(true)} />

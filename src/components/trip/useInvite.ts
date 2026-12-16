@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { flyBird } from '../../lib/bird'
 import { track } from '../../lib/track'
 import { useI18n } from '../../lib/i18n'
 import { displayName, shareLink, type Room } from '../../lib/rooms'
@@ -14,8 +15,10 @@ export function useInvite(room: Room) {
   const link = shareLink(room.code)
   const text = `${t('inviteText')} ${dest ? `${dest.flag} ${dest.city}` : displayName(room.name, room.code)}`
 
-  const invite = async () => {
+  /** `from`: el botón pulsado, de donde sale volando el pájaro. */
+  const invite = async (from?: Element | null) => {
     track('invite_share')
+    flyBird(from)
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       return navigator.share({ title: displayName(room.name, room.code, dest?.city), text, url: link }).catch(() => {})
     }
