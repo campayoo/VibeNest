@@ -141,7 +141,10 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
   return (
     <>
       {header}
-      <main className="relative z-10 mx-auto max-w-6xl space-y-5 px-4 pb-16 sm:px-6">
+      {/* En el ordenador, las secciones del viaje van en una columna fija a la izquierda desde arriba; en el móvil, en la barra inferior. */}
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6">
+        <TripSideNav value={section} onChange={(s) => { setEditing(null); go(s) }} />
+        <div className="min-w-0 space-y-5">
         {editingProfile && (
           <ProfileEditor me={me} onClose={() => setEditingProfile(false)}
             onSave={(p) => { setMe(updateProfile(p)); void pushProfile(p); setEditingProfile(false) }} />
@@ -181,9 +184,7 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
               <HouseHero room={room} decor={decor} board={board} onSettings={() => go('settings')}
                 onAction={(a) => a !== 'invite' && onHouse(a)} />
             )}
-            <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-6">
-              <TripSideNav value={section} onChange={go} />
-              <div className="space-y-5">
+            <div className="space-y-5">
                 {(section === 'plan' || section === 'money' || section === 'pack') && <TripStrip room={room} title={t(`nav_${section}`)} />}
                 {section === 'summary' && (
                   <Summary room={room} activities={activities} pack={packs.get(me.id) ?? EMPTY_PACK} datesMarked={availability.size}
@@ -215,10 +216,10 @@ export default function Lobby({ code, me: initialMe }: { code: string; me: Profi
                       board={board} onAction={onRoomAction} startEditing={homeFocus === 'decorate'} focusBeds={homeFocus === 'beds'} />
                   </>
                 )}
-              </div>
             </div>
           </>
         )}
+        </div>
       </main>
       {/* La barra del viaje está en todas sus pantallas (también álbum, ajustes, fechas y decorar). */}
       <TripNav value={section} onChange={(s) => { setEditing(null); go(s) }} />

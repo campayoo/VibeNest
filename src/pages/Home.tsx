@@ -4,6 +4,7 @@ import AppHeader from '../components/AppHeader'
 import TripCard from '../components/trips/TripCard'
 import { Button, TextField } from '../components/ui'
 import { useI18n } from '../lib/i18n'
+import { staticHref } from '../lib/sitePaths'
 import { openByCode } from '../lib/join'
 import { loadRecent, newCode, type Profile, type RecentTrip } from '../lib/rooms'
 import { createTrip } from '../lib/tripDoc'
@@ -30,7 +31,7 @@ function groupTrips(trips: RecentTrip[]) {
  * Arriba el próximo viaje en grande; debajo el resto y los ya hechos. Abajo, siempre a mano, crear o unirse.
  */
 export default function Home({ me }: { me: Profile }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   useTitle(t('yourTrips'))
   const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
@@ -58,7 +59,7 @@ export default function Home({ me }: { me: Profile }) {
       <main className="relative z-10 mx-auto max-w-3xl space-y-7 px-4 pb-40 sm:px-6">
         <div className="flex items-baseline justify-between gap-3">
           <h1 className="text-4xl font-semibold text-ink">{t('yourTrips')}</h1>
-          <a href={`${import.meta.env.BASE_URL}guias/`} className="text-sm font-medium text-accent hover:underline">{t('allGuides')} →</a>
+          <a href={staticHref(lang, 'guides')} className="text-sm font-medium text-accent hover:underline">{t('allGuides')} →</a>
         </div>
 
         {next && <TripCard trip={next} big />}

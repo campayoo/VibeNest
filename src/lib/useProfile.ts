@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from 'react'
 import { PROFILE_EVENT, PROFILE_KEY, loadProfile, type Profile } from './rooms'
 
-/** Ruta de tu perfil (con «Mi mundo» dentro). #/yo se sigue aceptando por los enlaces antiguos. */
+/** Ruta de tu perfil (quién eres, cuenta y preferencias): siempre a un toque desde el avatar de arriba a la derecha. */
 export const PROFILE_HREF = '#/perfil'
-export const isProfileRoute = (hash: string) => hash.startsWith(PROFILE_HREF) || hash.startsWith('#/yo')
+export const isProfileRoute = (hash: string) => hash.startsWith(PROFILE_HREF)
+/** Ruta de «Mi mundo» (tus países en el globo y tu pasaporte). #/yo se sigue aceptando por los enlaces antiguos. */
+export const WORLD_HREF = '#/mundo'
+export const isWorldRoute = (hash: string) => hash.startsWith(WORLD_HREF) || hash.startsWith('#/yo')
 
 /** Último perfil leído y su texto: misma referencia mientras no cambie (useSyncExternalStore lo exige). */
 let cache: { raw: string | null; value: Profile | null } = { raw: null, value: null }

@@ -8,6 +8,7 @@ import { STAY_FOR_MODE, stayTitle } from '../data/stays'
 import { organizeTrip } from '../lib/activities'
 import { estimateTrip, euros } from '../lib/budget'
 import { useI18n } from '../lib/i18n'
+import { staticHref } from '../lib/sitePaths'
 import { usePlacePhoto } from '../lib/photos'
 import { defaultTrip, loadProfile, newCode, saveProfile, shareLink, weekendAfter, type Trip } from '../lib/rooms'
 import { createTrip } from '../lib/tripDoc'
@@ -73,7 +74,7 @@ export default function Planner({ destId }: { destId: string }) {
     <>
       <AppHeader />
       <main className={`relative z-10 mx-auto max-w-xl space-y-5 px-4 sm:px-6 ${known ? 'pb-44' : 'pb-64'}`}>
-        <a href={`${import.meta.env.BASE_URL}guias/`} className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
+        <a href={staticHref(lang, 'guides')} className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
           <ArrowLeft className="h-4 w-4" /> {t('allGuides')}
         </a>
         {/* Sin foto (aún cargando, sin conexión o la imagen falla) no se deja un hueco gris: basta la bandera en el título. */}

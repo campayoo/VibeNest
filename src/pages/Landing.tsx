@@ -8,6 +8,7 @@ import { GlassCard } from '../components/ui'
 import { cx } from '../lib/cx'
 import { cityName, DESTINATIONS } from '../data/destinations'
 import { useI18n, type TKey } from '../lib/i18n'
+import { staticHref } from '../lib/sitePaths'
 import { useTitle } from '../lib/useTitle'
 
 /** Lo propio de VibeNest (no lo que tiene cualquier app de viajes): es lo que tiene que verse nada más entrar. */
@@ -95,7 +96,7 @@ export default function Landing({ invite }: { invite?: string | null }) {
           </ol>
         </section>
 
-        <a href={`${import.meta.env.BASE_URL}guias/`} className="glass flex items-center gap-4 rounded-2xl p-5 transition hover:shadow-md">
+        <a href={staticHref(lang, 'guides')} className="glass flex items-center gap-4 rounded-2xl p-5 transition hover:shadow-md">
           <Compass className="h-7 w-7 shrink-0 text-accent" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-ink">{t('guidesCta')}</span>

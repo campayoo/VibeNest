@@ -18,7 +18,8 @@ import { useInvite } from './useInvite'
 export type HouseAction = RoomAction | 'invite' | 'decorate' | 'board' | 'album' | 'swipe'
 const DOCK: Array<[HouseAction, string, TKey]> = [['board', '📌', 'tb_open'], ['album', '📸', 'dock_album']]
 
-const ROUND = 'grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface/90 text-ink shadow-sm backdrop-blur transition hover:bg-surface'
+/** Botón redondo flotante (sin `display`: cada uso pone el suyo). */
+const ROUND = 'h-11 w-11 shrink-0 place-items-center rounded-full bg-surface/90 text-ink shadow-sm backdrop-blur transition hover:bg-surface'
 
 interface Props {
   room: Room
@@ -51,16 +52,17 @@ export default function HouseHero({ room, decor, board, onAction, onSettings }: 
         className="h-[58svh] min-h-[23rem] w-full rounded-none! border-0! bg-transparent! shadow-none! lg:h-[36rem]" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start gap-3 p-3 sm:p-4">
-        <a href="#/" className={cx(ROUND, 'pointer-events-auto')} aria-label={t('allTrips')} title={t('allTrips')}><ArrowLeft className="h-5 w-5" /></a>
+        {/* En el móvil la salida a «Viajes» ya está en la barra inferior: aquí solo en el ordenador. */}
+        <a href="#/" className={cx(ROUND, 'pointer-events-auto hidden lg:grid')} aria-label={t('allTrips')} title={t('allTrips')}><ArrowLeft className="h-5 w-5" /></a>
         <div className="min-w-0 flex-1 pt-0.5">
           <h1 className="truncate font-display text-2xl leading-tight font-semibold text-ink sm:text-3xl">{name}</h1>
           {/* Si el viaje se llama como la ciudad, no se repite: solo bandera y fechas. */}
           <p className="truncate text-sm text-ink-2">{dest ? `${dest.flag} ${name === dest.city ? '' : `${dest.city} · `}` : ''}{dates(trip)}</p>
         </div>
-        <button type="button" onClick={() => void invite()} className={cx(ROUND, 'pointer-events-auto')} aria-label={t('copyLink')} title={copied ? t('copied') : t('copyLink')}>
+        <button type="button" onClick={() => void invite()} className={cx(ROUND, 'pointer-events-auto grid')} aria-label={t('copyLink')} title={copied ? t('copied') : t('copyLink')}>
           {copied ? <Check className="h-5 w-5" /> : <Share2 className="h-5 w-5" />}
         </button>
-        <button type="button" onClick={onSettings} className={cx(ROUND, 'pointer-events-auto')} aria-label={t('settings')} title={t('settings')}>
+        <button type="button" onClick={onSettings} className={cx(ROUND, 'pointer-events-auto grid')} aria-label={t('settings')} title={t('settings')}>
           <Settings2 className="h-5 w-5" />
         </button>
       </header>
