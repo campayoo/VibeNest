@@ -27,13 +27,20 @@ interface Props {
 
 /**
  * Asistente para crear o editar el viaje, con una sola pregunta en cada pantalla.
- * Al editar un viaje ya hecho se puede cerrar en cualquier momento. En móvil los botones quedan abajo, al alcance del pulgar.
+ * Al editar un viaje ya hecho se puede cerrar en cualquier momento.
+ * Los botones flotan siempre a la vista (abajo en móvil, abajo a la derecha en PC): en listas largas como la de destinos
+ * no hace falta bajar hasta el final para seguir, y la barra recuerda qué has elegido.
  */
 export default function TripWizard({ room, initial = 'kind', onTrip, onMode, onDone }: Props) {
   const { t } = useI18n()
   const [step, setStep] = useState<Step>(initial)
   const i = STEPS.indexOf(step)
-  const canNext = step !== 'destination' || !!room.trip.destination || (room.trip.candidates?.length ?? 0) >= 2
+  const votes = room.trip.candidates?.length ?? 0
+  const canNext = step !== 'destination' || !!room.trip.destination || votes >= 2
+  // Lo elegido en el paso de destino, para verlo junto al botón sin volver a buscarlo en la lista.
+  const picked = step !== 'destination' ? null
+    : votes > 0 ? `${t('inVote')}: ${votes}`
+    : room.trip.destination ? `${room.trip.destination.flag} ${room.trip.destination.city}` : null
 
   const next = () => {
     if (i < STEPS.length - 1) {
@@ -46,7 +53,7 @@ export default function TripWizard({ room, initial = 'kind', onTrip, onMode, onD
   }
 
   return (
-    <div className="pb-28 sm:pb-0">
+    <div className="pb-32">
       <div className="mb-6 flex items-center gap-3">
         <div className="flex flex-1 gap-1.5" aria-label={`${i + 1}/${STEPS.length}`}>
           {STEPS.map((s, n) => (
@@ -67,15 +74,19 @@ export default function TripWizard({ room, initial = 'kind', onTrip, onMode, onD
       {step === 'destination' && <DestinationStep room={room} onTrip={onTrip} />}
       {step === 'stay' && <StayStep room={room} onTrip={onTrip} />}
 
-      <div className="fixed inset-x-0 bottom-(--navh) z-20 flex gap-3 border-t border-ink/10 bg-page/90 p-4 backdrop-blur-lg sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
-        {i > 0 && (
-          <Button variant="ghost" onClick={() => setStep(STEPS[i - 1])} className="flex-1 sm:flex-none">
-            <ArrowLeft className="h-4 w-4" /> {t('prev')}
+      <div className="fixed inset-x-0 bottom-(--navh) z-20 border-t border-ink/10 bg-page/90 p-4 backdrop-blur-lg sm:inset-x-auto sm:right-6 sm:bottom-[calc(var(--navh)+1.5rem)] sm:rounded-2xl sm:border sm:border-line sm:bg-surface/95 sm:p-2 sm:shadow-xl sm:shadow-ink/10">
+        {picked && <p className="mb-2 truncate text-center text-sm font-medium text-ink sm:hidden">{picked}</p>}
+        <div className="flex items-center gap-3 sm:gap-2">
+          {picked && <span className="hidden max-w-48 truncate px-2 text-sm font-medium text-ink sm:block">{picked}</span>}
+          {i > 0 && (
+            <Button variant="ghost" onClick={() => setStep(STEPS[i - 1])} className="flex-1 sm:flex-none">
+              <ArrowLeft className="h-4 w-4" /> <span className="sm:sr-only">{t('prev')}</span>
+            </Button>
+          )}
+          <Button onClick={next} disabled={!canNext} className="flex-[2] sm:flex-none sm:px-6">
+            {i === STEPS.length - 1 ? t('finish') : t('next')} <ArrowRight className="h-4 w-4" />
           </Button>
-        )}
-        <Button onClick={next} disabled={!canNext} className="flex-[2] sm:ml-auto sm:flex-none sm:px-8">
-          {i === STEPS.length - 1 ? t('finish') : t('next')} <ArrowRight className="h-4 w-4" />
-        </Button>
+        </div>
       </div>
     </div>
   )
