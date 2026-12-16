@@ -70,14 +70,17 @@ export function DatesPreview() {
 
 /** Tablero del plan: un trozo del corcho con dos notas, una foto y el hilo rojo entre ellas. */
 export function BoardPreview() {
+  const { lang } = useI18n()
+  /** Día de la semana corto en el idioma de quien mira (sábado y domingo de un finde cualquiera). */
+  const day = (d: number) => new Date(2026, 0, d).toLocaleDateString(lang, { weekday: 'short' }).replace('.', '')
   return (
     <div className="board-cork relative h-full overflow-hidden" style={{ boxShadow: 'inset 0 0 0 6px #6b4428' }}>
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden>
         <path d="M70 40 Q150 95 228 46" pathLength={1} className="board-thread" />
         <path d="M228 46 Q190 110 140 118" pathLength={1} className="board-thread" style={{ animationDelay: '0.3s' }} />
       </svg>
-      <Note className="board-sticky top-6 left-[8%]" r={-4}>Alfama<br /><span className="text-[#6b5a4a]">sáb · 10:00</span></Note>
-      <Note className="board-index top-5 right-[8%]" r={3}>Sintra<br /><span className="text-[#6b5a4a]">dom</span></Note>
+      <Note className="board-sticky top-6 left-[8%]" r={-4}>Alfama<br /><span className="text-[#6b5a4a]">{day(17)} · 10:00</span></Note>
+      <Note className="board-index top-5 right-[8%]" r={3}>Sintra<br /><span className="text-[#6b5a4a]">{day(18)}</span></Note>
       <Note className="board-paper bottom-3 left-[38%]" r={-2}>Belém 🥐</Note>
     </div>
   )

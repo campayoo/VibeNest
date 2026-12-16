@@ -18,9 +18,15 @@ const zoneOf = (hash: string): Zone => (isProfileRoute(hash) ? 'profile' : isWor
  * las pantallas y tamaños, y lleva a tu perfil (cuenta, idioma y tema).
  * En el móvil las zonas bajan a la barra inferior; dentro de un viaje (`tripNav`) esa barra es la del viaje.
  */
-export default function AppHeader({ children, tripNav = false }: { children?: ReactNode; tripNav?: boolean }) {
+export default function AppHeader({ children, tripNav = false, plain = false }: {
+  children?: ReactNode
+  tripNav?: boolean
+  /** Portada de presentación: ninguna zona aparece marcada (aún no estás «en» Viajes). */
+  plain?: boolean
+}) {
   const { t, lang } = useI18n()
-  const zone = zoneOf(useHashRoute())
+  const route = zoneOf(useHashRoute())
+  const zone: Zone | null = plain ? null : route
   const me = useProfile()
   const zones: ReadonlyArray<{ key: Zone; href: string; label: TKey; icon: typeof Compass }> = [
     { key: 'guides', href: staticHref(lang, 'guides'), label: 'guidesZone', icon: Compass },

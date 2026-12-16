@@ -254,7 +254,7 @@ ${header(base, lang, guides)}
 <main class="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 ${cta ? 'pb-28' : 'pb-10'}">${body}
 <footer class="mt-12 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-5 ${C.small}"><span class="w-full">${tx.footer}</span><span>© VibeNest</span><a class="hover:text-ink" href="${base}${STATIC_PATHS[lang].guides}">${tx.allGuides}</a><a class="hover:text-ink" href="${base}${STATIC_PATHS[lang].privacy}">${tx.privacy}</a><a class="hover:text-ink" href="${base}${STATIC_PATHS[lang].terms}">${tx.terms}</a><a class="hover:text-ink" href="${base}${STATIC_PATHS[lang].cookies}">Cookies</a><a class="hover:text-ink underline" href="${base}${alt}" hreflang="${other}" lang="${other}" data-lang onclick="try{localStorage.setItem('vn.lang','${other}')}catch(e){}">${tx.other}</a></footer>
 </main>
-${cta ? `<aside class="fixed inset-x-0 bottom-(--navh) z-20 border-t border-line bg-page/95 p-4 backdrop-blur"><div class="mx-auto flex max-w-3xl items-center gap-3">${cta}</div></aside>` : ''}
+${cta ? `<aside class="pointer-events-none fixed inset-x-0 bottom-(--navh) z-20 p-3 lg:border-t lg:border-line lg:bg-page/95 lg:p-4 lg:backdrop-blur"><div class="pointer-events-auto mx-auto flex max-w-3xl items-center gap-3">${cta}</div></aside>` : ''}
 ${tabs(base, lang, guides)}
 </div>
 <!--embed-->
@@ -279,8 +279,9 @@ const destRow = (base: string, lang: Lang, d: Destination, rank?: number) => {
 }
 
 /** Botón y resumen de la barra fija de planificar. */
+/** Llamada a planificar: en PC, barra con el destino y el precio; en el móvil, solo el botón flotando sobre la barra de zonas (así no se apilan dos barras). */
 const ctaBar = (title: string, sub: string, href: string, label: string) =>
-  `<span class="min-w-0 flex-1 text-sm"><b class="block truncate text-ink">${title}</b><span class="text-ink-3">${sub}</span></span><a class="${C.btn}" href="${href}">${label}</a>`
+  `<span class="hidden min-w-0 flex-1 text-sm lg:block"><b class="block truncate text-ink">${title}</b><span class="text-ink-3">${sub}</span></span><a class="${C.btn} max-lg:w-full max-lg:shadow-lg" href="${href}">${label}</a>`
 
 /* ——— Guía de un destino ——— */
 

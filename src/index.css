@@ -8,7 +8,7 @@
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
-  /* Acento por defecto (coral atardecer); cada viaje lo sustituye por su color o el de su bandera (lib/theme.ts). */
+  /* Coral de la marca: botones, enlaces y todo lo que se toca. Es siempre el mismo, en cualquier viaje. */
   --color-nest-50: #fff4ef;
   --color-nest-200: #ffc9b5;
   --color-nest-300: #ffa587;
@@ -18,6 +18,8 @@
   --color-nest-600: #b4482d;
   --color-nest-solid: #c24e31;
   --color-nest-900: #5c1d10;
+  /* Ambiente de cada viaje (cielo de la casa, halos): su color o el de su bandera (lib/theme.ts). Nunca para acciones. */
+  --color-trip: #f0603c;
   --color-alt-500: #0ea5a3;
 }
 

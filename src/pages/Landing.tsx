@@ -36,7 +36,7 @@ export default function Landing({ invite }: { invite?: string | null }) {
   const [place, setPlace] = useState(SHOWCASE[0])
   return (
     <>
-      <AppHeader />
+      <AppHeader plain />
       <main className="relative z-10 mx-auto max-w-6xl space-y-14 px-5 pb-16 sm:px-6">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
           <section className="flex flex-col gap-6">

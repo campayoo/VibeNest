@@ -1,7 +1,8 @@
 /**
  * Color de cada viaje. Por defecto sale de la bandera del destino y el grupo lo puede cambiar.
- * Se aplica sobrescribiendo las variables de color de Tailwind (--color-nest-*), así toda la
- * interfaz (botones, resaltados, halos del fondo) adopta el color sin tocar ningún componente.
+ * Es AMBIENTE (cielo de la casa, halos, portada de la tarjeta): se aplica en --color-trip y --color-alt-500.
+ * Los botones y todo lo que se toca siguen siempre en el coral de la marca (--color-nest-*), para que
+ * VibeNest se reconozca en cualquier viaje y el verde de una bandera no se confunda con «hecho».
  */
 import { useEffect } from 'react'
 
@@ -54,49 +55,16 @@ export function flagTheme(flag?: string): TripTheme | undefined {
   return pair && { accent: pair[0], alt: pair[1] }
 }
 
-/** Tema efectivo: el elegido por el grupo, si no el de la bandera, si no el morado de VibeNest. */
+/** Tema efectivo: el elegido por el grupo, si no el de la bandera, si no el coral de VibeNest. */
 export function resolveTheme(custom?: TripTheme, flag?: string): TripTheme {
   return custom ?? flagTheme(flag) ?? DEFAULT_THEME
-}
-
-const mix = (c: string, other: string, pct: number) => `color-mix(in oklab, ${c} ${pct}%, ${other})`
-
-/** Luminancia relativa WCAG de un color #rrggbb. */
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-/**
- * Oscurece un color hasta que el blanco se lea encima con el contraste pedido (WCAG: 4,5 para texto normal).
- * Así un viaje con color de bandera amarillo o celeste sigue teniendo botones y textos legibles.
- */
-export function readableShade(hex: string, minContrast: number): string {
-  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex
-  for (let f = 1; f > 0.2; f -= 0.02) {
-    const c = '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('')
-    if (1.05 / (luminance(c) + 0.05) >= minContrast) return c
-  }
-  return '#000000'
 }
 
 /** Aplica el tema a toda la página mientras el componente esté montado. */
 export function useApplyTheme(theme: TripTheme) {
   useEffect(() => {
     const root = document.documentElement.style
-    const vars: Record<string, string> = {
-      '--color-nest-200': mix(theme.accent, 'white', 35),
-      '--color-nest-300': mix(theme.accent, 'white', 55),
-      '--color-nest-400': mix(theme.accent, 'white', 78),
-      '--color-nest-500': theme.accent,
-      // Texto de acento sobre la crema (5,3:1 contra blanco ≈ 4,9:1 sobre la página) y fondo de botones con texto blanco.
-      '--color-nest-600': readableShade(theme.accent, 5.3),
-      '--color-nest-solid': readableShade(theme.accent, 4.6),
-      '--color-alt-500': theme.alt,
-    }
+    const vars: Record<string, string> = { '--color-trip': theme.accent, '--color-alt-500': theme.alt }
     for (const [k, v] of Object.entries(vars)) root.setProperty(k, v)
     return () => { for (const k of Object.keys(vars)) root.removeProperty(k) }
   }, [theme.accent, theme.alt])
