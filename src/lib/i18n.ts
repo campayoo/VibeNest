@@ -94,7 +94,7 @@ const es = {
   ns_dest: 'Elegir destino', ns_dest_todo: 'De la lista o el vuestro', ns_invite: 'Invitar al grupo', ns_invite_todo: 'Pásales el enlace por WhatsApp', ns_stay: 'Elegir dónde dormir', ns_stay_todo: 'Opciones con precio orientativo',
   ns_plans: 'Montar los planes', ns_plans_todo: 'Ideas, votos y reparto por días', ns_plans_done: 'planes con día', ns_pack: 'Preparar tu maleta', ns_pack_todo: 'Lista hecha para tu destino', ns_pack_done: 'cosas listas',
   settings: 'Ajustes del viaje', backToSummary: 'Volver al resumen', houseCard: 'Vuestra casa', notChosen: 'Sin elegir',
-  expensesTab: 'Gastos', budgetTab: 'Presupuesto', tripCode: 'Código', theTrip: 'El viaje', look: 'Aspecto', dangerLeave: 'Quitar de mis viajes', datesPeople: 'Fechas y personas', allTrips: 'Tus viajes',
+  expensesTab: 'Gastos', budgetTab: 'Presupuesto', tripCode: 'Código', theTrip: 'El viaje', look: 'Aspecto', dangerLeave: 'Quitar de mis viajes', tripRemoved: 'Has quitado «{name}» de tus viajes.', undo: 'Deshacer', removeHint: 'Solo se quita de tu lista: el grupo lo sigue teniendo.', datesPeople: 'Fechas y personas', allTrips: 'Tus viajes',
   roomNote: 'La habitación se monta sola con vuestro viaje (camas, maletas, planes en la pizarra). Pulsa «Decorar» para hacerla vuestra.',
 } as const
 
@@ -190,7 +190,7 @@ const en: Record<keyof typeof es, string> = {
   ns_dest: 'Pick a destination', ns_dest_todo: 'From the list or your own', ns_invite: 'Invite the group', ns_invite_todo: 'Send them the link on WhatsApp', ns_stay: 'Choose where to stay', ns_stay_todo: 'Options with price guides',
   ns_plans: 'Plan the days', ns_plans_todo: 'Ideas, votes and day-by-day', ns_plans_done: 'plans with a day', ns_pack: 'Pack your bag', ns_pack_todo: 'A list made for your destination', ns_pack_done: 'things ready',
   settings: 'Trip settings', backToSummary: 'Back to overview', houseCard: 'Your house', notChosen: 'Not chosen',
-  expensesTab: 'Expenses', budgetTab: 'Budget', tripCode: 'Code', theTrip: 'The trip', look: 'Look', dangerLeave: 'Remove from my trips', datesPeople: 'Dates and people', allTrips: 'Your trips',
+  expensesTab: 'Expenses', budgetTab: 'Budget', tripCode: 'Code', theTrip: 'The trip', look: 'Look', dangerLeave: 'Remove from my trips', tripRemoved: 'You removed “{name}” from your trips.', undo: 'Undo', removeHint: 'It only leaves your list: the group still has it.', datesPeople: 'Dates and people', allTrips: 'Your trips',
   roomNote: 'The room builds itself from your trip (beds, suitcases, plans on the board). Tap “Decorate” to make it yours.',
 }
 

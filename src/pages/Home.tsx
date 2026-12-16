@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { DoorOpen, Plus } from 'lucide-react'
 import AppHeader from '../components/AppHeader'
 import TripCard from '../components/trips/TripCard'
@@ -6,7 +6,7 @@ import { Button, TextField } from '../components/ui'
 import { useI18n } from '../lib/i18n'
 import { staticHref } from '../lib/sitePaths'
 import { openByCode } from '../lib/join'
-import { newCode, type Profile, type RecentTrip } from '../lib/rooms'
+import { forgetTrip, loadRecent, newCode, saveRecent, type Profile, type RecentTrip } from '../lib/rooms'
 import { createTrip } from '../lib/tripDoc'
 import { tripPhase } from '../lib/tripInfo'
 import { navigate } from '../lib/useHashRoute'
@@ -39,6 +39,24 @@ export default function Home({ me }: { me: Profile }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const { next, more, past } = groupTrips(useRecent())
+  // Quitar es al momento y se puede deshacer unos segundos (mejor que preguntar «¿seguro?» cada vez).
+  const [removed, setRemoved] = useState<{ trip: RecentTrip; at: number; name: string } | null>(null)
+  const remove = (trip: RecentTrip) => (name: string) => {
+    setRemoved({ trip, at: loadRecent().findIndex((r) => r.code === trip.code), name })
+    forgetTrip(trip.code)
+  }
+  const undo = () => {
+    if (!removed) return
+    const list = loadRecent().filter((r) => r.code !== removed.trip.code)
+    list.splice(Math.max(0, removed.at), 0, removed.trip)
+    saveRecent(list)
+    setRemoved(null)
+  }
+  useEffect(() => {
+    if (!removed) return
+    const id = setTimeout(() => setRemoved(null), 7000)
+    return () => clearTimeout(id)
+  }, [removed])
 
   /** Crea el viaje al momento: el asistente se abre solo dentro para elegir destino y fechas. */
   const create = () => {
@@ -63,20 +81,30 @@ export default function Home({ me }: { me: Profile }) {
           <a href={staticHref(lang, 'guides')} className="text-sm font-medium text-accent hover:underline">{t('allGuides')} →</a>
         </div>
 
-        {next && <TripCard trip={next} big />}
+        {removed && (
+          <div role="status" className="flex items-center gap-3 rounded-2xl bg-inset px-4 py-3 text-sm">
+            <div className="min-w-0 flex-1">
+              <p className="text-ink">{t('tripRemoved').replace('{name}', removed.name)}</p>
+              <p className="text-ink-3">{t('removeHint')}</p>
+            </div>
+            <button type="button" onClick={undo} className="shrink-0 rounded-full px-3 py-2 font-semibold text-accent hover:bg-surface">{t('undo')}</button>
+          </div>
+        )}
+
+        {next && <TripCard trip={next} big onRemove={remove(next)} />}
         {!next && more.length === 0 && <p className="text-ink-2">{t('noTripsYet')}</p>}
 
         {more.length > 0 && (
           <section className="space-y-2.5">
             {next && <h2 className="text-xs font-semibold tracking-wide text-ink-3 uppercase">{t('moreTrips')}</h2>}
-            {more.map((r) => <TripCard key={r.code} trip={r} />)}
+            {more.map((r) => <TripCard key={r.code} trip={r} onRemove={remove(r)} />)}
           </section>
         )}
 
         {past.length > 0 && (
           <section className="space-y-2.5">
             <h2 className="text-xs font-semibold tracking-wide text-ink-3 uppercase">{t('pastTrips')}</h2>
-            {past.map((r) => <TripCard key={r.code} trip={r} />)}
+            {past.map((r) => <TripCard key={r.code} trip={r} onRemove={remove(r)} />)}
           </section>
         )}
       </main>
