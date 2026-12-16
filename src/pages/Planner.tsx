@@ -3,6 +3,7 @@ import { ArrowLeft, Check, MessageCircle, Minus, Plus } from 'lucide-react'
 import { toSuggestion } from '../ai/local'
 import AppHeader from '../components/AppHeader'
 import { Button, Chip, FieldLabel, GlassCard, TextField } from '../components/ui'
+import { LegalNote } from '../components/legal/LegalText'
 import { cityName, DESTINATIONS } from '../data/destinations'
 import { STAY_FOR_MODE, stayTitle } from '../data/stays'
 import { organizeTrip } from '../lib/activities'
@@ -128,6 +129,7 @@ export default function Planner({ destId }: { destId: string }) {
             <MessageCircle className="h-5 w-5" /> {t('plannerWhatsapp')}
           </Button>
           <button type="button" disabled={!name.trim()} onClick={() => create(false)} className="py-1.5 text-sm font-medium text-accent disabled:opacity-40">{t('plannerAlone')}</button>
+          <LegalNote />
         </div>
       </aside>
     </>

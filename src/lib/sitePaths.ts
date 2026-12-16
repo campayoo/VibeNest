@@ -4,9 +4,9 @@
  */
 import type { Lang } from './i18n'
 
-export const STATIC_PATHS: Record<Lang, { guides: string; privacy: string }> = {
-  es: { guides: 'guias/', privacy: 'privacidad/' },
-  en: { guides: 'en/guides/', privacy: 'en/privacy/' },
+export const STATIC_PATHS: Record<Lang, { guides: string; privacy: string; terms: string; cookies: string }> = {
+  es: { guides: 'guias/', privacy: 'privacidad/', terms: 'terminos/', cookies: 'cookies/' },
+  en: { guides: 'en/guides/', privacy: 'en/privacy/', terms: 'en/terms/', cookies: 'en/cookies/' },
 }
 
 /** Dirección completa de una página estática en el idioma dado. */

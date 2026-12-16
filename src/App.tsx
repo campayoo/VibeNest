@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo } from 'react'
 import Backdrop from './components/Backdrop'
 import Crashed from './components/Crashed'
+import ConsentGate from './components/legal/ConsentGate'
 import ErrorBoundary from './components/ErrorBoundary'
 import { I18nProvider } from './lib/I18nProvider'
 import { loadProfile, loadRecent, parseHash } from './lib/rooms'
@@ -42,6 +43,7 @@ export default function App() {
           <Suspense fallback={<div className="grid min-h-[60svh] place-items-center"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-12 w-12 animate-pulse" /></div>}>
             <Router />
           </Suspense>
+          <ConsentGate />
         </ErrorBoundary>
       </Backdrop>
     </I18nProvider>

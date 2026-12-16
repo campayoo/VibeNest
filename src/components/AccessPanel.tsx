@@ -7,6 +7,7 @@ import { createTrip } from '../lib/tripDoc'
 import { navigate } from '../lib/useHashRoute'
 import { useProfile } from '../lib/useProfile'
 import InvitePreview from './InvitePreview'
+import { LegalNote } from './legal/LegalText'
 import { Button, GlassCard, TextField } from './ui'
 
 /**
@@ -69,6 +70,7 @@ export default function AccessPanel({ invite }: { invite?: string | null }) {
             {joining ? t('startTripInstead') : t('haveCode')}
           </button>
         )}
+        <LegalNote />
       </form>
     </GlassCard>
   )

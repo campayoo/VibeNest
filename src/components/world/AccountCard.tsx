@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Cloud, LogOut, Mail } from 'lucide-react'
+import { Cloud, LogOut, Mail, Trash2 } from 'lucide-react'
 import { useI18n } from '../../lib/i18n'
-import { authAvailable, sendMagicLink, signInWithGoogle, signOut, useSession, verifyCode } from '../../sync/auth'
+import { rememberAcceptance } from '../../lib/legal'
+import { authAvailable, deleteAccount, sendMagicLink, signInWithGoogle, signOut, useSession, verifyCode } from '../../sync/auth'
+import { ConsentCheck } from '../legal/LegalText'
 import { Button, GlassCard, TextField } from '../ui'
 
 /** La «G» de Google con sus colores oficiales (sus normas de marca piden el logo, no una letra). */
@@ -19,6 +21,9 @@ function GoogleLogo() {
 /**
  * Cuenta opcional: Google con un toque, o correo con enlace mágico (o el código de 6 dígitos del mismo correo).
  * Sin cuenta todo sigue guardándose en este dispositivo.
+ * Para entrar hay que marcar la casilla de Términos y Privacidad (queda registrada en la cuenta al volver).
+ * Anti-bots: un campo trampa invisible (los bots lo rellenan y entonces no se envía nada; Supabase además limita
+ * los correos por hora). Con sesión se puede borrar la cuenta desde aquí (derecho de supresión).
  */
 export default function AccountCard() {
   const { t } = useI18n()
@@ -28,6 +33,10 @@ export default function AccountCard() {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [agreed, setAgreed] = useState(false)
+  /** Campo trampa: invisible para personas; si llega relleno es un bot y no se envía nada. */
+  const [trap, setTrap] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
   if (!authAvailable) return null
 
   const run = (fn: () => Promise<unknown>) => async () => {
@@ -41,6 +50,28 @@ export default function AccountCard() {
       setBusy(false)
     }
   }
+  /** Antes de salir hacia Google o de enviar el correo: se apunta la aceptación para copiarla a la cuenta. */
+  const consented = (fn: () => Promise<unknown>) => () => {
+    rememberAcceptance()
+    return fn()
+  }
+  const blocked = busy || !agreed
+
+  if (session && confirmDelete) {
+    return (
+      <GlassCard className="space-y-3 border border-rose-300 p-4 dark:border-rose-800">
+        <p className="font-medium text-ink">{t('deleteAccount')}</p>
+        <p className="text-sm text-ink-2">{t('deleteAccountText')}</p>
+        {error && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{error}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button className="bg-rose-700! hover:bg-rose-800!" disabled={busy} onClick={run(async () => { await deleteAccount(); setConfirmDelete(false) })}>
+            <Trash2 className="h-4 w-4" /> {t('deleteConfirm')}
+          </Button>
+          <Button variant="ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>{t('cancel')}</Button>
+        </div>
+      </GlassCard>
+    )
+  }
 
   if (session) {
     return (
@@ -53,6 +84,9 @@ export default function AccountCard() {
         <Button variant="ghost" className="py-2" onClick={() => void signOut()}>
           <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">{t('signOut')}</span>
         </Button>
+        <Button variant="ghost" className="py-2" aria-label={t('deleteAccount')} title={t('deleteAccount')} onClick={() => setConfirmDelete(true)}>
+          <Trash2 className="h-4 w-4" />
+        </Button>
       </GlassCard>
     )
   }
@@ -63,14 +97,23 @@ export default function AccountCard() {
         <p className="font-medium text-ink">{t('accountTitle')}</p>
         <p className="text-sm text-ink-3">{t('accountText')}</p>
       </div>
-      <Button variant="ghost" className="w-full" disabled={busy} onClick={run(signInWithGoogle)}>
+      <ConsentCheck checked={agreed} onChange={(v) => { setAgreed(v); setError('') }} />
+      <Button variant="ghost" className="w-full" disabled={blocked} onClick={run(consented(signInWithGoogle))}>
         <GoogleLogo /> {t('withGoogle')}
       </Button>
       <p className="flex items-center gap-3 text-xs text-ink-3 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t('orEmail')}</p>
       {!sent ? (
-        <form className="flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={(e) => { e.preventDefault(); void run(async () => { await sendMagicLink(email.trim()); setSent(true) })() }}>
+        <form className="flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={(e) => {
+          e.preventDefault()
+          void run(consented(async () => {
+            if (!trap) await sendMagicLink(email.trim())
+            setSent(true)
+          }))()
+        }}>
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)}
+            className="absolute -left-[9999px] h-px w-px opacity-0" />
           <TextField className="flex-1" label={t('email')} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" />
-          <Button type="submit" disabled={busy || !email.includes('@')}>
+          <Button type="submit" disabled={blocked || !email.includes('@')}>
             <Mail className="h-4 w-4" /> {t('sendLink')}
           </Button>
         </form>

@@ -4,6 +4,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { pendingAcceptance, TERMS_VERSION } from '../lib/legal'
 import { loadProfile, loadRecent, rememberTrip, updateProfile, type Profile } from '../lib/rooms'
 import { supabase } from './supabase'
 
@@ -12,6 +13,8 @@ const home = () => location.origin + location.pathname
 const rememberReturn = () => localStorage.setItem(RETURN_KEY, location.hash || '#/')
 
 let session: Session | null = null
+/** ¿La cuenta aceptó la versión vigente de Términos y Privacidad? null = aún no se sabe (cargando). */
+let termsOk: boolean | null = null
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
@@ -25,7 +28,12 @@ async function onSignedIn(s: Session) {
     if (!location.hash || location.hash === '#/') location.hash = back
   }
   const local = loadProfile()
-  const { data } = await supabase!.from('profiles').select('name,color,emoji').eq('id', s.user.id).maybeSingle()
+  const { data } = await supabase!.from('profiles').select('name,color,emoji,terms_version').eq('id', s.user.id).maybeSingle()
+  // Consentimiento: si se aceptó en la casilla antes de entrar, queda registrado ahora en la cuenta.
+  if (data?.terms_version === TERMS_VERSION) termsOk = true
+  else if (pendingAcceptance()) await acceptTerms().catch(() => { termsOk = false })
+  else termsOk = false
+  emit()
   if (data?.name && !local) {
     // Dispositivo nuevo: se recupera el perfil de la cuenta.
     updateProfile({ id: crypto.randomUUID(), name: data.name, color: data.color, emoji: data.emoji ?? undefined })
@@ -52,10 +60,28 @@ export async function pushProfile(p: Profile) {
   await supabase.from('profiles').upsert({ id: session.user.id, name: p.name, color: p.color, emoji: p.emoji ?? null })
 }
 
+/** Registra en la cuenta qué versión de los términos se aceptó y cuándo (prueba del consentimiento). */
+export async function acceptTerms() {
+  if (!supabase || !session) return
+  const { error } = await supabase.from('profiles').upsert({ id: session.user.id, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() })
+  if (error) throw error
+  termsOk = true
+  emit()
+}
+
+/** Borra la cuenta y todo lo suyo (perfil, «Mi mundo», lista de viajes). Los viajes del grupo siguen para los demás. */
+export async function deleteAccount() {
+  if (!supabase || !session) return
+  const { error } = await supabase.rpc('delete_my_account')
+  if (error) throw error
+  await supabase.auth.signOut()
+}
+
 if (supabase) {
   supabase.auth.onAuthStateChange((event, s) => {
     const wasIn = !!session
     session = s
+    if (!s) termsOk = null
     emit()
     if (s && !wasIn && event !== 'TOKEN_REFRESHED') void onSignedIn(s)
   })
@@ -68,6 +94,8 @@ const subscribe = (cb: () => void) => {
 
 /** Sesión actual (null si eres invitado). */
 export const useSession = () => useSyncExternalStore(subscribe, () => session)
+/** true solo si hay sesión y la cuenta aún no ha aceptado la versión vigente de los términos. */
+export const useNeedsConsent = () => useSyncExternalStore(subscribe, () => !!session && termsOk === false)
 export const currentUserId = () => session?.user.id ?? null
 export const authAvailable = !!supabase
 

@@ -16,6 +16,7 @@ import { baseFlight, estimate } from '../lib/budget'
 import { dict } from '../lib/i18n'
 import { pennants, ROOM_STYLES, styleFor } from '../lib/roomStyle'
 import { defaultTrip, type Trip, type TripMode } from '../lib/rooms'
+import { legalPages } from './legal'
 import { guidePath } from './slugs'
 
 export interface Page {
@@ -126,12 +127,23 @@ interface Shell {
   image?: string
   body: string
   jsonLd?: object[]
+  /** Idioma de la página (las guías son en español; las legales existen en los dos). */
+  lang?: 'es' | 'en'
 }
 
-function shell({ base, site, path, title, description, image, body, jsonLd = [] }: Shell): string {
+/** Tipografías servidas desde la propia web (build-guides.mjs copia los woff2): sin Google Fonts no se envía la IP a terceros. */
+const fontFaces = (base: string) => [['Inter', 'inter'], ['Fraunces', 'fraunces']]
+  .map(([family, file]) => `@font-face{font-family:${family};src:url(${base}fonts/${file}.woff2) format('woff2');font-weight:100 900;font-display:swap}`).join('')
+
+/** Enlaces del pie a las páginas legales, en el idioma de la página. */
+const legalLinks = (base: string, lang: 'es' | 'en') => lang === 'en'
+  ? `<a href="${base}en/privacy/">Privacy</a> · <a href="${base}en/terms/">Terms</a> · <a href="${base}en/cookies/">Cookies</a>`
+  : `<a href="${base}privacidad/">Privacidad</a> · <a href="${base}terminos/">Términos</a> · <a href="${base}cookies/">Cookies</a>`
+
+function shell({ base, site, path, title, description, image, body, jsonLd = [], lang = 'es' }: Shell): string {
   const url = site + path
   return `<!doctype html>
-<html lang="es">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -139,18 +151,16 @@ function shell({ base, site, path, title, description, image, body, jsonLd = [] 
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${esc(image ?? `${site}og.jpg`)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="VibeNest"><meta property="og:locale" content="es_ES">
+<meta property="og:image" content="${esc(image ?? `${site}og.jpg`)}"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="VibeNest"><meta property="og:locale" content="${lang === 'en' ? 'en_GB' : 'es_ES'}">
 <meta name="theme-color" content="#faf6f0">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap">
-<style>${CSS.replace(/\n/g, '')}</style>
+<style>${fontFaces(base)}${CSS.replace(/\n/g, '')}</style>
 ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('')}
 </head>
 <body>
 <header class="top"><a class="logo" href="${base}guias/"><img src="${base}favicon.svg" width="28" height="28" alt="">VibeNest</a><nav><a class="btn ghost" href="${base}">Mis viajes</a><a class="btn ghost" href="${base}#/perfil">Perfil</a></nav></header>
 <main>${body}</main>
-<footer><p>Precios orientativos para ${DAYS} días y ${PEOPLE} personas saliendo de Madrid (vuelo, alojamiento, comida y planes). Fotos: Wikimedia Commons. <a href="${base}guias/">Todas las guías</a> · <a href="${base}privacidad/">Privacidad</a></p></footer>
+<footer><p>${lang === 'en' ? '© VibeNest' : `Precios orientativos para ${DAYS} días y ${PEOPLE} personas saliendo de Madrid (vuelo, alojamiento, comida y planes). Fotos: Wikimedia Commons. <a href="${base}guias/">Todas las guías</a>`} · ${legalLinks(base, lang)}</p></footer>
 ${tabs(base)}
 <!--embed-->
 </body>
@@ -321,37 +331,10 @@ ${[...byCountry].sort(([a], [b]) => a.slice(5).localeCompare(b.slice(5), 'es')).
   return { path: 'guias/', html: shell({ base, site, path: 'guias/', title: 'Guías para viajar con amigos: destinos, precios y planes | VibeNest', description: `${DESTINATIONS.length} destinos con lo que cuesta de verdad ir con amigos, los mejores planes y un plan de fin de semana.`, body }) }
 }
 
-/** Privacidad: qué datos guarda VibeNest, dónde y cómo borrarlos. Enlazada desde el pie de las guías y desde la app. */
-function privacyPage(base: string, site: string): Page {
-  const body = `<nav class="crumbs"><a href="${base}">VibeNest</a> › Privacidad</nav>
-<h1>Privacidad</h1>
-<p>VibeNest se puede usar sin registrarse. Esto es todo lo que guarda y para qué.</p>
-<h2>Sin cuenta</h2>
-<ul>
-<li><b>En tu dispositivo</b> (almacenamiento local del navegador): tu apodo, color y avatar, los viajes que has abierto, tus preferencias (tema e idioma) y una copia de los viajes para usarlos sin conexión. No usamos cookies de seguimiento ni publicidad.</li>
-<li><b>En el viaje</b>: lo que el grupo apunta (destino, fechas, planes, votos, gastos, maleta, decoración y fotos del álbum) se guarda en nuestro servidor (Supabase) asociado al código del viaje. Lo puede ver y cambiar <b>cualquiera que tenga el enlace o el código</b>, así que compártelo solo con tu grupo.</li>
-<li><b>Fotos y vídeos del álbum</b>: se guardan en un almacenamiento público; quien tenga la dirección de una foto puede verla.</li>
-<li><b>Presupuesto secreto</b>: tu cifra se guarda en el servidor junto a una clave que solo tiene tu dispositivo. Nadie del grupo la ve: solo se muestra el límite común cuando han respondido al menos dos personas.</li>
-</ul>
-<h2>Con cuenta (opcional)</h2>
-<p>Si entras con tu correo, guardamos el correo (para enviarte el enlace de acceso), tu perfil, los países que marcas en «Mi mundo» y la lista de tus viajes, para que los tengas en cualquier dispositivo. Solo tú puedes leerlos.</p>
-<h2>Servicios externos</h2>
-<p>Para darte información práctica se consultan, sin datos personales: Open-Meteo (tiempo), ExchangeRate-API (cambio de moneda), Wikimedia Commons (fotos de destinos) y Google Fonts (tipografías de las guías). Al compartir por WhatsApp se abre WhatsApp con el mensaje; VibeNest no ve tus conversaciones.</p>
-<h2>Borrar tus datos</h2>
-<ul>
-<li>Quitar un viaje de tus viajes: Ajustes del viaje → «Quitar de mis viajes».</li>
-<li>Una foto del álbum: ábrela y pulsa borrar (las que subiste tú).</li>
-<li>Todo lo de tu dispositivo: borra los datos del sitio en tu navegador.</li>
-<li>Tu cuenta o un viaje entero: pídelo en <a href="https://github.com/campayoo/VibeNest/issues">github.com/campayoo/VibeNest/issues</a> y lo borramos.</li>
-</ul>
-<p class="muted small">Última actualización: diciembre de 2026.</p>`
-  return { path: 'privacidad/', html: shell({ base, site, path: 'privacidad/', title: 'Privacidad | VibeNest', description: 'Qué datos guarda VibeNest, dónde y cómo borrarlos.', body }) }
-}
-
 /** Todas las páginas y el sitemap (se envía a Google Search Console; robots.txt solo vale en la raíz del dominio). `base` es la ruta de la app («/VibeNest/»); `site`, la URL pública completa. */
 export function buildSite(base: string, site: string): Page[] {
   const all = lists()
-  const pages = [indexPage(base, site, all), ...DESTINATIONS.map((d) => guidePage(base, site, d)), ...all.map((l) => listPage(base, site, l, all)), privacyPage(base, site)]
+  const pages = [indexPage(base, site, all), ...DESTINATIONS.map((d) => guidePage(base, site, d)), ...all.map((l) => listPage(base, site, l, all)), ...legalPages(base, site).map((l) => ({ path: l.path, html: shell(l) }))]
   const today = new Date().toISOString().slice(0, 10)
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[{ path: '' }, ...pages].map((p) => `<url><loc>${site}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`
   return [...pages, { path: 'sitemap.xml', html: sitemap }]
