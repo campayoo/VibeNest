@@ -76,14 +76,29 @@ export function courses(from: number, to: number, height: number, row: number, o
   return segs
 }
 
+/**
+ * Piezas verticales (cañas de bambú) de `from` a `to` cada `step` m; en la ventana solo quedan
+ * los trozos de debajo del alféizar y de encima del dintel. `len` es la altura de cada pieza.
+ */
+export function poles(from: number, to: number, height: number, step: number, window = false): Seg[] {
+  const segs: Seg[] = []
+  const top = WIN.sill + WIN.h
+  for (let x = from + step / 2; x < to; x += step) {
+    const inWindow = window && x > WIN.x - WIN.w / 2 - step / 2 && x < WIN.x + WIN.w / 2 + step / 2
+    const spans: Array<[number, number]> = inWindow ? [[0, WIN.sill], [top, height]] : [[0, height]]
+    for (const [a, b] of spans) segs.push({ x, y: (a + b) / 2, len: b - a })
+  }
+  return segs
+}
+
 const dummy = new Object3D()
 
 /**
  * Hiladas dibujadas con instancias: tablas (cajas) o troncos (cilindros tumbados). Cada pieza lleva un
  * tono ligeramente distinto para que la madera no parezca de plástico.
  */
-export function Courses({ segs, log = false, row, depth = WALL_T, color, kind = 'wood' }: {
-  segs: Seg[]; log?: boolean; row: number; depth?: number; color: string; kind?: MaterialKind
+export function Courses({ segs, log = false, vertical = false, row, depth = WALL_T, color, kind = 'wood' }: {
+  segs: Seg[]; log?: boolean; vertical?: boolean; row: number; depth?: number; color: string; kind?: MaterialKind
 }) {
   const ref = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
@@ -92,8 +107,10 @@ export function Courses({ segs, log = false, row, depth = WALL_T, color, kind = 
     const tone = new Color()
     segs.forEach((s, i) => {
       dummy.position.set(s.x, s.y, -depth / 2 + (s.dz ?? 0))
-      dummy.rotation.set(0, 0, log ? Math.PI / 2 : 0)
+      // Piezas verticales (cañas): el largo va en y. Troncos: cilindro tumbado a lo largo de x.
+      dummy.rotation.set(0, 0, log && !vertical ? Math.PI / 2 : 0)
       if (log) dummy.scale.set(row, s.len, row)
+      else if (vertical) dummy.scale.set(row * 0.96, s.len, depth)
       else dummy.scale.set(s.len, row * 0.96, depth)
       dummy.updateMatrix()
       mesh.setMatrixAt(i, dummy.matrix)
@@ -104,7 +121,7 @@ export function Courses({ segs, log = false, row, depth = WALL_T, color, kind = 
     mesh.instanceMatrix.needsUpdate = true
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     mesh.computeBoundingSphere()
-  }, [segs, log, row, depth])
+  }, [segs, log, vertical, row, depth])
   return (
     <instancedMesh key={segs.length} ref={ref} args={[undefined, undefined, segs.length]} material={material(kind, color)} castShadow receiveShadow>
       {log ? <cylinderGeometry args={[0.5, 0.5, 1, 14]} /> : <boxGeometry />}
@@ -301,11 +318,17 @@ export function Palm({ position, h = 3.4, lean = 0.5, turn = 0 }: { position: V3
         )
       })}
       <group position={top}>
-        {Array.from({ length: 8 }, (_, i) => (
-          <group key={i} rotation={[0, (i / 8) * Math.PI * 2, 0]}>
-            <mesh position={[0.62, -0.18, 0]} rotation={[0, 0, -0.42]} castShadow material={material('leaf', i % 2 ? '#3f8f4a' : '#4c9a52')}>
-              <boxGeometry args={[1.3, 0.03, 0.32]} />
-            </mesh>
+        {Array.from({ length: 9 }, (_, i) => (
+          // Cada hoja: tramo interior que sale casi recto y tramo exterior que cae, algo más estrecho.
+          <group key={i} rotation={[0, (i / 9) * Math.PI * 2 + i * 0.2, 0]}>
+            <group rotation={[0, 0, 0.12 - (i % 3) * 0.1]}>
+              <mesh position={[0.36, 0, 0]} castShadow material={material('leaf', i % 2 ? '#3f8f4a' : '#4c9a52')}>
+                <boxGeometry args={[0.72, 0.025, 0.3]} />
+              </mesh>
+              <mesh position={[0.68 + 0.3, -0.16, 0]} rotation={[0, 0, -0.55]} castShadow material={material('leaf', i % 2 ? '#3a8445' : '#44904c')}>
+                <boxGeometry args={[0.66, 0.025, 0.22]} />
+              </mesh>
+            </group>
           </group>
         ))}
         {[0, 2.1, 4.2].map((a) => (

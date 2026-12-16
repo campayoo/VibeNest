@@ -1,5 +1,5 @@
 /**
- * Los cinco tipos de casa. Todos comparten la planta de 6 × 6 m con las paredes al fondo (−z) y a la
+ * Los tipos de casa. Todos comparten la planta de 6 × 6 m con las paredes al fondo (−z) y a la
  * izquierda (−x), así los muebles y lo que cuelga de las paredes vale para todos; cambia todo lo demás:
  * cómo están hechas las paredes, el remate de arriba, sobre qué se apoya la casa y qué hay alrededor.
  * Los colores de dentro vienen del estilo del país (theme); los de fuera son propios de cada tipo.
@@ -9,7 +9,7 @@ import { material } from '../materials'
 import type { RoomTheme } from '../theme'
 import {
   Box, Bush, Courses, courses, Eave, Fence, Floor, HD, HW, LeafTree, Mound, mix, Palm, Pine, Plot, Skirting, SolidWall, Wall, WALL_T,
-  WallWithWindow, WindowUnit,
+  poles, WallWithWindow, WindowUnit, WIN, type V3,
 } from './parts'
 
 interface FormProps { theme: RoomTheme }
@@ -257,6 +257,113 @@ export function CountryHouse({ theme }: FormProps) {
       <group position={[3.8, g, 0]} rotation={[0, Math.PI / 2, 0]}>
         <Fence from={-3.9} to={3.9} color="#8a6a4a" />
       </group>
+    </group>
+  )
+}
+
+/* ——— Riad ——— */
+
+/** Almenas del remate del riad a lo largo de una pared. */
+function Merlons({ from, to, y, color }: { from: number; to: number; y: number; color: string }) {
+  const n = Math.round((to - from) / 0.5)
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <Box key={i} size={[0.26, 0.24, WALL_T + 0.04]} position={[from + 0.25 + i * 0.5, y + 0.12, -WALL_T / 2]} kind="plaster" color={color} />
+      ))}
+    </>
+  )
+}
+
+/** Riad: muros de adobe con almenas, arco de herradura en la ventana, zócalo de zellige y patio con fuente. */
+export function Riad({ theme }: FormProps) {
+  const h = 2.8
+  const g = -0.3
+  const adobe = mix(theme.wall, '#e0b48a', 0.45)
+  const side = mix(theme.accentWall, '#d9a77a', 0.6)
+  return (
+    <group>
+      {/* Patio de baldosas con una fuente, macetas y una palmera */}
+      <Plot x0={-4} x1={4} z0={-4} z1={4} top={g} kind="tiles" color="#e6c9a2" earth="#b98a60" />
+      <group position={[3.3, g, 3.3]}>
+        <mesh position={[0, 0.18, 0]} castShadow receiveShadow material={material('tiles', '#2f7f86')}>
+          <cylinderGeometry args={[0.55, 0.6, 0.36, 8]} />
+        </mesh>
+        <mesh position={[0, 0.37, 0]} material={material('water', '#4fb3c2')}>
+          <cylinderGeometry args={[0.47, 0.47, 0.02, 8]} />
+        </mesh>
+        <mesh position={[0, 0.5, 0]} castShadow material={material('ceramic', '#e8dcc4')}>
+          <cylinderGeometry args={[0.06, 0.12, 0.3, 8]} />
+        </mesh>
+      </group>
+      <Palm position={[-3.45, g, 3.2]} h={3} lean={-0.5} />
+      {([[3.5, -0.6], [3.5, 1.4]] as const).map(([x, z]) => (
+        <group key={z} position={[x, g, z]}>
+          <mesh position={[0, 0.2, 0]} castShadow material={material('ceramic', '#b5532f')}>
+            <cylinderGeometry args={[0.2, 0.14, 0.4, 10]} />
+          </mesh>
+          <Bush position={[0, 0.35, 0]} r={0.28} color="#5f8f45" />
+        </group>
+      ))}
+      <Box size={[ROOM_W + 0.3, 0.22, ROOM_D + 0.3]} position={[0, -0.19, 0]} kind="plaster" color={mix(adobe, '#8a5a3a', 0.25)} />
+      <Floor theme={theme} />
+
+      <Wall side="back">
+        <WallWithWindow height={h} color={adobe} />
+        <WindowUnit frame={theme.trim} view="garden" />
+        {/* Arco de herradura sobre la ventana */}
+        <mesh position={[WIN.x, WIN.sill + WIN.h, 0.03]} castShadow material={material('wood', theme.trim)}>
+          <torusGeometry args={[WIN.w / 2, 0.06, 8, 24, Math.PI]} />
+        </mesh>
+        <Merlons from={-HW - WALL_T} to={HW} y={h} color={adobe} />
+        <Box size={[ROOM_W + WALL_T, 0.5, 0.02]} position={[-WALL_T / 2, 0.25, 0.01]} kind="tiles" color={theme.accentWall} shadow={false} />
+      </Wall>
+      <Wall side="left">
+        <SolidWall height={h} color={side} from={-HD} to={HD + WALL_T} />
+        <Merlons from={-HD} to={HD} y={h} color={side} />
+        <Box size={[ROOM_D, 0.5, 0.02]} position={[0, 0.25, 0.01]} kind="tiles" color={theme.trim} shadow={false} />
+      </Wall>
+    </group>
+  )
+}
+
+/* ——— Bungaló en la selva ——— */
+
+/** Bungaló en la selva: paredes de bambú, gran tejado de paja, sobre pilotes entre plantas tropicales. */
+export function JungleBungalow({ theme }: FormProps) {
+  const h = 2.4
+  const g = -0.6
+  const cane = mix(theme.wall, '#c9a86a', 0.55)
+  const plants: Array<[V3, number, string]> = [
+    [[-3.5, g, 1.2], 0.55, '#2f7a3f'], [[-3.4, g, 3.3], 0.5, '#3f8f4a'], [[3.45, g, 1.1], 0.5, '#2f7a3f'],
+    [[3.5, g, 3.4], 0.42, '#4c9a52'], [[0.4, g, 3.55], 0.36, '#3a8445'],
+  ]
+  return (
+    <group>
+      <Plot x0={-4} x1={4} z0={-4} z1={4} top={g} kind="grass" color="#5f9a4a" earth="#6b4a33" />
+      <Floor theme={theme} />
+      <Box size={[ROOM_W + 0.1, 0.16, ROOM_D + 0.1]} position={[0, -0.18, 0]} kind="wood" color="#6b4a33" />
+      {STILTS.map(([x, z]) => (
+        <mesh key={`${x}${z}`} position={[x, (g - 0.26) / 2, z]} castShadow material={material('wood', '#5a3f28')}>
+          <cylinderGeometry args={[0.07, 0.08, -g - 0.26, 10]} />
+        </mesh>
+      ))}
+      <Box size={[1, -g - 0.3, 0.34]} position={[1.5, g + (-g - 0.3) / 2, HD + 0.17]} kind="wood" color="#8a6a48" />
+
+      <Wall side="back">
+        <Courses segs={poles(-HW - WALL_T, HW, h, 0.11, true)} log vertical row={0.11} depth={0.11} color={cane} />
+        <WindowUnit frame="#5a3f28" view="garden" />
+        <Eave y={h} from={-HW - 1.3} to={HW + 0.5} width={1.35} slope={0.6} kind="thatch" color="#b8955a" />
+      </Wall>
+      <Wall side="left">
+        <Courses segs={poles(-HD, HD, h, 0.11)} log vertical row={0.11} depth={0.11} color={mix(theme.accentWall, '#c9a86a', 0.55)} />
+        <Eave y={h} from={-HD - 0.5} to={HD} width={1.35} slope={0.6} kind="thatch" color="#b8955a" />
+      </Wall>
+
+      <Palm position={[-3.5, g, -3.4]} h={4.4} lean={0.4} />
+      <Palm position={[3.3, g, -3.5]} h={3.4} lean={0.7} turn={1.2} />
+      <LeafTree position={[-1.2, g, -3.65]} h={3.4} color="#2f6f3a" />
+      {plants.map(([p, r, c]) => <Bush key={p.join()} position={p} r={r} color={c} flowers={r > 0.5 ? '#f472b6' : undefined} />)}
     </group>
   )
 }

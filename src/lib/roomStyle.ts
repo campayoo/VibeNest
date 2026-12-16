@@ -27,10 +27,13 @@ interface RoomStyle {
   extras: Extra[]
 }
 
-/** Huecos que suelen quedar libres: delante a la derecha, junto a la pared izquierda y sobre la alfombra. */
-const FRONT_RIGHT: Array<[number, number]> = [[2.25, 1.25], [1.75, 2.75], [0.25, 2.75], [2.25, 0.25]]
-const LEFT_WALL: Array<[number, number, number]> = [[-2.75, 1.75, 3], [-2.75, -1.25, 3], [2.75, -1.75, 1]]
-const ON_RUG: Array<[number, number]> = [[0.5, 0.75], [0.5, 1.75], [1.5, 1.25]]
+/**
+ * Huecos que deja libres la distribución por zonas (reflection.ts): el lado derecho y las esquinas
+ * de delante, una pieza apoyada en un lateral y la alfombra de la zona de estar.
+ */
+const FRONT_RIGHT: Array<[number, number]> = [[2.75, 0.25], [2.75, 1.25], [-0.25, 2.75], [2.75, 2.25]]
+const LEFT_WALL: Array<[number, number, number]> = [[-2.75, 2.75, 3], [2.75, 0.75, 1], [2.75, 1.75, 1]]
+const ON_RUG: Array<[number, number]> = [[0.75, 1.25], [0.25, 1.75], [1.25, 1.75]]
 
 const BEDS = (c: string) => ({ bed: c, single: c, bunk: c })
 

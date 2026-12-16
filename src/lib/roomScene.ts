@@ -15,7 +15,7 @@ export function useRoomScene(trip: Trip, mode: TripMode, decor?: RoomDecor) {
   const base = useMemo(() => reflectTrip(trip, mode, style), [trip, mode, style])
   const layout = useMemo(() => applyDecor(base, decor), [base, decor])
   const shell = decorTheme(styleShell(style, mode), decor)
-  const tripForm = formFor(trip.destination, trip.kind, trip.interests)
+  const tripForm = formFor(trip.destination, trip.kind, trip.interests, style)
   const form = decor?.form ?? tripForm
   return { countryStyle, style, layout, shell, tripForm, form }
 }
